@@ -1582,28 +1582,31 @@ def build_grammar() -> tuple[list[dict], list[dict]]:
 
 def write_grammar_csv(grammar_points: list[dict], out_path: Path) -> None:
     """
-    Export the enriched 60-row Zhongkao Grammar CSV (UTF-8 with BOM for clean Excel/WPS import).
-    Preserves all 14 original columns (now deeply populated) + 4 database/workflow columns.
+    Export the enriched 60-row Zhongkao Grammar CSV (UTF-8 with BOM for clean Excel/WPS/Feishu import).
+    Organized left-to-right in 3 bands: Index/Progress -> Quick Formula/Signals -> Deep Teaching Content -> Provenance.
     """
     headers = [
+        "序号",
         "大类",
         "分类",
         "知识点",
         "课标要求",
+        "教材对应课次",
+        "内容来源等级",
+        "结构公式",
+        "标志词与高频搭配",
+        "中考高频题型",
         "核心讲解",
-        "结构或形式",
+        "句型与变形对照表",
         "例句与中文",
         "易错提醒",
+        "备课精修笔记",
+        "备注",
         "课标印刷页",
         "适用学段",
-        "教材对应课次",
-        "备注",
         "来源",
         "来源链接",
         "grammar_id",
-        "标志词与高频搭配",
-        "中考高频题型",
-        "内容来源等级",
     ]
     with out_path.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f)
@@ -1613,9 +1616,9 @@ def write_grammar_csv(grammar_points: list[dict], out_path: Path) -> None:
             table_txt = ""
             if g.get("rule_table"):
                 tb = g["rule_table"]
+                header_line = " | ".join(tb["headers"])
                 rows_fmt = [" | ".join(r).replace("\n", " / ") for r in tb["rows"]]
-                table_txt = f"\n【{tb['caption']}】\n" + "\n".join(rows_fmt)
-            structure_full = g["structure_formula"] + table_txt
+                table_txt = f"【{tb['caption']}】\n{header_line}\n" + "\n".join(rows_fmt)
             examples_text = "\n".join(
                 f"{i}. {ex['en']} {ex['zh']}" + (f"（{ex['origin']}）" if ex.get("origin") else "")
                 for i, ex in enumerate(g["examples"], start=1)
@@ -1623,24 +1626,27 @@ def write_grammar_csv(grammar_points: list[dict], out_path: Path) -> None:
             traps_text = "\n".join(f"{i}. {t}" for i, t in enumerate(g["exam_traps"], start=1))
             writer.writerow(
                 [
+                    f"#{g['seq_no']:02d}",
                     g["major_category"],
                     g["sub_category"],
                     g["name"],
                     g["curriculum_level"],
+                    g["textbook_units_label"],
+                    g["source_tier_label"],
+                    g["structure_formula"],
+                    "；".join(g["signal_words"]),
+                    "、".join(g["exam_qtypes"]),
                     rules_text,
-                    structure_full,
+                    table_txt,
                     examples_text,
                     traps_text,
+                    g.get("prep_notes", ""),
+                    g["remarks"],
                     g["curriculum_page"],
                     g["grade_band"],
-                    g["textbook_units_label"],
-                    g["remarks"],
                     g["source_name"],
                     g["source_url"],
                     g["grammar_id"],
-                    "；".join(g["signal_words"]),
-                    "、".join(g["exam_qtypes"]),
-                    g["source_tier_label"],
                 ]
             )
 

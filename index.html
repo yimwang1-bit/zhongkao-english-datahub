@@ -70,17 +70,56 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: 中考语法库 (60条课标骨架 + 8-A精提取 + 备课精修) ==================== -->
+    <!-- ==================== VIEW 3: 中考语法库 (默认表格总览 + 行内展开 | 卡片精读切换) ==================== -->
     <section id="view-grammar" class="view-panel">
       <div class="studio-frame">
         <aside id="grammarDirSidebar" class="dir-sidebar" aria-label="语法分类目录"></aside>
-        <div class="grammar-list-col">
-          <div class="grammar-list-head">
-            <input id="grammarSearch" class="input" type="search" placeholder="搜索知识点、标志词、8-A..." style="width:100%;" />
+
+        <div class="grammar-main">
+          <div class="grammar-topbar">
+            <input id="grammarSearch" class="input vocab-search" type="search" placeholder="搜索知识点、结构公式、标志词、8-A..." />
+            <div class="seg-2" style="width:196px;padding:2px;">
+              <button id="btnGramModeTable" class="active" style="padding:4px 8px;font-size:12px;">📋 表格总览</button>
+              <button id="btnGramModeCard" style="padding:4px 8px;font-size:12px;">📄 卡片精读</button>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button id="btnGramCollapseAll" class="btn btn-sm hidden">收起已展开</button>
+              <button class="btn btn-primary btn-sm" data-gexp-csv="1">下载 60 条完整 CSV</button>
+            </div>
           </div>
-          <div id="grammarListBody" class="grammar-list-body"></div>
+
+          <!-- Mode A: Default 7-Column Table with Inline Accordion Expansion -->
+          <div id="grammarTablePane" class="grammar-table-pane">
+            <div class="vocab-table-wrap">
+              <table class="clean-table grammar-overview-table">
+                <thead>
+                  <tr>
+                    <th style="width:54px;">#</th>
+                    <th style="width:128px;">大类 / 分类</th>
+                    <th style="width:186px;">知识点</th>
+                    <th>结构公式（速览）</th>
+                    <th style="width:210px;">标志词 / 触发词</th>
+                    <th style="width:154px;">教材溯源</th>
+                    <th style="width:128px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="grammarTableBody"></tbody>
+              </table>
+            </div>
+            <div class="vocab-footer">
+              <div id="grammarTableFooterLeft"></div>
+              <div style="font-size:11.5px;color:var(--muted-foreground);">点击任意行可展开完整规则、原书句型表、中英例句与易错避坑</div>
+            </div>
+          </div>
+
+          <!-- Mode B: Master-Detail Card Reading Mode -->
+          <div id="grammarCardPane" class="grammar-card-pane hidden">
+            <div class="grammar-list-col">
+              <div id="grammarListBody" class="grammar-list-body"></div>
+            </div>
+            <div id="grammarDetailStage" class="grammar-detail-stage"></div>
+          </div>
         </div>
-        <div id="grammarDetailStage" class="grammar-detail-stage"></div>
       </div>
     </section>
 

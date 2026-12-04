@@ -81,6 +81,8 @@
     // View 3: Grammar Library (语法库)
     grammarNode: 'all', // 'all' | 'tier:textbook_extracted' | 'has_book_ref' | 'cat:词类' | 'cat:构词法' | 'cat:句法' | 'lvl:掌握' | ...
     grammarSearch: '',
+    grammarViewMode: 'table', // 'table' | 'card'
+    grammarExpandedIds: new Set(),
     grammarSelectedId: 'gram_47_tense_present_perfect',
 
     // View 4: Vocab
@@ -1597,20 +1599,22 @@
       return;
     }
 
+    // 3-band Excel/Feishu layout: Index/Progress -> Quick Formula/Signals -> Deep Teaching Content -> Provenance
     const headers = [
-      '大类', '分类', '知识点', '课标要求', '核心讲解', '结构或形式',
-      '例句与中文', '易错提醒', '课标印刷页', '适用学段', '教材对应课次',
-      '备注', '来源', '来源链接', 'grammar_id', '标志词与高频搭配',
-      '中考高频题型', '内容来源等级', '备课精修笔记'
+      '序号', '大类', '分类', '知识点', '课标要求', '教材对应课次', '内容来源等级',
+      '结构公式', '标志词与高频搭配', '中考高频题型',
+      '核心讲解', '句型与变形对照表', '例句与中文', '易错提醒', '备课精修笔记',
+      '备注', '课标印刷页', '适用学段', '来源', '来源链接', 'grammar_id'
     ];
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [headers.map(cell).join(',')];
     list.forEach((g) => {
       const rulesTxt = (g.core_rules || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
-      let structFull = g.structure_formula || '';
+      let tableTxt = '';
       if (g.rule_table && g.rule_table.rows) {
+        const headerLine = (g.rule_table.headers || []).join(' | ');
         const rowsFmt = g.rule_table.rows.map((r) => r.join(' | ').replace(/\n/g, ' / ')).join('\n');
-        structFull += `\n【${g.rule_table.caption || '对照表'}】\n${rowsFmt}`;
+        tableTxt = `【${g.rule_table.caption || '对照表'}】\n${headerLine}\n${rowsFmt}`;
       }
       const exTxt = (g.examples || [])
         .map((ex, i) => `${i + 1}. ${ex.en} ${ex.zh}${ex.origin ? `（${ex.origin}）` : ''}`)
@@ -1618,30 +1622,116 @@
       const trapTxt = (g.exam_traps || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
       lines.push(
         [
+          `#${String(g.seq_no).padStart(2, '0')}`,
           g.major_category,
           g.sub_category,
           g.name,
           g.curriculum_level,
+          g.textbook_units_label,
+          g.source_tier_label,
+          g.structure_formula,
+          (g.signal_words || []).join('；'),
+          (g.exam_qtypes || []).join('、'),
           rulesTxt,
-          structFull,
+          tableTxt,
           exTxt,
           trapTxt,
+          g.prep_notes || '',
+          g.remarks,
           g.curriculum_page,
           g.grade_band,
-          g.textbook_units_label,
-          g.remarks,
           g.source_name,
           g.source_url,
           g.grammar_id,
-          (g.signal_words || []).join('；'),
-          (g.exam_qtypes || []).join('、'),
-          g.source_tier_label,
-          g.prep_notes || '',
         ].map(cell).join(',')
       );
     });
     downloadBlob('\uFEFF' + lines.join('\n'), `zhongkao_grammar_60_complete.csv`, 'text/csv;charset=utf-8');
-    showToast(`已导出完整 ${list.length} 条中考语法 CSV（含备课修订）`);
+    showToast(`已导出完整 ${list.length} 条中考语法 CSV（三段式排版）`);
+  }
+
+  function renderGrammarRuleTableHtml(g) {
+    if (!g.rule_table || !g.rule_table.rows || !g.rule_table.rows.length) return '';
+    return `
+      <div style="font-size:11.5px;font-weight:600;color:var(--muted-foreground);margin-top:2px;">${esc(g.rule_table.caption || '')}</div>
+      <div class="gram-table-wrap">
+        <table class="clean-table" style="font-size:12px;">
+          <thead><tr>${g.rule_table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${g.rule_table.rows.map((row) => `<tr>${row.map((c) => `<td style="white-space:pre-line;">${esc(c)}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderGrammarExpandPanelHtml(g) {
+    const bookBtns = (g.textbook_refs || []).length
+      ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+           <span style="font-size:11.5px;font-weight:600;color:var(--muted-foreground);">📖 书库原页直达：</span>
+           ${g.textbook_refs.map((r) => `
+             <button class="btn btn-ok btn-sm" data-gbook-jump="${esc(r.book_id)}" data-gbook-page="${r.file_page}">
+               ${esc(r.unit_label)} (${esc(r.printed_pages)}) →
+             </button>`).join('')}
+         </div>`
+      : '';
+
+    return `
+      <div class="gram-expand-panel">
+        ${bookBtns}
+        <div class="gram-expand-grid">
+          <div class="gram-expand-col">
+            <div class="gram-card">
+              <h4 class="gram-card-title">1. 核心规则拆解 <span class="mono" style="font-size:10.5px;font-weight:500;color:var(--muted-foreground);">${esc(g.grammar_id)}</span></h4>
+              <ol class="gram-rule-list">
+                ${(g.core_rules || []).map((r) => `<li>${esc(r)}</li>`).join('')}
+              </ol>
+            </div>
+            <div class="gram-card">
+              <h4 class="gram-card-title">2. 结构公式与句型 / 变形对照</h4>
+              <div class="gram-formula-bar">${esc(g.structure_formula || '')}</div>
+              ${renderGrammarRuleTableHtml(g)}
+            </div>
+          </div>
+
+          <div class="gram-expand-col">
+            <div class="gram-card">
+              <h4 class="gram-card-title">3. 典型例句（中英对照）</h4>
+              <div class="gram-example-list">
+                ${(g.examples || []).map((ex) => `
+                  <div class="gram-example-item">
+                    <div class="gram-example-en">${esc(ex.en)}</div>
+                    <div class="gram-example-zh">
+                      <span>${esc(ex.zh)}</span>
+                      ${ex.origin ? `<span class="tag-chip ${ex.origin.includes('8-A') ? 'ok' : 'muted'}">${esc(ex.origin)}</span>` : ''}
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <div class="gram-trap-box">
+              <h4 class="gram-card-title">
+                <span>4. 广东中考高频考点 & 易错避坑</span>
+                <span style="display:flex;gap:4px;flex-wrap:wrap;">
+                  ${(g.exam_qtypes || []).map((qt) => `<span class="tag-chip muted">${esc(qt)}</span>`).join('')}
+                </span>
+              </h4>
+              <ol class="gram-trap-list">
+                ${(g.exam_traps || []).map((t) => `<li>${esc(t)}</li>`).join('')}
+              </ol>
+            </div>
+
+            <div class="gram-card">
+              <h4 class="gram-card-title">5. 标志词 · 备课笔记 · 课标溯源</h4>
+              ${(g.signal_words || []).length ? `<div class="gram-signal-wrap">${g.signal_words.map((s) => `<span class="gram-signal-chip">${esc(s)}</span>`).join('')}</div>` : ''}
+              ${g.prep_notes ? `<div style="padding:7px 10px;border-radius:8px;background:var(--primary-soft);border:1px solid rgba(37,99,235,0.2);font-size:12px;white-space:pre-line;"><strong>我的备课精修笔记：</strong>\n${esc(g.prep_notes)}</div>` : ''}
+              <div style="font-size:11.5px;color:var(--muted-foreground);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>${esc(g.source_name)}（p.${esc(g.curriculum_page)}）${g.source_url ? ` · <a href="${esc(g.source_url)}" target="_blank" rel="noopener">查看课标 PDF →</a>` : ''}</span>
+                <button class="btn btn-sm" data-gedit="${esc(g.grammar_id)}">✏️ 备课精修</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
   }
 
   function renderGrammarView() {
@@ -1692,6 +1782,73 @@
       </div>`).join('');
 
     const filtered = getGrammarFilteredList();
+    const isTable = state.grammarViewMode === 'table';
+
+    document.getElementById('btnGramModeTable').classList.toggle('active', isTable);
+    document.getElementById('btnGramModeCard').classList.toggle('active', !isTable);
+    document.getElementById('grammarTablePane').classList.toggle('hidden', !isTable);
+    document.getElementById('grammarCardPane').classList.toggle('hidden', isTable);
+
+    const collapseBtn = document.getElementById('btnGramCollapseAll');
+    if (collapseBtn) {
+      collapseBtn.classList.toggle('hidden', !isTable || state.grammarExpandedIds.size === 0);
+      collapseBtn.textContent = `收起已展开 (${state.grammarExpandedIds.size})`;
+    }
+
+    if (isTable) {
+      const tbody = document.getElementById('grammarTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted-foreground);">当前筛选或搜索条件下无匹配知识点</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((g) => {
+          const isExp = state.grammarExpandedIds.has(g.grammar_id);
+          const sigs = g.signal_words || [];
+          const sigPreview = sigs.slice(0, 2).map((s) => `<span class="gram-sig-mini" title="${esc(s)}">${esc(s)}</span>`).join('') +
+            (sigs.length > 2 ? `<span class="gram-sig-mini">+${sigs.length - 2}</span>` : '');
+
+          let badge = '';
+          if (g.source_tier === 'textbook_extracted') badge = `<span class="gram-mini-badge">8-A精提</span>`;
+          else if ((g.textbook_refs || []).length) badge = `<span class="gram-mini-badge xref">8-A关联</span>`;
+
+          const primaryRef = (g.textbook_refs || []).find((r) => r.ref_role === 'grammar_guide') || (g.textbook_refs || [])[0];
+          const refCell = primaryRef
+            ? `<button class="tag-chip ${g.source_tier === 'textbook_extracted' ? 'ok' : 'info'}" style="cursor:pointer;" data-gbook-jump="${esc(primaryRef.book_id)}" data-gbook-page="${primaryRef.file_page}" title="直跳书库 ${esc(primaryRef.unit_label)}">📖 ${esc(primaryRef.volume_code)} ${esc(primaryRef.printed_pages)} ↗</button>`
+            : `<span style="font-size:11.5px;color:var(--muted-foreground);">${esc(g.textbook_units_label || '待回填')}</span>`;
+
+          const mainRow = `
+            <tr class="gram-row ${isExp ? 'expanded' : ''}" data-gtoggle="${esc(g.grammar_id)}">
+              <td class="mono" style="white-space:nowrap;">
+                <span class="gram-caret">▸</span>#${String(g.seq_no).padStart(2, '0')}
+              </td>
+              <td style="font-size:12px;color:var(--muted-foreground);">
+                <div>${esc(g.major_category)} · ${esc(g.sub_category)}</div>
+                <div style="font-size:10.5px;opacity:0.8;">${esc(g.curriculum_level)}</div>
+              </td>
+              <td>
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <strong style="font-size:12.5px;">${esc(g.name)}</strong>
+                  ${badge}
+                  ${g._edited ? '<span style="color:var(--primary);font-size:11px;" title="已备课精修">●</span>' : ''}
+                </div>
+              </td>
+              <td><div class="gram-formula-cell" title="${esc(g.structure_formula || '')}">${esc(g.structure_formula || '')}</div></td>
+              <td><div class="gram-sig-cell">${sigPreview}</div></td>
+              <td>${refCell}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-sm" data-gtoggle="${esc(g.grammar_id)}">${isExp ? '收起' : '展开'}</button>
+                <button class="btn btn-sm" data-gedit="${esc(g.grammar_id)}" title="备课精修">✏️</button>
+              </td>
+            </tr>`;
+
+          if (!isExp) return mainRow;
+          return mainRow + `<tr class="gram-expand-row"><td colspan="7">${renderGrammarExpandPanelHtml(g)}</td></tr>`;
+        }).join('');
+      }
+      document.getElementById('grammarTableFooterLeft').textContent = `当前显示 ${filtered.length} / ${all.length} 条中考语法（1 知识点 1 行）`;
+      return;
+    }
+
+    // Mode B: Card Reading Mode
     if (filtered.length && !filtered.some((g) => g.grammar_id === state.grammarSelectedId)) {
       state.grammarSelectedId = filtered[0].grammar_id;
     }
@@ -1737,18 +1894,6 @@
            <span style="font-size:11.5px;color:var(--muted-foreground);">📚 教材对应课次：<strong>${esc(g.textbook_units_label || '待对应册次上架后自动回填')}</strong></span>
          </div>`;
 
-    const tableHtml = g.rule_table && g.rule_table.rows && g.rule_table.rows.length
-      ? `<div style="font-size:11.5px;font-weight:600;color:var(--muted-foreground);margin-top:2px;">${esc(g.rule_table.caption || '')}</div>
-         <div class="gram-table-wrap">
-           <table class="clean-table" style="font-size:12px;">
-             <thead><tr>${g.rule_table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-             <tbody>
-               ${g.rule_table.rows.map((row) => `<tr>${row.map((c) => `<td style="white-space:pre-line;">${esc(c)}</td>`).join('')}</tr>`).join('')}
-             </tbody>
-           </table>
-         </div>`
-      : '';
-
     document.getElementById('grammarDetailStage').innerHTML = `
       <div class="gram-detail-inner">
         <div class="gram-header-card">
@@ -1764,7 +1909,6 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-sm" data-gedit="${esc(g.grammar_id)}">✏️ 备课精修</button>
-              <button class="btn btn-primary btn-sm" data-gexp-csv="1">下载 60 条完整 CSV</button>
             </div>
           </div>
           ${bookRefsHtml}
@@ -1780,7 +1924,7 @@
         <div class="gram-card">
           <h3 class="gram-card-title">2. 结构公式与句型 / 变形对照</h3>
           <div class="gram-formula-bar">${esc(g.structure_formula || '')}</div>
-          ${tableHtml}
+          ${renderGrammarRuleTableHtml(g)}
         </div>
 
         ${(g.signal_words || []).length ? `
@@ -2647,7 +2791,7 @@
         return;
       }
 
-      // Grammar Library delegated clicks
+      // Grammar Library delegated clicks (book-jump & edit BEFORE row toggle!)
       const gn = e.target.closest('[data-gnode]');
       if (gn) {
         state.grammarNode = gn.dataset.gnode;
@@ -2662,17 +2806,27 @@
       }
       const gbj = e.target.closest('[data-gbook-jump]');
       if (gbj) {
+        e.stopPropagation();
         jumpToBookFromGrammar(gbj.dataset.gbookJump, Number(gbj.dataset.gbookPage || 1));
         return;
       }
       const ge = e.target.closest('[data-gedit]');
       if (ge) {
+        e.stopPropagation();
         openGrammarDrawer(ge.dataset.gedit);
         return;
       }
       const gexp = e.target.closest('[data-gexp-csv]');
       if (gexp) {
         exportGrammar('csv');
+        return;
+      }
+      const gtog = e.target.closest('[data-gtoggle]');
+      if (gtog) {
+        const gid = gtog.dataset.gtoggle;
+        if (state.grammarExpandedIds.has(gid)) state.grammarExpandedIds.delete(gid);
+        else state.grammarExpandedIds.add(gid);
+        renderGrammarView();
         return;
       }
 
@@ -2735,7 +2889,7 @@
       }
     });
 
-    // Keyboard ← / → switching in Qtypes, Book Reader, and Grammar
+    // Keyboard ← / → switching in Qtypes, Book Reader, and Grammar Card Mode
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDrawer();
@@ -2755,7 +2909,7 @@
       } else if (state.activeView === 'books' && state.bookActiveId) {
         e.preventDefault();
         stepBookPage(e.key === 'ArrowRight' ? 1 : -1);
-      } else if (state.activeView === 'grammar') {
+      } else if (state.activeView === 'grammar' && state.grammarViewMode === 'card') {
         const items = getGrammarFilteredList();
         if (!items.length) return;
         const idx = items.findIndex((x) => x.grammar_id === state.grammarSelectedId);
@@ -2774,7 +2928,7 @@
       }
     });
 
-    // Grammar search
+    // Grammar search & mode toggle
     let gtmr = null;
     const gSearch = document.getElementById('grammarSearch');
     if (gSearch) {
@@ -2783,6 +2937,12 @@
         gtmr = setTimeout(() => { state.grammarSearch = e.target.value; renderGrammarView(); }, 100);
       });
     }
+    const btnGmTable = document.getElementById('btnGramModeTable');
+    const btnGmCard = document.getElementById('btnGramModeCard');
+    const btnGmCollapse = document.getElementById('btnGramCollapseAll');
+    if (btnGmTable) btnGmTable.addEventListener('click', () => { state.grammarViewMode = 'table'; renderGrammarView(); });
+    if (btnGmCard) btnGmCard.addEventListener('click', () => { state.grammarViewMode = 'card'; renderGrammarView(); });
+    if (btnGmCollapse) btnGmCollapse.addEventListener('click', () => { state.grammarExpandedIds.clear(); renderGrammarView(); });
 
     // Vocab search & filters
     let tmr = null;
