@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "exam_name": "广东省 / 佛山顺德中考英语 120 分制考试标准",
+  "total_score": 120,
+  "parts": [
+    {
+      "part_id": "part_1_fs_ls",
+      "title": "Part I · 佛山英语听说考试（人机对话）",
+      "score": 30,
+      "weight_pct": 25.0,
+      "exam_window": "每年约 4 月底（地市独立机考）",
+      "note": "注：非听说地市采用广东省统考纸笔听力 30 分（对应题型库中 3 个纸笔听力题型）。",
+      "slots": [
+        {
+          "slot_id": "fs_ls_01_imitation",
+          "section_no": "一",
+          "name": "模仿朗读",
+          "score": 6,
+          "item_count": 1,
+          "question_type_ids": [
+            "ls_fs_imitation"
+          ],
+          "coverage_status": "missing_in_source_taxonomy",
+          "core_skills": [
+            "语音语调",
+            "连读弱读",
+            "意群停顿"
+          ]
+        },
+        {
+          "slot_id": "fs_ls_02_info_get",
+          "section_no": "二",
+          "name": "信息获取（听选信息 + 回答问题）",
+          "score": 12,
+          "item_count": 10,
+          "question_type_ids": [
+            "ls_fs_info_get"
+          ],
+          "coverage_status": "missing_in_source_taxonomy",
+          "core_skills": [
+            "5W1H定位",
+            "速听抓词",
+            "口头完整作答"
+          ]
+        },
+        {
+          "slot_id": "fs_ls_03_retell_ask",
+          "section_no": "三",
+          "name": "信息转述及询问",
+          "score": 12,
+          "item_count": 3,
+          "question_type_ids": [
+            "ls_fs_retell_ask"
+          ],
+          "coverage_status": "missing_in_source_taxonomy",
+          "core_skills": [
+            "速记要点",
+            "第三人称转述",
+            "疑问句语序"
+          ]
+        }
+      ]
+    },
+    {
+      "part_id": "part_2_gd_written",
+      "title": "Part II · 广东省中考统一笔试",
+      "score": 90,
+      "weight_pct": 75.0,
+      "exam_window": "每年 6 月全省统一笔试",
+      "note": "自 2023 年起，短文填空由无提示 10 空正式升级为 12 选 10 选词变形。",
+      "slots": [
+        {
+          "slot_id": "gd_w_01_grammar_cloze",
+          "section_no": "一",
+          "name": "语法选择（语篇三选一）",
+          "score": 10,
+          "item_count": 10,
+          "question_type_ids": [
+            "w_read_grammar_cloze"
+          ],
+          "coverage_status": "ready_sample_easy",
+          "core_skills": [
+            "冠词/介词/代词",
+            "时态语态",
+            "非谓语与从句"
+          ]
+        },
+        {
+          "slot_id": "gd_w_02_semantic_cloze",
+          "section_no": "二",
+          "name": "完形填空（语篇四选一）",
+          "score": 10,
+          "item_count": 10,
+          "question_type_ids": [
+            "w_read_semantic_cloze"
+          ],
+          "coverage_status": "ready_sample_easy",
+          "core_skills": [
+            "语境复现",
+            "词义辨析",
+            "动词短语与逻辑"
+          ]
+        },
+        {
+          "slot_id": "gd_w_03_reading_comp",
+          "section_no": "三",
+          "name": "阅读理解（A应用文 + B说明记叙 + C配对阅读）",
+          "score": 30,
+          "item_count": 15,
+          "question_type_ids": [
+            "w_read_comprehension"
+          ],
+          "coverage_status": "partial_missing_bc",
+          "core_skills": [
+            "细节检索",
+            "词义猜测",
+            "推理主旨",
+            "信息配对"
+          ]
+        },
+        {
+          "slot_id": "gd_w_04_word_cloze",
+          "section_no": "四",
+          "name": "短文填空（12选10选词变形）",
+          "score": 15,
+          "item_count": 10,
+          "question_type_ids": [
+            "w_read_word_cloze_12to10"
+          ],
+          "coverage_status": "ready",
+          "core_skills": [
+            "词性预判",
+            "词形变化",
+            "语法搭配"
+          ]
+        },
+        {
+          "slot_id": "gd_w_05a_answer_questions",
+          "section_no": "五-A",
+          "name": "读写综合 · A. 回答问题",
+          "score": 10,
+          "item_count": 5,
+          "question_type_ids": [
+            "w_read_answer_questions"
+          ],
+          "coverage_status": "missing_in_source_taxonomy",
+          "core_skills": [
+            "信息精准定位",
+            "介词/时态规范",
+            "代词转换"
+          ]
+        },
+        {
+          "slot_id": "gd_w_05b_essay",
+          "section_no": "五-B",
+          "name": "读写综合 · B. 书面表达",
+          "score": 15,
+          "item_count": 1,
+          "question_type_ids": [
+            "w_write_mindmap_essay",
+            "w_write_guided_passage"
+          ],
+          "coverage_status": "ready",
+          "core_skills": [
+            "审题立意",
+            "三段式结构",
+            "语法零硬伤与高阶句式"
+          ]
+        }
+      ]
+    }
+  ]
+}

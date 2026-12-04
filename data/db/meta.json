@@ -1,0 +1,100 @@
+{
+  "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
+  "version": "1.0.0",
+  "built_at": "2026-12-04T05:55:03.519844+00:00",
+  "sources": {
+    "question_types": {
+      "origin": "yimwang1-bit/zhongkao-english-hub/data/taxonomy/question-types.json",
+      "raw_total": 41,
+      "filtered_grade_7_9": 12,
+      "gap_placeholders_added": 4,
+      "final_total": 16
+    },
+    "vocabulary": {
+      "origin": "FLTRP-2024-及义务教育主词表.xlsx",
+      "raw_rows": 2674,
+      "canonical_words": 1873,
+      "dedup_reduction_rows": 801,
+      "extraction_notes": [
+        {
+          "item": "教材",
+          "detail": "FLTRP-2024；7-A、7-B、8-A；义务教育主词表"
+        },
+        {
+          "item": "来源",
+          "detail": "Samba motifAI/courses/problems/英语/FLTRP-2024，各册 Vocabulary / Vacabulary 的 recognitions"
+        },
+        {
+          "item": "提取口径",
+          "detail": "使用现有 OCR vocabulary_list；保留原词性、音标、释义、页码及单元；不补写缺失信息"
+        },
+        {
+          "item": "去重",
+          "detail": "仅合并全部词条字段相同的记录，不跨单元合并"
+        },
+        {
+          "item": "核验状态",
+          "detail": "原教材音标沿用 Cambridge 核对结果；主词表新词采用 IPA-Dict en_UK 和可核对的 UK 读音；未确定音标保留空白，查看来源列"
+        },
+        {
+          "item": "页码",
+          "detail": "来自记录的 page 字段，未验证与扫描页对应关系"
+        },
+        {
+          "item": "编辑",
+          "detail": "导出当前筛选结果及编辑内容，共 2674 条"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "vocab_by_stage": {
+      "textbook_untagged": 234,
+      "primary_base": 524,
+      "junior_new": 1115
+    },
+    "vocab_by_qa_status": {
+      "needs_review": 300,
+      "auto_fixed": 1572,
+      "clean": 1
+    },
+    "vocab_junior_core_total": 1349,
+    "vocab_pos_distribution": {
+      "n.": 1112,
+      "adj.": 277,
+      "v.": 259,
+      "adv.": 84,
+      "pron.": 58,
+      "prep.": 38,
+      "phrase": 30,
+      "conj.": 12,
+      "phrasal_v.": 9,
+      "title": 6,
+      "det.": 5,
+      "art.": 3,
+      "int.": 3,
+      "modal": 2,
+      "prep_phrase": 1,
+      "num.": 1
+    },
+    "qtypes_by_tier": {
+      "gd_written_core": 6,
+      "fs_listening_speaking_core": 3,
+      "gd_paper_listening": 3,
+      "extension_or_non_core": 4
+    },
+    "qtypes_by_audit_status": {
+      "verified": 3,
+      "needs_review": 6,
+      "missing_sample": 4,
+      "mismatch": 3
+    },
+    "etl_fixes": {
+      "rows_pos_normalized": 2470,
+      "rows_empty_unit_shadow_dup": 477,
+      "rows_ocr_unit_anomaly": 13,
+      "rows_same_unit_dup": 292,
+      "rows_phonetic_fixed": 188
+    }
+  }
+}

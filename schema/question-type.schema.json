@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/question-type.schema.json",
+  "title": "Zhongkao Audited Question Type",
+  "type": "object",
+  "required": [
+    "id",
+    "display_name",
+    "modality",
+    "skill",
+    "zhongkao_tier",
+    "audit_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string",
+      "enum": [
+        "written",
+        "listening",
+        "listening_speaking"
+      ]
+    },
+    "skill": {
+      "type": "string"
+    },
+    "zhongkao_tier": {
+      "type": "string",
+      "enum": [
+        "gd_written_core",
+        "fs_listening_speaking_core",
+        "gd_paper_listening",
+        "extension_or_non_core"
+      ]
+    },
+    "blueprint_slot_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "audit_status": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "needs_review",
+        "mismatch",
+        "missing_sample"
+      ]
+    },
+    "audit_verdict": {
+      "type": "string"
+    },
+    "audit_notes": {
+      "type": "string"
+    },
+    "format_spec": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "rendered_sample": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

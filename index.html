@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中考英语基础资源数据库 · 数据清洗与资产工作台</title>
+  <meta name="description" content="广东/佛山中考英语基础资源数据库与数据清洗工作台：聚焦中考题型双检、外研社与义务教育规范词库清洗、Schema 与 SQLite 工作流导出。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">ZK</div>
+        <div>
+          <h1 class="brand-title">中考英语基础资源数据库</h1>
+          <div class="brand-sub">Data Hub &amp; Cleaning Workbench · 独立数据底座 v1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主工作区导航">
+        <button id="navOverview" class="nav-tab active" data-view="overview">
+          数据总览
+        </button>
+        <button id="navQtypes" class="nav-tab" data-view="qtypes">
+          中考题型双检台 <span id="navQtypesCount" class="nav-count">16</span>
+        </button>
+        <button id="navVocab" class="nav-tab" data-view="vocab">
+          词库清洗台 <span id="navVocabCount" class="nav-count">1873</span>
+        </button>
+        <button id="navCleaning" class="nav-tab" data-view="cleaning">
+          质检清洗队列 <span id="navQueueCount" class="nav-count">9</span>
+        </button>
+        <button id="navExport" class="nav-tab" data-view="export">
+          Schema 与工作流导出
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="editIndicator" class="edit-indicator">本地修订: 0</span>
+        <button id="btnQuickExport" class="btn btn-primary btn-sm">导出干净数据</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="view-section active">
+      <div id="overviewKpis" class="kpi-grid"></div>
+
+      <div class="two-col">
+        <div class="stack-16">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">一、本次 ETL 自动清洗与双检结论</h2>
+                <p class="card-subtitle">只做干净、可追溯、可接入工作流/引擎的基础数据底座（原始值全保留）</p>
+              </div>
+              <button id="btnGoCleaningFromOverview" class="btn btn-sm">进入清洗队列 →</button>
+            </div>
+            <div id="overviewRulesSummary" class="card-body"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">二、为什么本期不做“词 × 题”频次统计（MVP 边界说明）</h2>
+                <p class="card-subtitle">遵循最小可行数据底座原则，先确保主数据零脏数据，再挂接历年真题</p>
+              </div>
+            </div>
+            <div class="card-body" style="font-size:13px; color:var(--ink-secondary); line-height:1.7;">
+              <p style="margin-top:0;">当前题型库里每个题型仅附带 <strong>1 道教学样题</strong>（共 11 篇示例，且语法选择与完形样题偏七年级基础），尚无完整的历年广东/佛山中考真题语料库。基于 11 篇样题做“高频词 × 题型覆盖率”统计会产生严重的样本偏差，没有业务指导意义。</p>
+              <p style="margin-bottom:0;">因此本期数据库采用<strong>「一期主数据 + 二期真题外键预留」</strong>架构：已把 <code>vocab_canonical</code>（1 词 1 稳定主键 <code>word_id</code>）和 <code>question_types</code>（稳定主键 <code>id</code> + 试卷槽位 <code>blueprint_slot_id</code>）全部标准化，并在 SQLite 与 JSON Schema 中预留了 <code>exam_papers</code> / <code>exam_items</code> / <code>item_vocab_links</code> 三张扩展表。等你后续灌入近 5–10 年广东中考真题卷，工作流即可自动精准跑出词频与考点映射。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-16">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">关系型数据底座架构（JSON + SQLite）</h2>
+                <p class="card-subtitle">5 张一期实表 + 3 张二期真题预留表</p>
+              </div>
+              <a class="btn btn-sm" href="./data/db/zhongkao_resources.sqlite" download>下载 SQLite</a>
+            </div>
+            <div class="card-body">
+              <div class="erd-grid">
+                <div class="erd-box">
+                  <div class="erd-name"><span>exam_blueprint_slots</span><span class="badge badge-ok">9 槽位</span></div>
+                  <div class="erd-cols">PK: slot_id<br/>part_id, section_no, score (120分制)<br/>coverage_status, core_skills_json</div>
+                </div>
+                <div class="erd-box">
+                  <div class="erd-name"><span>question_types</span><span class="badge badge-info">16 条目</span></div>
+                  <div class="erd-cols">PK: id · FK: blueprint_slot_id<br/>zhongkao_tier, audit_status, audit_notes<br/>format_spec_json, rendered_sample_json</div>
+                </div>
+                <div class="erd-box">
+                  <div class="erd-name"><span>vocab_canonical</span><span class="badge badge-ok">1,873 主键</span></div>
+                  <div class="erd-cols">PK: word_id · UNIQUE: lemma<br/>pos_canonical, phonetic_uk, stage<br/>units_clean, qa_flags, qa_status</div>
+                </div>
+                <div class="erd-box">
+                  <div class="erd-name"><span>vocab_occurrences</span><span class="badge badge-neutral">2,674 溯源</span></div>
+                  <div class="erd-cols">PK: occ_id · FK: word_id<br/>row_num, volume, unit_raw → cleaned<br/>pos_raw, page, dedup_status</div>
+                </div>
+                <div class="erd-box phase2">
+                  <div class="erd-name"><span>exam_papers (二期预留)</span><span class="badge badge-neutral">Phase 2</span></div>
+                  <div class="erd-cols">PK: paper_id<br/>year, region, exam_type, total_score</div>
+                </div>
+                <div class="erd-box phase2">
+                  <div class="erd-name"><span>exam_items &amp; item_vocab_links</span><span class="badge badge-neutral">Phase 2</span></div>
+                  <div class="erd-cols">FK: paper_id, question_type_id, word_id<br/>role: tested_blank | distractor | passage</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">词库学段与词性规范分布</h2>
+                <p class="card-subtitle">已将 36 种原始词性混写归并为 16 种标准代码</p>
+              </div>
+            </div>
+            <div id="overviewDistributions" class="card-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUESTION TYPES AUDIT ==================== -->
+    <section id="view-qtypes" class="view-section">
+      <div id="blueprintStrip" class="blueprint-grid"></div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="toolbar">
+          <div id="qtypeTierFilter" class="seg-group" role="group" aria-label="题型层级筛选">
+            <button class="seg-btn active" data-tier="all">全部 (16)</button>
+            <button class="seg-btn" data-tier="gd_written_core">广东笔试核心 (6)</button>
+            <button class="seg-btn" data-tier="fs_listening_speaking_core">佛山听说核心 (3)</button>
+            <button class="seg-btn" data-tier="gd_paper_listening">广东纸笔听力 (3)</button>
+            <button class="seg-btn" data-tier="extension_or_non_core">扩展 / 非中考 (4)</button>
+          </div>
+          <select id="qtypeAuditFilter" class="select" aria-label="按双检状态筛选">
+            <option value="all">全部核验状态</option>
+            <option value="verified">已核验通过</option>
+            <option value="needs_review">待人工复核</option>
+            <option value="mismatch">口径冲突 / 非中考</option>
+            <option value="missing_sample">缺口占位（待补样题）</option>
+          </select>
+          <span id="qtypeFilterMeta" class="mono" style="margin-left:auto; font-size:12px; color:var(--ink-muted);"></span>
+        </div>
+      </div>
+
+      <div class="qtype-shell">
+        <div id="qtypeList" class="qtype-list"></div>
+        <div id="qtypeDetail" class="card"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: VOCAB CLEANING ==================== -->
+    <section id="view-vocab" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">规范词库清洗主表（1 词 1 主键 · 原始 2,674 行已归并）</h2>
+            <p class="card-subtitle">点击任意词条打开右侧清洗与溯源抽屉，可查看合并前的全部原始 Excel 行并直接编辑修订</p>
+          </div>
+          <div id="vocabScopeGroup" class="seg-group" role="group" aria-label="词库范围">
+            <button class="seg-btn active" data-scope="junior_core">仅初中核心 (1,349)</button>
+            <button class="seg-btn" data-scope="all">全量义务教育 (1,873)</button>
+            <button class="seg-btn" data-scope="junior_new">仅初中新增 (1,115)</button>
+            <button class="seg-btn" data-scope="textbook_untagged">仅教材待补学段 (234)</button>
+            <button class="seg-btn" data-scope="primary_base">仅小学基础 (524)</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input id="vocabSearch" class="input toolbar-search" type="search" placeholder="搜索单词、中文释义、单元、word_id..." />
+          <select id="vocabVolFilter" class="select" aria-label="按册次筛选">
+            <option value="all">全部册次</option>
+            <option value="7-A">7-A（七上）</option>
+            <option value="7-B">7-B（七下）</option>
+            <option value="8-A">8-A（八上）</option>
+            <option value="义务教育主词表">义务教育主词表</option>
+          </select>
+          <select id="vocabPosFilter" class="select" aria-label="按标准词性筛选">
+            <option value="all">全部词性</option>
+          </select>
+          <select id="vocabQaStatusFilter" class="select" aria-label="按质检状态筛选">
+            <option value="all">全部质检状态</option>
+            <option value="needs_review">待人工复核</option>
+            <option value="auto_fixed">已自动清洗</option>
+            <option value="verified">已人工核验</option>
+            <option value="clean">无问题</option>
+            <option value="excluded">已排除出库</option>
+          </select>
+          <select id="vocabFlagFilter" class="select" aria-label="按质检标记筛选">
+            <option value="all">全部质检标记</option>
+            <option value="ocr_unit_anomaly">7-A 单元 OCR 异常 (13)</option>
+            <option value="missing_stage">缺少学段标记 (234)</option>
+            <option value="missing_phonetic">缺少音标 (96)</option>
+            <option value="missing_unit_in_textbook">教材词缺单元</option>
+            <option value="phonetic_space_fixed">音标空格已修复</option>
+            <option value="duplicate_merged">重复行已归并</option>
+            <option value="pos_normalized">词性已规范化</option>
+          </select>
+          <button id="btnResetVocabFilters" class="btn btn-sm">重置筛选</button>
+        </div>
+
+        <div id="vocabBatchBar" class="batch-bar">
+          <div>已选中 <strong id="vocabSelectedCount" class="mono">0</strong> 个词条</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnBatchVerify" class="btn btn-ok btn-sm">批量标为已核验</button>
+            <button id="btnBatchSetJunior" class="btn btn-sm">批量归类为「初中新增」</button>
+            <button id="btnBatchAddTag" class="btn btn-sm">批量打自定义标签</button>
+            <button id="btnBatchExclude" class="btn btn-danger btn-sm">批量排除</button>
+            <button id="btnBatchClear" class="btn btn-sm">取消选择</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;"><input id="vocabCheckAll" type="checkbox" aria-label="全选当前页" /></th>
+                <th>词条 / word_id</th>
+                <th>规范词性</th>
+                <th>UK 音标</th>
+                <th>中文释义</th>
+                <th>学段归属</th>
+                <th>教材册次 / 单元</th>
+                <th>质检状态与标记</th>
+              </tr>
+            </thead>
+            <tbody id="vocabTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="vocabPageSummary"></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btnVocabPrev" class="btn btn-sm">上一页</button>
+            <span id="vocabPageNum" class="mono">1 / 1</span>
+            <button id="btnVocabNext" class="btn btn-sm">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CLEANING QUEUE ==================== -->
+    <section id="view-cleaning" class="view-section">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">数据清洗规则队列与一键批处理</h2>
+            <p class="card-subtitle">系统已自动诊断 9 类清洗项，支持逐项检查、一键批量修正，所有修订自动保存在本地并可随导出生效</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btnResetAllEdits" class="btn btn-danger btn-sm">清空全部本地修订</button>
+          </div>
+        </div>
+        <div id="cleaningQueueList" class="card-body stack-16"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">操作审计日志（本地修订轨迹）</h2>
+            <p class="card-subtitle">记录每一次清洗与定级操作，确保数据口径透明可回溯</p>
+          </div>
+        </div>
+        <div id="auditLogBox" class="card-body" style="font-size:12.5px; color:var(--ink-secondary);"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: SCHEMA & EXPORT ==================== -->
+    <section id="view-export" class="view-section">
+      <div class="schema-grid" style="margin-bottom:16px;">
+        <div class="export-card">
+          <div>
+            <h3>1. 导出清洗后标准词库（JSON / CSV）</h3>
+            <p>自动合并你的全部本地清洗与核验修订，1 词 1 主键，可直接接入工作流、Python/Node 脚本或 AI 引擎。</p>
+            <div class="field-group" style="margin-top:12px;">
+              <label class="field-label" for="exportVocabScope">导出范围</label>
+              <select id="exportVocabScope" class="select">
+                <option value="junior_core_active">仅初中核心词（初中新增 + 教材实出，排除已剔除）</option>
+                <option value="all_active">全量义务教育词（含小学基础，排除已剔除）</option>
+                <option value="verified_only">仅「已人工核验」词条</option>
+                <option value="raw_all">全部词条（含已排除状态）</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnExportVocabJson" class="btn btn-primary btn-sm">下载 JSON</button>
+            <button id="btnExportVocabCsv" class="btn btn-sm">下载 CSV (Excel)</button>
+          </div>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <h3>2. 导出核验后中考题型与蓝图（JSON）</h3>
+            <p>包含你的题型定级、双检备注、120 分试卷槽位映射及结构化样题，可按层级过滤只导出核心题型。</p>
+            <div class="field-group" style="margin-top:12px;">
+              <label class="field-label" for="exportQtypeScope">导出范围</label>
+              <select id="exportQtypeScope" class="select">
+                <option value="gd_fs_core">仅广东笔试 + 佛山听说核心（9 项）</option>
+                <option value="gd_written_only">仅广东统一笔试核心（6 项）</option>
+                <option value="all">全部 16 项（含纸笔听力与非中考归档）</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnExportQtypesJson" class="btn btn-primary btn-sm">下载题型库 JSON</button>
+            <a class="btn btn-sm" href="./data/db/exam_blueprint.json" download>下载 120 分蓝图</a>
+          </div>
+        </div>
+
+        <div class="export-card">
+          <div>
+            <h3>3. SQLite 关系库 &amp; 工作台快照同步</h3>
+            <p>下载预编译的 <code>zhongkao_resources.sqlite</code> 直接供引擎查询；或导出/导入工作台修订快照跨设备同步。</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-primary btn-sm" href="./data/db/zhongkao_resources.sqlite" download>下载 SQLite 库</a>
+            <button id="btnExportSnapshot" class="btn btn-sm">导出修订快照</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              导入快照
+              <input id="inputImportSnapshot" type="file" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">数据契约 JSON Schema（含二期历年真题扩展接口）</h2>
+            <p class="card-subtitle">严格定义字段类型、枚举值与外键关系，作为后续自动化工作流/引擎的数据保底协议</p>
+          </div>
+          <div id="schemaTabGroup" class="seg-group">
+            <button class="seg-btn active" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
+            <button class="seg-btn" data-schema="question-type.schema.json">question-type</button>
+            <button class="seg-btn" data-schema="exam-paper.schema.json">exam-paper (二期)</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <pre id="schemaViewer" class="code-block">加载中...</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VOCAB INSPECTOR DRAWER ==================== -->
+  <div id="vocabDrawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-label="词条清洗与溯源抽屉">
+      <div class="drawer-head">
+        <div>
+          <div id="drawerWordTitle" style="font-size:17px; font-weight:700;"></div>
+          <div id="drawerWordSub" class="mono" style="font-size:12px; color:var(--ink-muted);"></div>
+        </div>
+        <button id="btnCloseDrawer" class="btn btn-sm">关闭 ✕</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div class="drawer-foot">
+        <button id="btnDrawerRevert" class="btn btn-sm">恢复该词条默认值</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnDrawerSaveVerify" class="btn btn-ok btn-sm">保存并标为已核验</button>
+          <button id="btnDrawerSave" class="btn btn-primary btn-sm">保存修订</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== IMAGE LIGHTBOX ==================== -->
+  <div id="imageLightbox" class="lightbox" aria-hidden="true">
+    <img id="lightboxImg" src="" alt="题型样图放大预览" />
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

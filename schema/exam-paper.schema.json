@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/exam-paper.schema.json",
+  "title": "Phase-2 Extension Contract: Real Zhongkao Past Paper",
+  "description": "Reserved foreign-key schema so future real Zhongkao past papers plug directly into vocab_canonical and question_types.",
+  "type": "object",
+  "required": [
+    "paper_id",
+    "year",
+    "region",
+    "title",
+    "items"
+  ],
+  "properties": {
+    "paper_id": {
+      "type": "string",
+      "examples": [
+        "gd_2024_written",
+        "fs_2024_ls"
+      ]
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2018,
+      "maximum": 2035
+    },
+    "region": {
+      "type": "string",
+      "examples": [
+        "广东省统考",
+        "佛山顺德"
+      ]
+    },
+    "exam_type": {
+      "type": "string",
+      "enum": [
+        "written_90",
+        "listening_speaking_30",
+        "full_120"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "question_type_id",
+          "blueprint_slot_id"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "question_type_id": {
+            "type": "string",
+            "description": "FK -> question_types.id"
+          },
+          "blueprint_slot_id": {
+            "type": "string",
+            "description": "FK -> exam_blueprint.slots[].slot_id"
+          },
+          "passage_text": {
+            "type": "string"
+          },
+          "linked_word_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "FK -> vocab_canonical.word_id"
+            }
+          }
+        }
+      }
+    }
+  }
+}

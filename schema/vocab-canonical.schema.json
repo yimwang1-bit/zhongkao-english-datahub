@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/vocab-canonical.schema.json",
+  "title": "Zhongkao Canonical Vocabulary Entry",
+  "description": "1 word = 1 canonical primary key (word_id), workflow & AI-engine ready.",
+  "type": "object",
+  "required": [
+    "word_id",
+    "lemma",
+    "display_word",
+    "pos_canonical",
+    "primary_meaning_zh",
+    "stage",
+    "qa_status"
+  ],
+  "properties": {
+    "word_id": {
+      "type": "string",
+      "pattern": "^w_[a-z0-9_]+$"
+    },
+    "lemma": {
+      "type": "string"
+    },
+    "display_word": {
+      "type": "string"
+    },
+    "is_phrase": {
+      "type": "boolean"
+    },
+    "word_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pos_canonical": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "n.",
+          "v.",
+          "adj.",
+          "adv.",
+          "prep.",
+          "conj.",
+          "pron.",
+          "det.",
+          "art.",
+          "num.",
+          "int.",
+          "modal",
+          "title",
+          "phrase",
+          "phrasal_v.",
+          "prep_phrase"
+        ]
+      }
+    },
+    "phonetic_uk": {
+      "type": "string"
+    },
+    "meanings_zh": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "primary_meaning_zh": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "junior_new",
+        "textbook_untagged",
+        "primary_base"
+      ]
+    },
+    "in_junior_core": {
+      "type": "boolean"
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "units_clean": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "qa_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "qa_status": {
+      "type": "string",
+      "enum": [
+        "clean",
+        "auto_fixed",
+        "needs_review",
+        "verified",
+        "excluded"
+      ]
+    },
+    "custom_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

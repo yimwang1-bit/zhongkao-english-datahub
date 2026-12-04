@@ -1,0 +1,210 @@
+{
+  "generated_at": "2026-12-04T05:55:03.518169+00:00",
+  "rules": [
+    {
+      "rule_id": "v_rule_pos_norm",
+      "domain": "vocab",
+      "severity": "auto_fixed",
+      "title": "词性写法 36 种混杂 → 规范化枚举（16 类标准词性）",
+      "description": "原始 Excel 混用 noun / 名词 / n.、adjective / 形容词 / adj.、verb / 动词 / v. 及复合词性，ETL 已统一映射至 pos_canonical，同时完整保留 pos_raw_list 溯源。",
+      "affected_words": 1850,
+      "affected_rows": 2470,
+      "sample_ids": [
+        "w_3_d",
+        "w_a",
+        "w_a_m",
+        "w_ability",
+        "w_able",
+        "w_about",
+        "w_above",
+        "w_abroad",
+        "w_absent",
+        "w_accept",
+        "w_accident",
+        "w_according_to"
+      ],
+      "filter_flag": "pos_normalized",
+      "batch_action": "approve_auto_fixed"
+    },
+    {
+      "rule_id": "v_rule_dedup_merge",
+      "domain": "vocab",
+      "severity": "auto_fixed",
+      "title": "重复词条归并（2,674 行 → 1,873 唯一主键）",
+      "description": "原表仅做整行完全匹配去重，导致因词性简写/页码差异产生的同单元重复（如 without 同时有 preposition/p.16 与 prep./p.1）及空单元影子行（7-B 375词、8-A 90词）大量冗余。ETL 已归一化为 1 词 1 主键，所有原始行保留在 vocab_occurrences 明细表。",
+      "affected_words": 755,
+      "affected_rows": 769,
+      "sample_ids": [
+        "w_3_d",
+        "w_a_number_of",
+        "w_able",
+        "w_above",
+        "w_absent",
+        "w_accept",
+        "w_achieve",
+        "w_achievement",
+        "w_across",
+        "w_act",
+        "w_action",
+        "w_actress"
+      ],
+      "filter_flag": "duplicate_merged",
+      "batch_action": "approve_auto_fixed"
+    },
+    {
+      "rule_id": "v_rule_phonetic_space",
+      "domain": "vocab",
+      "severity": "auto_fixed",
+      "title": "音标尾部多余空格修复（/…ə r/ → /…ə(r)/）",
+      "description": "Cambridge UK 词典提取时将上标 r 变成了空格+r（如 /ɪˈreɪ.zə r/）。ETL 已自动规范为标准英式音标 /ɪˈreɪ.zə(r)/，原值保留于 phonetic_raw_list。",
+      "affected_words": 95,
+      "affected_rows": 188,
+      "sample_ids": [
+        "w_adventure",
+        "w_another",
+        "w_anywhere",
+        "w_appear",
+        "w_are",
+        "w_aware",
+        "w_barber",
+        "w_beaver",
+        "w_behaviour",
+        "w_border",
+        "w_cancer",
+        "w_care"
+      ],
+      "filter_flag": "phonetic_space_fixed",
+      "batch_action": "approve_auto_fixed"
+    },
+    {
+      "rule_id": "v_rule_ocr_unit",
+      "domain": "vocab",
+      "severity": "needs_review",
+      "title": "7-A 单元号 OCR 异常（Unit 8 / 9 / 10 / 13 实为 Starter 页码）",
+      "description": "外研社 2024 七上仅有 Starter + Unit 1–6，原表中 13 条记录的页码（8/9/10/13）被 OCR 误填为 Unit 8/9/10/13。ETL 已建议归正为 Starter，请核验确认。",
+      "affected_words": 13,
+      "affected_rows": 13,
+      "sample_ids": [
+        "w_a_bit",
+        "w_each_other",
+        "w_everyone",
+        "w_explore",
+        "w_fun",
+        "w_hobby",
+        "w_introduce",
+        "w_join",
+        "w_nervous",
+        "w_start",
+        "w_take_part_in",
+        "w_team",
+        "w_yourself"
+      ],
+      "filter_flag": "ocr_unit_anomaly",
+      "batch_action": "confirm_starter_fix"
+    },
+    {
+      "rule_id": "v_rule_missing_stage",
+      "domain": "vocab",
+      "severity": "needs_review",
+      "title": "教材实出词条缺少学段标签（多为教材短语/拓展词）",
+      "description": "共 234 个独立词/短语（如 junior high, point out, take part in, textbook）出现在 7-A/7-B/8-A 教材中，但未命中义务教育主词表，故原表“学段”列为空。建议在工作台统一确认归类为「教材核心拓展词」或「初中新增」。",
+      "affected_words": 234,
+      "affected_rows": 434,
+      "sample_ids": [
+        "w_3_d",
+        "w_a_bit",
+        "w_a_great_deal",
+        "w_a_number_of",
+        "w_achievement",
+        "w_adventure",
+        "w_against_the_law",
+        "w_agreement",
+        "w_airline",
+        "w_american",
+        "w_apply",
+        "w_artificial"
+      ],
+      "filter_flag": "missing_stage",
+      "batch_action": "tag_untagged_as_junior"
+    },
+    {
+      "rule_id": "v_rule_missing_phonetic",
+      "domain": "vocab",
+      "severity": "needs_review",
+      "title": "缺少音标（多为短语或未核对词条）",
+      "description": "共 96 个唯一词条（101 原始行）缺少音标，大多数为多词短语（如 junior high, take part in），少量单词待补齐 UK IPA。",
+      "affected_words": 77,
+      "affected_rows": 101,
+      "sample_ids": [
+        "w_a_bit",
+        "w_a_great_deal",
+        "w_a_number_of",
+        "w_according_to",
+        "w_against_the_law",
+        "w_artificial_intelligence",
+        "w_as_dead_as_a_dodo",
+        "w_as_happy_as_a_clam",
+        "w_chinese",
+        "w_clear_your_throat",
+        "w_concert",
+        "w_corn_silk"
+      ],
+      "filter_flag": "missing_phonetic",
+      "batch_action": "filter_in_vocab"
+    },
+    {
+      "rule_id": "v_rule_missing_unit",
+      "domain": "vocab",
+      "severity": "needs_review",
+      "title": "教材词条完全缺失单元归属",
+      "description": "少数 7-A / 7-B 教材词条在原表所有出现行中均无单元号（如 7-A Starter 部分单词），建议后续对照外研社教材目录补全。",
+      "affected_words": 8,
+      "affected_rows": 498,
+      "sample_ids": [
+        "w_biology",
+        "w_eraser",
+        "w_geography",
+        "w_history",
+        "w_in_general",
+        "w_junior_high",
+        "w_ready",
+        "w_textbook"
+      ],
+      "filter_flag": "missing_unit_in_textbook",
+      "batch_action": "filter_in_vocab"
+    },
+    {
+      "rule_id": "q_rule_missing_core",
+      "domain": "question_types",
+      "severity": "critical",
+      "title": "广东/佛山中考 120 分结构存在 4 个题型库缺口",
+      "description": "原公立 1–9 题型库缺少「读写综合·A.回答问题（10分）」以及「佛山人机对话听说 3 大题（30分）」。已在数据库补建标准占位 ID，待补录样题。",
+      "affected_words": 4,
+      "affected_rows": 4,
+      "sample_ids": [
+        "w_read_answer_questions",
+        "ls_fs_imitation",
+        "ls_fs_info_get",
+        "ls_fs_retell_ask"
+      ],
+      "filter_flag": "missing_sample",
+      "batch_action": "jump_qtypes"
+    },
+    {
+      "rule_id": "q_rule_mismatch",
+      "domain": "question_types",
+      "severity": "needs_review",
+      "title": "3 个原标注 7–9 年级题型存在中考口径冲突或标题错配",
+      "description": "① 单项选择（广东 2020 已取消）；② 阅读选择三选一（小升初过渡题型）；③ 听对话选图片（纸笔听力且样题标题误写为“A. 听单句话”）。",
+      "affected_words": 3,
+      "affected_rows": 3,
+      "sample_ids": [
+        "l_gram_dialog_pic_3",
+        "w_read_mcq_basic",
+        "w_gram_sentence_mcq"
+      ],
+      "filter_flag": "mismatch",
+      "batch_action": "jump_qtypes"
+    }
+  ]
+}

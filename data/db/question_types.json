@@ -1,0 +1,1425 @@
+[
+  {
+    "id": "w_write_mindmap_essay",
+    "order": 2,
+    "modality": "written",
+    "skill": "writing",
+    "excel_name": "essay",
+    "display_name": "思维导图类书面表达",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "essay_writing",
+    "ui_tag": "写作编辑器",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_05b_essay",
+    "audit_status": "verified",
+    "audit_verdict": "完全对标广东中考主流作文",
+    "audit_notes": "思维导图类书面表达（约80词，15分）是近年广东中考笔试第五大题 B 节的主流命题形式。当前模板含题干情境、思维导图分支结构与评分要点，格式完整。",
+    "recommended_action": "审核通过，直接纳入核心引擎底座。",
+    "summary": "广东中考主流作文形态，依据思维导图分支拓展信息完成约 80 词应用文/书信。",
+    "format_spec": {
+      "itemCount": "1 篇 · 约 80 词 = 15 分",
+      "response": "思维导图提示写作",
+      "examRole": "广东中考笔试第五大题"
+    },
+    "sample_image": "./assets/question-types/w_write_mindmap_essay.webp",
+    "rendered_sample": {
+      "template": "writing_prompt",
+      "heading": "56. B. 书面表达（本题 15 分）",
+      "instruction": "假设你叫李明，你希望在上文评论区安慰 Jack，请你根据以下思维导图的内容，用英语写一篇回复，表示理解，并提供帮助。",
+      "pointToggleLabel": "显示导图拆解与评分要点",
+      "mindmap": {
+        "root": "给 Jack 的回复",
+        "branches": [
+          {
+            "title": "对 Jack 遇到的问题\n表示理解",
+            "items": []
+          },
+          {
+            "title": "没有平衡学习\n和娱乐的坏处",
+            "items": [
+              "1. 感到疲惫和无聊",
+              "2. ……"
+            ]
+          },
+          {
+            "title": "对 Jack 提出建议",
+            "items": [
+              "1. 做时间表",
+              "2. ……",
+              "3. ……"
+            ]
+          }
+        ]
+      },
+      "requirementsTitle": "注意：",
+      "requirements": [
+        "（1）可在思维导图内容提示的基础上适当拓展信息。",
+        "（2）不能照抄原文；不得在作文中出现真实校名和考生的真实姓名。",
+        "（3）语句连贯，词数 80 左右。作文的开头和结尾已经给出，不计入总词数，也不必抄写在答题卡上。"
+      ],
+      "starter": {
+        "salutation": "Dear Jack,",
+        "opening": "Thank you for sharing your problem with me.",
+        "lineCount": 5,
+        "closing": [
+          "Yours,",
+          "Li Ming"
+        ]
+      },
+      "rubricPoints": [
+        {
+          "tag": "分支 1 · 共情理解",
+          "detail": "开篇安抚（I'm sorry to hear that / It's normal to feel stressed when...）"
+        },
+        {
+          "tag": "分支 2 · 坏处拓展",
+          "detail": "写出“感到疲惫和无聊”并自补 1 点（如学习效率下降 / 影响身体健康）"
+        },
+        {
+          "tag": "分支 3 · 3 条建议",
+          "detail": "必含“做时间表（make a timetable）”+ 2 条自拟具体做法（运动、规律作息等）"
+        },
+        {
+          "tag": "格式与词数",
+          "detail": "首尾已给不计词数，主体保持 80 词左右，善用 First / Besides / Finally 衔接"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_grammar_cloze",
+    "order": 4,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "短文-单词语法选择",
+    "display_name": "语法选择（语篇三选一）",
+    "grades": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "passage_choice",
+    "ui_tag": "语篇内嵌单选",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_01_grammar_cloze",
+    "audit_status": "needs_review",
+    "audit_verdict": "题型完全对标 · 样题偏七年级基础",
+    "audit_notes": "题型结构（10×1=10分，语篇三选一）完全符合广东/佛山中考笔试第一大题标准。但当前内置渲染样题（As a child, I love playing the piano）语法与词汇难度偏七年级基础，后续接入近 3–5 年广东中考真题卷时建议替换为标准九年级中考真题样卷。",
+    "recommended_action": "保留为广东中考核心题型；后续挂接历年中考真题语篇。",
+    "summary": "广东/佛山中考笔试第一大题。在完整短文语境中设置 10 处语法空缺，三选一综合考查代词、冠词、介词、连词、时态语态、非谓语及感叹句/从句。",
+    "format_spec": {
+      "itemCount": "10 题 × 1 分 = 10 分",
+      "response": "A / B / C 三选一",
+      "examRole": "广东中考笔试第一大题"
+    },
+    "sample_image": "./assets/question-types/w_read_grammar_cloze.webp",
+    "rendered_sample": {
+      "template": "cloze_options",
+      "optionColumns": 2,
+      "pointToggleLabel": "显示 10 题考点标注",
+      "heading": "一、语法选择（本大题共 10 小题，每小题 1 分，共 10 分）",
+      "instruction": "请通读下面短文，掌握其大意，根据语法和上下文连贯的要求，从每小题所给的三个选项中选出一个最佳答案，并将答题卡上对应题目所选的选项涂黑。",
+      "paragraphs": [
+        "As a child, I love playing the piano. I ask my parents to buy me a piano, but ___1___ have no money. It is too expensive for our family ___2___ one. I feel sad about that.",
+        "In our school, there ___3___ a piano, but we can use it only in the music class. After class, our music teacher Mr Smith locks (锁) the door to the piano room, ___4___ nobody can use the piano.",
+        "Every day, when I pass by the piano room, I always stop and look at the piano. I can feel my ___5___ dancing at the piano and they look so beautiful. Mr Smith ___6___ me do that often. He asks me to come to his office and gives me a key to the piano room ___7___ Monday. I can get into the room before and after school to play the piano. I jump with happiness when I get ___8___ key.",
+        "Now I go to school half an hour early to play the piano and I'm playing very ___9___. Mr. Smith's kindness means a lot to me. ___10___ kind teacher he is! All I want to say to Mr Smith is “Thanks”."
+      ],
+      "options": [
+        {
+          "num": 1,
+          "choices": [
+            "A. they",
+            "B. them",
+            "C. their"
+          ],
+          "point": "人称代词主格"
+        },
+        {
+          "num": 2,
+          "choices": [
+            "A. buy",
+            "B. buying",
+            "C. to buy"
+          ],
+          "point": "It is adj. for sb. to do"
+        },
+        {
+          "num": 3,
+          "choices": [
+            "A. are",
+            "B. is",
+            "C. will be"
+          ],
+          "point": "there be 主谓一致"
+        },
+        {
+          "num": 4,
+          "choices": [
+            "A. so",
+            "B. but",
+            "C. or"
+          ],
+          "point": "并列因果连词"
+        },
+        {
+          "num": 5,
+          "choices": [
+            "A. hand",
+            "B. hands",
+            "C. hand's"
+          ],
+          "point": "名词单复数（呼应 they）"
+        },
+        {
+          "num": 6,
+          "choices": [
+            "A. see",
+            "B. sees",
+            "C. is seeing"
+          ],
+          "point": "一般现在时三单"
+        },
+        {
+          "num": 7,
+          "choices": [
+            "A. at",
+            "B. in",
+            "C. on"
+          ],
+          "point": "星期前时间介词 on"
+        },
+        {
+          "num": 8,
+          "choices": [
+            "A. the",
+            "B. an",
+            "C. a"
+          ],
+          "point": "特指定冠词 the（前文提及）"
+        },
+        {
+          "num": 9,
+          "choices": [
+            "A. well",
+            "B. good",
+            "C. better"
+          ],
+          "point": "副词修饰动词 playing"
+        },
+        {
+          "num": 10,
+          "choices": [
+            "A. How",
+            "B. What",
+            "C. What a"
+          ],
+          "point": "感叹句 What a + adj. + n."
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_semantic_cloze",
+    "order": 5,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "短文-单词语义选择",
+    "display_name": "完形填空（语篇四选一）",
+    "grades": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "passage_choice",
+    "ui_tag": "语篇内嵌单选",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_02_semantic_cloze",
+    "audit_status": "needs_review",
+    "audit_verdict": "题型完全对标 · 样题偏七年级基础",
+    "audit_notes": "题型结构（10×1=10分，语篇四选一）完全符合广东/佛山中考笔试第二大题标准。当前渲染样题（Eddie loves playing football）难度偏七年级叙事短文，题型模板本身干净可用，待后续补充中考真题级语篇。",
+    "recommended_action": "保留为广东中考核心题型；后续挂接历年中考真题语篇。",
+    "summary": "中考第二大题，10 小题四选一，侧重上下文复现线索、词义辨析与情感逻辑。",
+    "format_spec": {
+      "itemCount": "10 题 × 1 分 = 10 分",
+      "response": "A / B / C / D 四选一",
+      "examRole": "广东中考笔试第二大题"
+    },
+    "sample_image": "./assets/question-types/w_read_semantic_cloze.webp",
+    "rendered_sample": {
+      "template": "cloze_options",
+      "optionColumns": 1,
+      "heading": "二、完形填空（本大题共 10 小题，每小题 1 分，共 10 分）",
+      "instruction": "通读下面短文，掌握其大意，从每小题所给的四个选项中选出一个最佳答案，并将答题卡上对应题目所选的选项涂黑。",
+      "pointToggleLabel": "显示 10 题考点标注",
+      "paragraphs": [
+        "Eddie loves playing football. It's his favourite sport. But there's a small problem. His shoes are very ___11___. When he plays football at school, some of his classmates laugh (嘲笑) at his shoes, “Your shoes look so old. Can you even ___12___ in them?”",
+        "After school, Eddie goes back home and cries ___13___. He doesn't want to play football anymore. He talks about his ___14___ to his grandpa, “My shoes are too old!” His grandpa listens carefully and has a good ___15___. He wants to make Eddie happier and tells him, “I'm ___16___ to hear that, but I can help you. Bring those shoes to my room. Let me give you a ___17___.”",
+        "His grandpa begins to color the shoes in black and red. Slowly, the old shoes start to look new. When his grandpa ___18___, he says with a smile, “You have cool shoes now, but you should always ___19___, it's not just the shoes on the boy. It's the boy in the shoes that really matters!” Eddie ___20___ his shoes and goes to school happily. From that day on, Eddie has fun playing his best in the playground."
+      ],
+      "options": [
+        {
+          "num": 11,
+          "choices": [
+            "A. old",
+            "B. cute",
+            "C. large",
+            "D. small"
+          ],
+          "point": "原词复现（look so old）"
+        },
+        {
+          "num": 12,
+          "choices": [
+            "A. run",
+            "B. lie",
+            "C. sit",
+            "D. dance"
+          ],
+          "point": "语境动词辨析（踢球）"
+        },
+        {
+          "num": 13,
+          "choices": [
+            "A. busily",
+            "B. sadly",
+            "C. luckily",
+            "D. easily"
+          ],
+          "point": "情感副词修饰 cries"
+        },
+        {
+          "num": 14,
+          "choices": [
+            "A. class",
+            "B. holiday",
+            "C. problem",
+            "D. homework"
+          ],
+          "point": "前文复现（small problem）"
+        },
+        {
+          "num": 15,
+          "choices": [
+            "A. break",
+            "B. idea",
+            "C. time",
+            "D. sleep"
+          ],
+          "point": "固定搭配 have a good idea"
+        },
+        {
+          "num": 16,
+          "choices": [
+            "A. afraid",
+            "B. tired",
+            "C. excited",
+            "D. sorry"
+          ],
+          "point": "交际语境 I'm sorry to hear that"
+        },
+        {
+          "num": 17,
+          "choices": [
+            "A. story",
+            "B. football",
+            "C. present",
+            "D. picture"
+          ],
+          "point": "语境名词推断（礼物）"
+        },
+        {
+          "num": 18,
+          "choices": [
+            "A. works",
+            "B. learns",
+            "C. writes",
+            "D. finishes"
+          ],
+          "point": "动作先后逻辑（完成上色）"
+        },
+        {
+          "num": 19,
+          "choices": [
+            "A. plan",
+            "B. play",
+            "C. jump",
+            "D. remember"
+          ],
+          "point": "主旨哲理动词（牢记）"
+        },
+        {
+          "num": 20,
+          "choices": [
+            "A. turns on",
+            "B. puts on",
+            "C. puts away",
+            "D. sweeps away"
+          ],
+          "point": "动词短语辨析（穿上）"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_comprehension",
+    "order": 6,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "阅读理解",
+    "display_name": "中考阅读理解（含图表/四选一）",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "single_choice",
+    "ui_tag": "单选",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_03_reading_comp",
+    "audit_status": "needs_review",
+    "audit_verdict": "核心题型 · 样题仅含 A 篇（缺 B/C 篇）",
+    "audit_notes": "广东中考第三大题为 15×2=30 分，由 A 篇应用文（5题四选一）+ B 篇说明/记叙（5题四选一）+ C 篇配对阅读（5题左栏需求配右栏7项）组成。当前渲染样题仅包含 1 篇 5 题的图表阅读（A 篇形态），缺少 B 篇深层阅读样题以及广东特有的 C 篇信息配对子模板。",
+    "recommended_action": "保留为广东中考核心题型；建议拆分子模板（A应用文 / B深层阅读 / C配对阅读）。",
+    "summary": "涵盖应用文图表、科普说明与记叙文，考查细节检索、词义猜测、推理与主旨结构。",
+    "format_spec": {
+      "itemCount": "15 题 × 2 分 = 30 分",
+      "response": "A / B / C / D 四选一",
+      "examRole": "广东中考笔试第三大题"
+    },
+    "sample_image": "./assets/question-types/w_read_comprehension.webp",
+    "rendered_sample": {
+      "template": "reading_mcq",
+      "heading": "三、阅读理解（本大题共 15 小题，每题 2 分，共 30 分）",
+      "instruction": "阅读 A、B 两篇短文，从每小题所给的四个选项中选出能回答所提问题或完成所给句子的最佳答案，并将答题卡上对应题目所选的选项涂黑。",
+      "sectionLabel": "A",
+      "pointToggleLabel": "显示 5 题考点标注",
+      "infographic": {
+        "type": "sugar_chart",
+        "title": "Dangerously Sweet: Sugar",
+        "dailyActual": [
+          {
+            "flag": "cn",
+            "label": "China",
+            "value": "17.75 teaspoons for a person"
+          },
+          {
+            "flag": "us",
+            "label": "The USA",
+            "value": "18.75 teaspoons for a person"
+          },
+          {
+            "flag": "uk",
+            "label": "The UK",
+            "value": "17.1 teaspoons for a person"
+          }
+        ],
+        "dailyLimit": [
+          {
+            "icon": "man",
+            "label": "Man",
+            "value": "9 teaspoons of sugar"
+          },
+          {
+            "icon": "woman",
+            "label": "Woman",
+            "value": "6 teaspoons of sugar"
+          },
+          {
+            "icon": "child",
+            "label": "Child",
+            "value": "3 teaspoons of sugar"
+          }
+        ],
+        "foods": [
+          {
+            "icon": "ice_cream",
+            "name": "ice cream (66g)",
+            "spoons": 4
+          },
+          {
+            "icon": "cheese_cake",
+            "name": "cheese cake (95g)",
+            "spoons": 5
+          },
+          {
+            "icon": "cola",
+            "name": "cola (330 ml)",
+            "spoons": 9
+          },
+          {
+            "icon": "milk_tea",
+            "name": "milk tea (600 ml)",
+            "spoons": 11
+          }
+        ]
+      },
+      "questions": [
+        {
+          "num": 21,
+          "stem": "How much sugar does a Chinese person have a day?",
+          "choices": [
+            "A. 17.1 teaspoons of sugar.",
+            "B. 17.75 teaspoons of sugar.",
+            "C. 18.1 teaspoons of sugar.",
+            "D. 18.75 teaspoons of sugar."
+          ],
+          "layout": "grid2",
+          "point": "图表细节直接检索"
+        },
+        {
+          "num": 22,
+          "stem": "Who may eat too much sugar?",
+          "choices": [
+            "A. David, a 45-year-old man, has 9 teaspoons of sugar a day.",
+            "B. Kate, a 36-year-old woman, has 8 teaspoons of sugar a day.",
+            "C. Lisa, a 28-year-old woman, has 5 teaspoons of sugar a day.",
+            "D. Jason, a 10-year-old child, has 3 teaspoons of sugar a day."
+          ],
+          "layout": "stack",
+          "point": "上限数据比对（Woman 上限 6 勺）"
+        },
+        {
+          "num": 23,
+          "stem": "What can be put in “______”?",
+          "choices": [
+            "A. Why do we need sugar?",
+            "B. How can we become healthy?",
+            "C. Why is too much sugar bad for us?",
+            "D. Who needs sugar most in our life?"
+          ],
+          "layout": "grid2",
+          "point": "图文区块小标题概括"
+        },
+        {
+          "num": 24,
+          "stem": "Which of the following food has the most sugar?",
+          "choices": [
+            "A. Ice cream (66g).",
+            "B. Cheese cake (95g).",
+            "C. Cola (330 ml).",
+            "D. Milk tea (600 ml)."
+          ],
+          "layout": "grid2",
+          "point": "茶匙图标数量比较（奶茶 11 勺）"
+        },
+        {
+          "num": 25,
+          "stem": "You can read the information in ______.",
+          "choices": [
+            "A. a health magazine",
+            "B. a travel magazine",
+            "C. a history magazine",
+            "D. a geography magazine"
+          ],
+          "layout": "grid2",
+          "point": "文章主题与出处推断"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_word_cloze_12to10",
+    "order": 8,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "短文-单词填空",
+    "display_name": "短文填空（12选10选词变形）",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "fill_blank",
+    "ui_tag": "答题卡 · 词库变形",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_04_word_cloze",
+    "audit_status": "verified",
+    "audit_verdict": "完全对标 2023+ 新版广东中考",
+    "audit_notes": "2023 年起广东省中考短文填空由“无提示10空”升级为“12选10选词变形”（10×1.5=15分，2词多余）。当前题型定义、答题规范与渲染样题（12词方框 + 10空）完全一致，可直接作为引擎标准模板。",
+    "recommended_action": "审核通过，直接纳入核心引擎底座。",
+    "summary": "中考第四大题，从 12 个备选词中选 10 词并用正确形式填空（2 词多余）。",
+    "format_spec": {
+      "itemCount": "10 题 × 1.5 分 = 15 分",
+      "response": "12 选 10 词形变化填空",
+      "examRole": "广东中考笔试第四大题"
+    },
+    "sample_image": "./assets/question-types/w_read_word_cloze_12to10.webp",
+    "rendered_sample": {
+      "template": "word_bank_cloze",
+      "heading": "四、短文填空（本大题共 10 小题，每小题 1.5 分，共 15 分）",
+      "instruction": "请从方框内选择适当的词并用其正确形式填空，使文章完整连贯。注意每空一词，每词仅用一次，有两词为多余项。请将答案写在答题卡对应题目的答题位置上。",
+      "pointToggleLabel": "显示 10 空选词与变形考点",
+      "wordBank": [
+        "walk",
+        "excited",
+        "difficult",
+        "take",
+        "help",
+        "they",
+        "different",
+        "alone",
+        "feel",
+        "for",
+        "before",
+        "it"
+      ],
+      "unusedWords": [
+        "they",
+        "different"
+      ],
+      "paragraphs": [
+        "My neighbour, Mr Brown, is a very old man. His children live in a different city, so he lives ___36___ most of the time. Mr Brown has a small dog, but for him it is ___37___ to take the dog for walks because he is too old. The dog needs to go outside twice every day.",
+        "I want to help Mr Brown. Now, every morning ___38___ I go to my school, I go to Mr Brown's house. I take his dog for a short ___39___. The dog is always happy and ___40___ to go out. After that, I bring the dog back home and then I get ready ___41___ school.",
+        "In the afternoon, when I come back from school, I have more time. I ___42___ the dog to the park. We play ball games for a long time, and ___43___ never gets tired.",
+        "Mr Brown often thanks me for my ___44___. He is always kind and gives me some sweets when I see him. The small dog also ___45___ happy. It's good to help Mr Brown and his dog. I like making them happy."
+      ],
+      "points": [
+        {
+          "num": 36,
+          "answer": "alone",
+          "point": "副词修饰 lives（独自居住）"
+        },
+        {
+          "num": 37,
+          "answer": "difficult",
+          "point": "It is + adj. + to do 句型"
+        },
+        {
+          "num": 38,
+          "answer": "before",
+          "point": "时间连词（去上学之前）"
+        },
+        {
+          "num": 39,
+          "answer": "walk",
+          "point": "名词短语 for a short walk"
+        },
+        {
+          "num": 40,
+          "answer": "excited",
+          "point": "并列形容词 happy and excited"
+        },
+        {
+          "num": 41,
+          "answer": "for",
+          "point": "固定搭配 get ready for"
+        },
+        {
+          "num": 42,
+          "answer": "take",
+          "point": "固定搭配 take ... to ..."
+        },
+        {
+          "num": 43,
+          "answer": "it",
+          "point": "主格代词指代 the dog"
+        },
+        {
+          "num": 44,
+          "answer": "help",
+          "point": "不可数名词作介宾 my help"
+        },
+        {
+          "num": 45,
+          "answer": "feels",
+          "point": "动词三单变形（feel → feels）"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_answer_questions",
+    "order": 91,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": null,
+    "display_name": "读写综合 · A. 回答问题",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "short_answer",
+    "ui_tag": "短文问答题（5×2=10分）",
+    "zhongkao_tier": "gd_written_core",
+    "blueprint_slot_id": "gd_w_05a_answer_questions",
+    "audit_status": "missing_sample",
+    "audit_verdict": "关键缺口 · 广东中考必考 10 分但原题型库未建档",
+    "audit_notes": "广东中考笔试第五大题「读写综合」共 25 分，包含 A 节回答问题（5×2=10分）+ B 节书面表达（15分）。原公立 1–9 题型库仅建了 B 节书面表达，缺失 A 节回答问题。现已自动补建标准占位，待后续录入真题样题。",
+    "recommended_action": "必须保留在广东中考笔试核心库，后续补录 1 篇标准真题样题与评分红线。",
+    "summary": "阅读约 220 词主题短文，用完整句子或规范短语回答 5 个细节/主旨问题（5×2=10分），衔接后续同主题作文。",
+    "format_spec": {
+      "itemCount": "5 题 × 2 分 = 10 分",
+      "response": "英文简答 / 完整句子作答",
+      "examRole": "广东中考笔试第五大题 A 节"
+    },
+    "sample_image": null,
+    "rendered_sample": null,
+    "source_origin": "blueprint_gap_placeholder"
+  },
+  {
+    "id": "ls_fs_imitation",
+    "order": 92,
+    "modality": "listening_speaking",
+    "skill": "speaking",
+    "excel_name": null,
+    "display_name": "佛山听说 · 模仿朗读",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "read_aloud",
+    "ui_tag": "人机对话朗读（6分）",
+    "zhongkao_tier": "fs_listening_speaking_core",
+    "blueprint_slot_id": "fs_ls_01_imitation",
+    "audit_status": "missing_sample",
+    "audit_verdict": "佛山考区必考 · 原题型库未建档",
+    "audit_notes": "佛山中考英语听说考试第一题（6分）：先听示范朗读并默读，再在规定时间内完成约 90 词短文朗读。原 41 题型库来自公立纸笔卷体系，未覆盖人机对话听说。",
+    "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充音频/文本样题。",
+    "summary": "考查语音语调、意群停顿、连读弱读及尾音（-s/-ed）清晰度，要求流畅无回读卡顿。",
+    "format_spec": {
+      "itemCount": "1 篇短文 = 6 分",
+      "response": "人机对话口语朗读录音",
+      "examRole": "佛山中考听说考试第一大题"
+    },
+    "sample_image": null,
+    "rendered_sample": null,
+    "source_origin": "blueprint_gap_placeholder"
+  },
+  {
+    "id": "ls_fs_info_get",
+    "order": 93,
+    "modality": "listening_speaking",
+    "skill": "listening_speaking",
+    "excel_name": null,
+    "display_name": "佛山听说 · 信息获取",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "listen_speak_qa",
+    "ui_tag": "听选信息 + 回答问题（12分）",
+    "zhongkao_tier": "fs_listening_speaking_core",
+    "blueprint_slot_id": "fs_ls_02_info_get",
+    "audit_status": "missing_sample",
+    "audit_verdict": "佛山考区必考 · 原题型库未建档",
+    "audit_notes": "佛山中考英语听说考试第二题（12分）：包含第一节听选信息（3段对话6问）与第二节听短文回答问题（4问）。原 41 题型库未建档，现已按佛山 120 分标准补建占位。",
+    "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充真题脚本。",
+    "summary": "审清 5W1H 疑问词，听后快速口头作答关键信息且保持时态与语法准确。",
+    "format_spec": {
+      "itemCount": "听选 6 题 + 回答 4 题 = 12 分",
+      "response": "人机对话口头作答",
+      "examRole": "佛山中考听说考试第二大题"
+    },
+    "sample_image": null,
+    "rendered_sample": null,
+    "source_origin": "blueprint_gap_placeholder"
+  },
+  {
+    "id": "ls_fs_retell_ask",
+    "order": 94,
+    "modality": "listening_speaking",
+    "skill": "listening_speaking",
+    "excel_name": null,
+    "display_name": "佛山听说 · 信息转述及询问",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "retell_and_ask",
+    "ui_tag": "短文转述 + 中文提示提问（12分）",
+    "zhongkao_tier": "fs_listening_speaking_core",
+    "blueprint_slot_id": "fs_ls_03_retell_ask",
+    "audit_status": "missing_sample",
+    "audit_verdict": "佛山考区必考 · 原题型库未建档",
+    "audit_notes": "佛山中考英语听说考试第三题（12分）：含信息转述（8分，听短文速记并按思维导图第三人称转述）+ 询问信息（4分，按中文提示提出 2 个规范英文问句）。原 41 题型库未建档。",
+    "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充转述模板与样题。",
+    "summary": "考查信息提取速记、第三人称与时态一致性转述，以及一般/特殊疑问句精准构造。",
+    "format_spec": {
+      "itemCount": "信息转述 8 分 + 询问 2 句 4 分 = 12 分",
+      "response": "人机对话口头转述与提问",
+      "examRole": "佛山中考听说考试第三大题"
+    },
+    "sample_image": null,
+    "rendered_sample": null,
+    "source_origin": "blueprint_gap_placeholder"
+  },
+  {
+    "id": "l_gram_dialog_pic_3",
+    "order": 7,
+    "modality": "listening",
+    "skill": "grammar",
+    "excel_name": "对话-3图",
+    "display_name": "听对话选图片（三选一）",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "single_choice",
+    "ui_tag": "听音三选一",
+    "zhongkao_tier": "gd_paper_listening",
+    "blueprint_slot_id": null,
+    "audit_status": "mismatch",
+    "audit_verdict": "广东纸笔听力（非佛山人机听说）· 标题与题型名冲突",
+    "audit_notes": "① 考制差异：佛山中考实行人机对话听说（30分：模仿朗读+信息获取+转述询问），不考纸笔听力；本题属于非听说地市的广东省统考纸笔听力（或初一/初二期中期末纸笔卷）。\n② 内部字段冲突：displayName 为「听对话选图片」，但 renderedSample 标题写的是「A. 听单句话」，清洗时需统一口径。",
+    "recommended_action": "明确你的目标考区：若只做佛山中考则归入纸笔听力归档；若覆盖广东全省则修正标题并保留。",
+    "summary": "初中核心听力题型，听简短对话并结合题干从三幅图中选出答案。",
+    "format_spec": {
+      "itemCount": "5 题 × 1 分 = 5 分",
+      "response": "听对话 A / B / C 三图选一",
+      "examRole": "7–9 年级听对话选图"
+    },
+    "sample_image": "./assets/question-types/l_gram_dialog_pic_3.webp",
+    "rendered_sample": {
+      "template": "listening_pic_choice",
+      "superHeading": "一、听力理解（本大题分为 A、B、C、D 四部分，共 30 小题，每小题 1 分，共 30 分）",
+      "heading": "A. 听单句话（本题有 5 小题，每小题 1 分，共 5 分）",
+      "instruction": "根据所听到的话和卷面的问题，选择符合题意的图画回答问题，并将答题卡上对应题目所选的选项涂黑。每小题听一遍。",
+      "audioMeta": "每小题听一遍 · 三图选一",
+      "pointToggleLabel": "显示 5 题听前看图预读",
+      "questions": [
+        {
+          "num": 1,
+          "stem": "What's Sally's favourite sport?",
+          "pictures": [
+            {
+              "label": "A",
+              "icon": "sport_basketball",
+              "caption": "basketball"
+            },
+            {
+              "label": "B",
+              "icon": "sport_swimming",
+              "caption": "swimming"
+            },
+            {
+              "label": "C",
+              "icon": "sport_cycling",
+              "caption": "cycling"
+            }
+          ],
+          "point": "听前预读运动词：basketball / swimming / cycling"
+        },
+        {
+          "num": 2,
+          "stem": "Where does Jack come from?",
+          "pictures": [
+            {
+              "label": "A",
+              "icon": "landmark_eiffel",
+              "caption": "France"
+            },
+            {
+              "label": "B",
+              "icon": "landmark_opera",
+              "caption": "Australia"
+            },
+            {
+              "label": "C",
+              "icon": "landmark_bigben",
+              "caption": "the UK"
+            }
+          ],
+          "point": "听前预读地标国别：France / Australia / the UK"
+        },
+        {
+          "num": 3,
+          "stem": "Which food does the speaker talk about?",
+          "pictures": [
+            {
+              "label": "A",
+              "icon": "food_noodles",
+              "caption": "noodles"
+            },
+            {
+              "label": "B",
+              "icon": "food_dumplings",
+              "caption": "dumplings"
+            },
+            {
+              "label": "C",
+              "icon": "food_fish",
+              "caption": "fish"
+            }
+          ],
+          "point": "听前预读食物词：noodles / dumplings / fish"
+        },
+        {
+          "num": 4,
+          "stem": "When does Jack's father usually get back home?",
+          "pictures": [
+            {
+              "label": "A",
+              "icon": "clock_530",
+              "caption": "5:30"
+            },
+            {
+              "label": "B",
+              "icon": "clock_715",
+              "caption": "7:15"
+            },
+            {
+              "label": "C",
+              "icon": "clock_645",
+              "caption": "6:45"
+            }
+          ],
+          "point": "听前预读钟面时刻：5:30 / 7:15 / 6:45（辨析 past 与 to）"
+        },
+        {
+          "num": 5,
+          "stem": "How many people are there in Mingming's family?",
+          "pictures": [
+            {
+              "label": "A",
+              "icon": "family_3",
+              "caption": "3 people"
+            },
+            {
+              "label": "B",
+              "icon": "family_4",
+              "caption": "4 people"
+            },
+            {
+              "label": "C",
+              "icon": "family_5",
+              "caption": "5 people"
+            }
+          ],
+          "point": "听前预读人数差异：three / four / five people"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "l_vocab_info_form",
+    "order": 7,
+    "modality": "listening",
+    "skill": "vocab",
+    "excel_name": "writing-短文",
+    "display_name": "听填信息（短文信息卡）",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "fill_blank",
+    "ui_tag": "信息卡填空",
+    "zhongkao_tier": "gd_paper_listening",
+    "blueprint_slot_id": null,
+    "audit_status": "needs_review",
+    "audit_verdict": "广东纸笔听力（非佛山人机听说）",
+    "audit_notes": "属于广东省统考纸笔听力 D 节「听填信息」（5×1=5分，短文信息卡填空）。同样属于纸笔听力体系，而非佛山人机对话听说考试题型。",
+    "recommended_action": "按考区决定保留级别；与佛山听说考试分开建模。",
+    "summary": "听短文两遍，提取关键实词填写信息卡片（5 小题）。",
+    "format_spec": {
+      "itemCount": "5 题 × 1 分 = 5 分",
+      "response": "听短文填表格信息卡",
+      "examRole": "7–9 年级听填信息"
+    },
+    "sample_image": "./assets/question-types/l_vocab_info_form.webp",
+    "rendered_sample": {
+      "template": "listening_info_form",
+      "heading": "D. 听填信息（本题有 5 小题，每小题 1 分，共 5 分）",
+      "instruction": "你将听到一篇关于阳光英语俱乐部的介绍，请你根据所听内容填写下面的信息卡，并将答案写在答题卡相应题目的答题位置，短文听两遍。",
+      "audioMeta": "短文听两遍 · 信息卡填空",
+      "pointToggleLabel": "显示 5 空听前词性预测",
+      "cardTitle": "Welcome to Sunny English Club",
+      "rows": [
+        {
+          "num": 1,
+          "label": "About the club",
+          "text": "It's ___1___ for you to study here and we have many excellent teachers.",
+          "point": "词性预测：形容词 adj.（如 great / helpful / wonderful）"
+        },
+        {
+          "num": 2,
+          "label": "Lesson time",
+          "text": "Every weekend from January to ___2___.",
+          "point": "信息预测：月份名词（注意首字母大写）"
+        },
+        {
+          "num": 3,
+          "label": "The cost",
+          "text": "You need to pay ___3___ yuan for the lessons.",
+          "point": "信息预测：数字金额（注意辨听 -teen / -ty 与百位）"
+        },
+        {
+          "num": 4,
+          "label": "About the lessons",
+          "text": "Mainly focus on English ___4___ skills.",
+          "point": "词性预测：动名词/名词（如 speaking / listening / reading）"
+        },
+        {
+          "num": 5,
+          "label": "More information",
+          "text": "Call or ___5___ Susan to know more about the lessons.",
+          "point": "词性预测：动词原形（与 Call 并列，如 email / visit）"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "l_gram_monologue",
+    "order": 9,
+    "modality": "listening",
+    "skill": "grammar",
+    "excel_name": "听独白",
+    "display_name": "听独白选最佳答案",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "single_choice",
+    "ui_tag": "听音三选一",
+    "zhongkao_tier": "gd_paper_listening",
+    "blueprint_slot_id": null,
+    "audit_status": "needs_review",
+    "audit_verdict": "广东纸笔听力（非佛山人机听说）",
+    "audit_notes": "属于广东省统考纸笔听力 C 节「听独白」（10×1=10分，或2023后新版听短文），在佛山中考人机对话听说中并不以此纸笔形态出现，但在非听说地市及期中期末笔试卷中常见。",
+    "recommended_action": "按考区决定保留级别（佛山考区归为非机考听力，广东全省考区归为核心听力）。",
+    "summary": "初中标准听独白题型，听两段独白完成 10 小题三选一细节与推理选择。",
+    "format_spec": {
+      "itemCount": "10 题 × 1 分 = 10 分",
+      "response": "听两段独白三选一",
+      "examRole": "7–9 年级中考听独白"
+    },
+    "sample_image": "./assets/question-types/l_gram_monologue.webp",
+    "rendered_sample": {
+      "template": "listening_monologue",
+      "heading": "C. 听独白（本题有 10 小题，每小题 1 分，共 10 分）",
+      "instruction": "请根据所听内容，在每小题所给出的三个选项中，选出一个能完成句子的最佳答案，并将答题卡上对应题目所选的选项涂黑。独白听两遍。",
+      "audioMeta": "独白听两遍 · 两段 10 题",
+      "pointToggleLabel": "显示 10 题听力抓取考点",
+      "sections": [
+        {
+          "lead": "听第一段独白，回答第 16–20 小题。",
+          "questions": [
+            {
+              "num": 16,
+              "stem": "Martin is in ______ now.",
+              "choices": [
+                "A. New York",
+                "B. Foshan",
+                "C. Beijing"
+              ],
+              "point": "地点专有名词定位"
+            },
+            {
+              "num": 17,
+              "stem": "Martin learns ______ lessons every day.",
+              "choices": [
+                "A. 3",
+                "B. 4",
+                "C. 5"
+              ],
+              "point": "数量细节辨听"
+            },
+            {
+              "num": 18,
+              "stem": "Martin often ______ with his classmates.",
+              "choices": [
+                "A. plays sports",
+                "B. watches movies",
+                "C. listens to music"
+              ],
+              "point": "课余活动动词短语"
+            },
+            {
+              "num": 19,
+              "stem": "Too much homework always makes Martin ______.",
+              "choices": [
+                "A. busy",
+                "B. tired",
+                "C. glad"
+              ],
+              "point": "情绪状态形容词"
+            },
+            {
+              "num": 20,
+              "stem": "Martin usually does his homework ______ every day.",
+              "choices": [
+                "A. in the morning",
+                "B. in the afternoon",
+                "C. in the evening"
+              ],
+              "point": "时间状语捕捉"
+            }
+          ]
+        },
+        {
+          "lead": "听第二段独白，回答第 21–25 小题。",
+          "questions": [
+            {
+              "num": 21,
+              "stem": "Lots of families in the UK like ______ best.",
+              "choices": [
+                "A. dogs",
+                "B. cats",
+                "C. birds"
+              ],
+              "point": "最高级喜好信息定位"
+            },
+            {
+              "num": 22,
+              "stem": "Tigers, elephants and ducks are ______ for some families.",
+              "choices": [
+                "A. dangerous",
+                "B. special",
+                "C. expensive"
+              ],
+              "point": "特征形容词理解"
+            },
+            {
+              "num": 23,
+              "stem": "English people think the animals are like their ______.",
+              "choices": [
+                "A. son or daughter",
+                "B. brother or sister",
+                "C. father or mother"
+              ],
+              "point": "人物关系类比辨听"
+            },
+            {
+              "num": 24,
+              "stem": "People in the UK usually buy the ______ in some animal shops.",
+              "choices": [
+                "A. clothes",
+                "B. food",
+                "C. houses"
+              ],
+              "point": "名词细节定位"
+            },
+            {
+              "num": 25,
+              "stem": "People usually say “______” to talk about their animals.",
+              "choices": [
+                "A. my baby",
+                "B. my lover",
+                "C. my sweet"
+              ],
+              "point": "直接引语称呼捕捉"
+            }
+          ]
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_write_guided_passage",
+    "order": 1,
+    "modality": "written",
+    "skill": "writing",
+    "excel_name": "read and write",
+    "display_name": "要点提示类书面表达",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "essay_writing",
+    "ui_tag": "写作编辑器",
+    "zhongkao_tier": "extension_or_non_core",
+    "blueprint_slot_id": "gd_w_05b_essay",
+    "audit_status": "verified",
+    "audit_verdict": "书面表达备选变体（文字要点提示）",
+    "audit_notes": "属于广东中考书面表达（15分）的传统文字要点提示变体（无思维导图，改以中文分点列出内容要点）。在广东各地模拟卷及部分年份真题中仍可能出现，建议归为作文二级变体，不重复计入 90 分总分。",
+    "recommended_action": "作为作文变体保留，与思维导图类共享同一试卷槽位。",
+    "summary": "按中文分点内容要求与给定开头完成约 80 词短文写作。",
+    "format_spec": {
+      "itemCount": "1 篇 · 约 80 词 = 15 分",
+      "response": "中文要点提示写作",
+      "examRole": "7–9 年级书面表达"
+    },
+    "sample_image": "./assets/question-types/w_write_guided_passage.webp",
+    "rendered_sample": {
+      "template": "writing_prompt",
+      "heading": "B. 书面表达（本题 15 分）",
+      "instruction": "根据要求完成短文写作，请将作文写在答题卡指定的位置上。",
+      "pointToggleLabel": "显示审题与评分要点",
+      "scenario": "假设你是李洋，你将参加学校组织的英语征文比赛，主题是“校园安全”。请你写一篇英语短文，内容包括：",
+      "bulletPoints": [
+        "1. 简要描述一次你或者同学在校园内发生的意外（包括过程和后果）；",
+        "2. 预防校园安全事故的措施（至少两条）；",
+        "3. 呼吁同学们注意校园安全。"
+      ],
+      "requirementsTitle": "写作要求：",
+      "requirements": [
+        "1. 不能照抄原文；不得在作文中出现学校真实的名称和学生的真实姓名。",
+        "2. 语句连贯，词数 80 个左右。作文的开头已给出，不计入总词数。"
+      ],
+      "starter": {
+        "opening": "Our school is a safe place where we feel comfortable learning, creating and growing. However,",
+        "lineCount": 7
+      },
+      "rubricPoints": [
+        {
+          "tag": "人称与时态",
+          "detail": "叙述意外用一般过去时，预防措施与呼吁用一般现在时 / 情态动词 should / 祈使句"
+        },
+        {
+          "tag": "要点 1（过程+后果）",
+          "detail": "简明交代校园意外起因、经过与受伤后果（约 2–3 句），紧接 However, 自然转折"
+        },
+        {
+          "tag": "要点 2（≥2 条措施）",
+          "detail": "用 First / Second / Besides 分点提出可操作建议（如上下楼梯不奔跑、遵守规则）"
+        },
+        {
+          "tag": "要点 3（结尾呼吁）",
+          "detail": "总结升华（Safety comes first. Let's work together to make our school safer.）"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_mcq_basic",
+    "order": 2,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "mutiple choice",
+    "display_name": "阅读选择（三选一）",
+    "grades": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "single_choice",
+    "ui_tag": "单选",
+    "zhongkao_tier": "extension_or_non_core",
+    "blueprint_slot_id": null,
+    "audit_status": "mismatch",
+    "audit_verdict": "非中考标准（三选一 · 小升初/七上过渡）",
+    "audit_notes": "虽然原表 grades 标了 [6, 7, 8, 9]，但渲染样题为“C 节：阅读选择（三选一，5×2=10分）”，文章长度与题干（Martin is making a plan for the winter holiday）明显是小学六年级/小升初过渡题型，不是中考四选一阅读理解。建议移出中考核心题型库。",
+    "recommended_action": "建议移出中考核心库（仅作归档参考）。",
+    "summary": "通读叙事或说明短文，完成三选一细节与主旨理解题。",
+    "format_spec": {
+      "itemCount": "5 题 × 2 分 = 10 分",
+      "response": "A / B / C 三选一",
+      "examRole": "6–9 年级语篇阅读选择"
+    },
+    "sample_image": "./assets/question-types/w_read_mcq_basic.webp",
+    "rendered_sample": {
+      "template": "reading_mcq",
+      "heading": "C 节：阅读选择（共 5 小题，每小题 2 分，共 10 分）",
+      "instruction": "根据短文选择正确的答案，并将答题卡上对应题目所选的选项涂黑。",
+      "pointToggleLabel": "显示 5 题考点标注",
+      "paragraphs": [
+        "The winter holiday is coming. Martin is making a plan for it. He will visit Beijing with his friends during the holiday. They are going to leave Guangzhou for Beijing on January 21st and stay there for six days. On the first day, they will stay in the hotel. On the second day, they are going to visit the Summer Palace. They can take many nice photos there. In the evening, they will eat some roast duck for dinner at Quanjude Restaurant. It must be delicious. On the third day, Martin plans to visit the Water Cube (水立方) and the Bird's Nest. They'll enjoy a live show in the Bird's Nest. On the fourth day, they'll visit the Great Wall. On the fifth day, they'll go shopping and buy some gifts for their friends. On the sixth day, they will go to Beijing Zoo. In the afternoon, they will fly back to Guangzhou. Martin hopes they'll have a good time in Beijing."
+      ],
+      "questions": [
+        {
+          "num": 70,
+          "stem": "Martin is making a plan for the ______.",
+          "choices": [
+            "A. winter holiday",
+            "B. summer holiday",
+            "C. weekend"
+          ],
+          "layout": "row3",
+          "point": "首句细节定位"
+        },
+        {
+          "num": 71,
+          "stem": "Martin is going to stay in Beijing for ______.",
+          "choices": [
+            "A. a whole holiday",
+            "B. a week",
+            "C. six days"
+          ],
+          "layout": "row3",
+          "point": "停留天数直接定位"
+        },
+        {
+          "num": 72,
+          "stem": "Martin and his friends are going to ______ on January 23rd.",
+          "choices": [
+            "A. eat roast duck",
+            "B. enjoy a live show",
+            "C. go to Beijing Zoo"
+          ],
+          "layout": "row3",
+          "point": "日期推算（21日第1天→23日第3天）"
+        },
+        {
+          "num": 73,
+          "stem": "On the fifth day, Martin and his friends will ______.",
+          "choices": [
+            "A. go shopping",
+            "B. buy some gifts",
+            "C. both A and B"
+          ],
+          "layout": "row3",
+          "point": "并列细节合并判断"
+        },
+        {
+          "num": 74,
+          "stem": "Which one is RIGHT (正确的)?",
+          "choices": [
+            "A. Martin and his friends will leave Beijing for Guangzhou on January 21st.",
+            "B. Martin and his friends will visit the Great Wall on the fourth day.",
+            "C. Martin and his friends will not eat roast duck at Quanjude Restaurant."
+          ],
+          "layout": "stack",
+          "point": "正误细节逐项核对"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_gram_sentence_mcq",
+    "order": 4,
+    "modality": "written",
+    "skill": "grammar",
+    "excel_name": "句子-选单词",
+    "display_name": "单项选择（语境三选一）",
+    "grades": [
+      5,
+      6,
+      9
+    ],
+    "interaction_pattern": "single_choice",
+    "ui_tag": "单选",
+    "zhongkao_tier": "extension_or_non_core",
+    "blueprint_slot_id": null,
+    "audit_status": "mismatch",
+    "audit_verdict": "旧中考题型（广东 2020 年已取消单选）· 无渲染样题",
+    "audit_notes": "原表 grades 标了 [5, 6, 9] 且无结构化 renderedSample。广东省中考早在 2020 年就取消了传统单句单项选择，统一改为语篇《语法选择》。除非要兼顾外省中考或单句语法刷题，否则不应算入现行广东/佛山中考正式题型。",
+    "recommended_action": "建议移出广东中考正式题型（如需做单句语法训练，可标为专项练习型）。",
+    "summary": "单句三选一，考查冠词、介词、代词、时态及交际应答。",
+    "format_spec": {
+      "itemCount": "10 题 × 1 分 = 10 分",
+      "response": "A / B / C 三选一",
+      "examRole": "小学 5–6 / 初三单项选择"
+    },
+    "sample_image": "./assets/question-types/w_gram_sentence_mcq.webp",
+    "rendered_sample": null,
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  },
+  {
+    "id": "w_read_sentence_restore",
+    "order": 7,
+    "modality": "written",
+    "skill": "reading",
+    "excel_name": "短文-句子选择",
+    "display_name": "七选五 / 还原句子",
+    "grades": [
+      7,
+      8,
+      9
+    ],
+    "interaction_pattern": "passage_choice",
+    "ui_tag": "语篇句子配对",
+    "zhongkao_tier": "extension_or_non_core",
+    "blueprint_slot_id": null,
+    "audit_status": "needs_review",
+    "audit_verdict": "新题型 / 外省中考常见（非广东常规 C 篇）",
+    "audit_notes": "七选五/还原句子（5×2=10分）广泛见于全国多省中考及佛山部分期中/模拟新题型练习，但现行广东省中考统考 C 篇常规仍以“配对阅读”为主。是否纳入你的中考核心库需明确口径。",
+    "recommended_action": "默认归入“扩展/新题型”，可在工作台一键切换是否纳入主库。",
+    "summary": "从 7 个备选句中选出 5 句还原回短文空缺处（2 项多余），考查篇章衔接与逻辑。",
+    "format_spec": {
+      "itemCount": "5 空（7 选 5）",
+      "response": "语篇还原句子配对",
+      "examRole": "7–9 年级阅读配对/新题型"
+    },
+    "sample_image": "./assets/question-types/w_read_sentence_restore.webp",
+    "rendered_sample": {
+      "template": "sentence_restore",
+      "sectionLabel": "C",
+      "heading": "七选五 / 还原句子（共 5 小题，每小题 2 分，共 10 分）",
+      "instruction": "阅读下面短文，从短文后的选项中选出可以填入空白处的最佳选项，选项中有两项为多余选项。",
+      "pointToggleLabel": "显示 5 空衔接考点",
+      "intro": "There is something different in this week's blog (博客). Let's look at some birthday customs (习俗) around the world.",
+      "entries": [
+        {
+          "title": "Harry, Australia",
+          "text": "It's my birthday next Wednesday. I'm going to be 10 years old. ___31___ My mom's going to make me a lot of bread. We make it with colorful sugar."
+        },
+        {
+          "title": "Jim, Jamaica",
+          "text": "I love birthdays! They are interesting. Here in Jamaica, we have an old custom. The tradition makes people very happy. Guess what we do? We throw flour (面粉) at our friends! It's my best friend's birthday tomorrow. ___32___"
+        },
+        {
+          "title": "Victoria, the UK",
+          "text": "___33___ She's very excited because she's going to get a special letter from the Queen. The Queen sends a letter to every person on their 100th birthday."
+        },
+        {
+          "title": "Jiang Li, China",
+          "text": "___34___ This year, I'm going to make some “long life noodles” for all my friends. We're going to eat them together and have a great evening!"
+        },
+        {
+          "title": "Akino Shiori, Japan",
+          "text": "We eat different kinds of foods on our birthdays, such as Sushi, Ramen and so on. My favourite one is Sekihan, a red rice dish. It is made with red beans. ___35___"
+        }
+      ],
+      "choices": [
+        {
+          "label": "A",
+          "text": "I make a present for him.",
+          "match": null,
+          "point": "多余干扰项"
+        },
+        {
+          "label": "B",
+          "text": "I'm going to make a big cake.",
+          "match": null,
+          "point": "多余干扰项"
+        },
+        {
+          "label": "C",
+          "text": "I'm going to the store to buy flour now.",
+          "match": 32,
+          "point": "填 32 · 原词复现 flour"
+        },
+        {
+          "label": "D",
+          "text": "People think red beans can bring good luck.",
+          "match": 35,
+          "point": "填 35 · 原词复现 red beans"
+        },
+        {
+          "label": "E",
+          "text": "In my country, noodles mean long life for us.",
+          "match": 34,
+          "point": "填 34 · 呼应 long life noodles"
+        },
+        {
+          "label": "F",
+          "text": "We always eat bread on our birthdays in my country.",
+          "match": 31,
+          "point": "填 31 · 呼应下文 bread"
+        },
+        {
+          "label": "G",
+          "text": "My grandmother is going to be 100 years old in June.",
+          "match": 33,
+          "point": "填 33 · 呼应 She 与 100th birthday"
+        }
+      ]
+    },
+    "source_origin": "zhongkao_english_hub_taxonomy"
+  }
+]
