@@ -1,0 +1,5668 @@
+[
+  {
+    "grammar_id": "gram_01_countable_nouns_plural",
+    "seq_no": 1,
+    "major_category": "词类",
+    "sub_category": "名词",
+    "name": "可数名词单复数",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "可数名词能按个数计量；复数通常加-s/-es，部分不规则变化。",
+    "core_rules": [
+      "可数名词有单数和复数两种形式，单数前常需加冠词（a/an/the）、物主代词或指示代词等限定词，一般不能裸用。",
+      "规则变化：① 一般直接加 -s（book→books）；② 以 s/x/ch/sh 结尾加 -es（bus→buses, watch→watches）；③ 辅音字母 + y 结尾变 y 为 i 加 -es（story→stories）；④ 部分以 f/fe 结尾变 f/fe 为 v 加 -es（knife→knives, leaf→leaves）；⑤ 以 o 结尾有生命常加 -es（tomato/potato/hero），无生命多加 -s（photo/piano/radio）。",
+      "不规则变化：元音变化（man→men, foot→feet, tooth→teeth）、词尾变化（child→children, mouse→mice）、单复同形（sheep, deer, Chinese, Japanese）。",
+      "集合名词与复合名词：people / police 作主语谓语常用复数；man/woman 修饰名词时前后都要变复数（women teachers），其余复合名词通常只变中心词（apple trees）。"
+    ],
+    "structure_formula": "限定词 + 单数可数名词；数词(>1)/many/a few/several + 复数可数名词",
+    "rule_table": {
+      "caption": "可数名词复数变化速查表",
+      "headers": [
+        "变化类型",
+        "规则说明",
+        "中考高频词例"
+      ],
+      "rows": [
+        [
+          "一般情况",
+          "词尾直接加 -s",
+          "book→books, photo→photos, day→days"
+        ],
+        [
+          "s/x/ch/sh 结尾",
+          "词尾加 -es",
+          "class→classes, box→boxes, watch→watches, dish→dishes"
+        ],
+        [
+          "辅音 + y 结尾",
+          "改 y 为 i 再加 -es",
+          "city→cities, family→families, country→countries"
+        ],
+        [
+          "f / fe 结尾",
+          "多改 f/fe 为 v 加 -es",
+          "leaf→leaves, shelf→shelves, knife→knives, life→lives"
+        ],
+        [
+          "不规则 / 单复同形",
+          "需单独记忆",
+          "child→children, tooth→teeth, sheep→sheep, people(复)"
+        ]
+      ]
+    },
+    "signal_words": [
+      "a/an",
+      "many",
+      "a few / few",
+      "several",
+      "two/three...",
+      "a number of",
+      "one of + 复数名词"
+    ],
+    "examples": [
+      {
+        "en": "There are three books and two boxes on the desk.",
+        "zh": "桌上有三本书和两个盒子。",
+        "origin": "中考基础例句"
+      },
+      {
+        "en": "Many children like taking photos of autumn leaves.",
+        "zh": "许多孩子喜欢拍秋叶的照片。",
+        "origin": "中考高频变形"
+      },
+      {
+        "en": "One of my favourite cities in Guangdong is Foshan.",
+        "zh": "我在广东最喜欢的城市之一是佛山。",
+        "origin": "广东语法选择高频结构"
+      },
+      {
+        "en": "Several women teachers are helping the students prepare for the show.",
+        "zh": "几位女老师正在帮学生准备演出。",
+        "origin": "复合名词复数"
+      }
+    ],
+    "exam_traps": [
+      "短文填空最高频考点：见到 many / several / different / all / one of / 数词(>1) 必须变复数，且注意 potato→potatoes、photo→photos、leaf→leaves 拼写。",
+      "语法选择易错：one of + the + 最高级 + 复数名词，作主语时谓语动词用单数（One of the students is...）。",
+      "可数单数不能“裸奔”：书面表达中避免写出 I have dog，须补限定词（a dog / dogs）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "外研社 2024 新版主要在 7-A 集中铺垫，8-A 词汇与语篇中持续复现。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_02_uncountable_nouns",
+    "seq_no": 2,
+    "major_category": "词类",
+    "sub_category": "名词",
+    "name": "不可数名词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "不可数名词通常不直接加复数词尾；表达数量可用量词结构。",
+    "core_rules": [
+      "不可数名词表示物质、液体、抽象概念或总称（如 water, bread, advice, information, news, weather, homework, furniture, fun, progress），没有复数形式，不能直接与 a/an 或基数词连用。",
+      "表达确切数量需借助「数词 + 量词 + of + 不可数名词」，复数体现在量词上（a piece of advice → two pieces of advice）。",
+      "修饰不可数名词的限定词用 much / a little / little / a great deal of；some / any / a lot of / plenty of 既可修饰可数复数也可修饰不可数名词。",
+      "不可数名词作主语时谓语用单数；但「two cups of tea」等复数量词短语作主语时，谓语看量词用复数。"
+    ],
+    "structure_formula": "much / a little / some + 不可数名词；数词 + 量词(s) + of + 不可数名词",
+    "rule_table": {
+      "caption": "广东中考高频不可数名词与量词搭配",
+      "headers": [
+        "类别",
+        "高频不可数名词",
+        "常用量词表达"
+      ],
+      "rows": [
+        [
+          "抽象信息类（高频坑）",
+          "advice, information, news, progress, work, homework, fun",
+          "a piece of advice / news / information"
+        ],
+        [
+          "物质食品类",
+          "water, milk, tea, rice, bread, meat, sugar, paper",
+          "a glass of water, two slices of bread, a sheet of paper"
+        ],
+        [
+          "自然与生活类",
+          "weather, music, traffic, pollution, rubbish, furniture",
+          "fine weather, heavy traffic, much rubbish"
+        ],
+        [
+          "一词双性（视语义）",
+          "chicken(鸡肉/小鸡), glass(玻璃/杯子), paper(纸/试卷), time(时间/次数)",
+          "a glass of juice vs. made of glass"
+        ]
+      ]
+    },
+    "signal_words": [
+      "much",
+      "a little / little",
+      "a piece of",
+      "a cup/glass/bottle of",
+      "a lot of / plenty of",
+      "What + adj. + 不可数名词!"
+    ],
+    "examples": [
+      {
+        "en": "Mr Li gave me two pieces of useful advice on English writing.",
+        "zh": "李老师给了我两条关于英语写作的实用建议。",
+        "origin": "广东中考高频句"
+      },
+      {
+        "en": "What fine weather it is today! Let's go for a walk.",
+        "zh": "今天天气真好！我们去散步吧。",
+        "origin": "感叹句+不可数名词"
+      },
+      {
+        "en": "We need some more information before making a decision.",
+        "zh": "做决定前我们需要更多信息。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "There is little milk left in the fridge, so let's buy two bottles of milk.",
+        "zh": "冰箱里几乎没牛奶了，我们去买两瓶吧。",
+        "origin": "量词与否定意义"
+      }
+    ],
+    "exam_traps": [
+      "广东中考头号陷阱词：advice、information、news、weather、progress、fun、homework 绝对不能加 a/an，也不能加 -s。",
+      "感叹句连考：What good news! / What bad weather!（绝不能写 What a good news!）。",
+      "区分 news（虽以 -s 结尾但为不可数名词，谓语用单数：No news is good news.）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与冠词、感叹句、主谓一致高度联动考查。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_03_proper_nouns",
+    "seq_no": 3,
+    "major_category": "词类",
+    "sub_category": "名词",
+    "name": "专有名词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "专有名词指具体人名、地名、机构名等，通常首字母大写。",
+    "core_rules": [
+      "专有名词指特定的人、地方、机构、节日、星期、月份、语言和书名等，每个实词首字母必须大写（介词、冠词、连词在名称中间一般小写，如 the Great Wall, the United States）。",
+      "多数专有名词前不加冠词（China, Foshan, Monday, May, English, Children's Day）；但由普通名词构成的国家全称、江河湖海、山脉群岛、部分著名建筑前须加 the（the PRC, the Yellow River, the Great Wall, the Summer Palace）。",
+      "「the + 姓氏复数」表示“……一家人”或“……夫妇”，作主语时谓语用复数（The Greens are having dinner.）。"
+    ],
+    "structure_formula": "首字母大写（部分特定地标/机构/江河/姓氏复数前加 the）",
+    "rule_table": {
+      "caption": "专有名词冠词与大小写规范",
+      "headers": [
+        "类别",
+        "冠词规则",
+        "标准写法示例"
+      ],
+      "rows": [
+        [
+          "人名 / 城市 / 国家简称 / 星期月份",
+          "不加 the，首字母大写",
+          "Li Hua, Foshan, China, Friday, September"
+        ],
+        [
+          "中国传统节日 vs. 含 Day 节日",
+          "含 Festival 常加 the；含 Day 多不加",
+          "the Spring Festival, the Mid-Autumn Festival; Teachers' Day"
+        ],
+        [
+          "江河海洋 / 山脉 / 著名建筑",
+          "通常加 the",
+          "the Pearl River, the Great Wall, the Palace Museum"
+        ],
+        [
+          "姓氏复数表一家人",
+          "the + 姓氏-s（谓语用复数）",
+          "the Smiths, the Wangs"
+        ]
+      ]
+    },
+    "signal_words": [
+      "the Great Wall",
+      "the Spring Festival",
+      "the + 姓氏复数",
+      "Monday–Sunday",
+      "January–December"
+    ],
+    "examples": [
+      {
+        "en": "We visited the Great Wall in Beijing in May.",
+        "zh": "我们五月在北京游览了长城。",
+        "origin": "中考规范句"
+      },
+      {
+        "en": "The Spring Festival is the most important traditional festival in China.",
+        "zh": "春节是中国最重要的传统节日。",
+        "origin": "文化写作高频句"
+      },
+      {
+        "en": "The Greens have lived in Foshan since 2020.",
+        "zh": "格林一家自 2020 年起一直住在佛山。",
+        "origin": "姓氏复数用法"
+      }
+    ],
+    "exam_traps": [
+      "回答问题 & 书面表达扣分点：星期、月份、语言（English/Chinese）、节日、人名地名漏大写直接扣 0.5 分。",
+      "注意 8-A 书末专有名词表（Appendices · Proper nouns, p.141–142）收录了本册全部人名地名规范拼写。"
+    ],
+    "exam_qtypes": [
+      "回答问题",
+      "书面表达",
+      "语法选择"
+    ],
+    "textbook_units_label": "8-A 附录 Proper nouns (p.141–142)",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-proper",
+        "unit_label": "8-A 附录 · Proper nouns",
+        "printed_pages": "p.141–142",
+        "file_page": 146,
+        "ref_role": "appendix_ref"
+      }
+    ],
+    "remarks": "可结合 8-A 附录专有名词表核对大小写规范。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_04_possessive_nouns",
+    "seq_no": 4,
+    "major_category": "词类",
+    "sub_category": "名词",
+    "name": "名词所有格",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "所有格表示所属关系；有生命名词常用 ’s，复数以-s结尾通常只加撇号。",
+    "core_rules": [
+      "’s 所有格多用于有生命的名词以及时间、距离、国家、城市等名词：单数及不以 -s 结尾的复数加 ’s（Tom's, Children's Day）；以 -s 结尾的复数只加 ’（Teachers' Day, the students' books）。",
+      "共同拥有 vs. 各自拥有：A and B's + 单数名词（两人共有）；A's and B's + 复数名词（各自拥有）。",
+      "of 所有格多用于无生命名词（the door of the room, the cover of the book）。",
+      "双重所有格（of + 名词’s / 名词性物主代词）：a friend of my father's / a photo of mine，强调“众多中的一个”。"
+    ],
+    "structure_formula": "单数/不规则复数 + 's；规则复数 -s + '；无生命 A of B；双重所有格 a + n. + of + n.'s",
+    "rule_table": {
+      "caption": "名词所有格四大核心用法对比",
+      "headers": [
+        "用法类型",
+        "构成规则",
+        "典型示例"
+      ],
+      "rows": [
+        [
+          "单数 / 不规则复数",
+          "词尾加 's",
+          "my sister's bike, Children's Day, Women's Day"
+        ],
+        [
+          "规则复数(-s结尾)",
+          "词尾只加 '",
+          "Teachers' Day, the boys' team, ten minutes' walk"
+        ],
+        [
+          "共有 vs. 各自有",
+          "后加's表共有；分别加's表各自",
+          "Lucy and Lily's room(一间) vs. Lucy's and Lily's rooms(两间)"
+        ],
+        [
+          "无生命 / 双重所有格",
+          "B of A；of + n.'s/名词性物主代词",
+          "the name of the film; a classmate of Tom's"
+        ]
+      ]
+    },
+    "signal_words": [
+      "'s / s'",
+      "of",
+      "ten minutes' walk",
+      "today's newspaper",
+      "A and B's vs. A's and B's"
+    ],
+    "examples": [
+      {
+        "en": "This is my sister's bike, and those are the students' desks.",
+        "zh": "这是我姐姐的自行车，那些是学生们的课桌。",
+        "origin": "单复数对比"
+      },
+      {
+        "en": "It is only ten minutes' walk from my home to the library.",
+        "zh": "从我家到图书馆步行只需十分钟。",
+        "origin": "时间距离所有格"
+      },
+      {
+        "en": "Lucy and Lily's mother is a doctor, while Lucy's and Lily's rooms are on the second floor.",
+        "zh": "露西和莉莉的妈妈是医生，而她俩各自的房间在二楼。",
+        "origin": "共有与各自有对比"
+      },
+      {
+        "en": "He is an old friend of my father's.",
+        "zh": "他是我父亲的一位老朋友。",
+        "origin": "双重所有格"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频变形：给括号词 minute/hour/day/child/teacher 时，根据数词判断 ten minutes' walk（s'）或 Children's Day（'s）。",
+      "区分名词所有格与复合修饰语：ten minutes' walk = a ten-minute walk（连字符作定语不用复数也不加 's）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "特别注意复数 s' 与时间距离表达。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_05_verb_basic_forms",
+    "seq_no": 5,
+    "major_category": "词类",
+    "sub_category": "动词",
+    "name": "基本形式",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_crossref",
+    "source_tier_label": "8-A 关联参考 + 课标补全",
+    "core_summary": "动词原形是变形的基础；第三人称单数、过去式、现在分词等由此变化。",
+    "core_rules": [
+      "英语动词共有 5 种基本形态：原形（do）、第三人称单数（does）、过去式（did）、过去分词（done）、现在分词（doing）。",
+      "第三人称单数变化：一般加 -s；s/x/ch/sh/o 结尾加 -es（go→goes, watch→watches）；辅音 + y 变 i 加 -es（study→studies）；特殊 have→has。",
+      "过去式与过去分词规则变化：一般加 -ed；不发音 e 结尾加 -d；辅音 + y 变 i 加 -ed；重读闭音节双写尾辅音加 -ed（stop→stopped, plan→planned）。不规则动词需结合教材附录系统记忆。",
+      "现在分词变化：一般加 -ing；不发音 e 去 e 加 -ing（make→making）；重读闭音节双写尾辅音加 -ing（run→running, swim→swimming, sit→sitting）；ie 结尾变 y 加 -ing（lie→lying, die→dying）。"
+    ],
+    "structure_formula": "原形 (V) → 三单 (V-s/es) / 过去式 (V-ed) / 过去分词 (V-pp) / 现在分词 (V-ing)",
+    "rule_table": {
+      "caption": "动词五种基本形态及 8-A 语法指南重点不规则动词示例",
+      "headers": [
+        "原形",
+        "第三人称单数",
+        "过去式",
+        "过去分词",
+        "现在分词"
+      ],
+      "rows": [
+        [
+          "be",
+          "is / am / are",
+          "was / were",
+          "been",
+          "being"
+        ],
+        [
+          "go / do",
+          "goes / does",
+          "went / did",
+          "gone / done",
+          "going / doing"
+        ],
+        [
+          "see / eat",
+          "sees / eats",
+          "saw / ate",
+          "seen / eaten",
+          "seeing / eating"
+        ],
+        [
+          "find / have / make",
+          "finds / has / makes",
+          "found / had / made",
+          "found / had / made",
+          "finding / having / making"
+        ],
+        [
+          "let / put / cut",
+          "lets / puts / cuts",
+          "let / put / cut",
+          "let / put / cut",
+          "letting / putting / cutting"
+        ]
+      ]
+    },
+    "signal_words": [
+      "助动词 do/does/did/will/情态动词 + 原形",
+      "have/has + 过去分词",
+      "be + 过去分词(被动)",
+      "be + 现在分词(进行)"
+    ],
+    "examples": [
+      {
+        "en": "She plays tennis on Sundays, and she played for two hours yesterday.",
+        "zh": "她周日打网球，昨天打了两个小时。",
+        "origin": "三单与过去式"
+      },
+      {
+        "en": "He has already finished his report and is checking the details now.",
+        "zh": "他已经写完报告，现在正在核对细节。",
+        "origin": "过去分词与现在分词"
+      },
+      {
+        "en": "Does your brother know how to swim? Yes, he swims very fast.",
+        "zh": "你哥哥会游泳吗？是的，他游得很快。",
+        "origin": "助动词还原原形"
+      }
+    ],
+    "exam_traps": [
+      "短文填空最易丢分项：重读闭音节双写漏写（plan→planned/planning, stop→stopped, prefer→preferred, regret→regretted）。",
+      "不规则过去式/过去分词混写：如 write–wrote–written、choose–chose–chosen、fall–fell–fallen、feel–felt–felt、teach–taught–taught。",
+      "助动词 does / did / will 与情态动词后必须还原动词原形。"
+    ],
+    "exam_qtypes": [
+      "短文填空",
+      "语法选择",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 1 (p.126) & 附录 Irregular verbs (p.152–156)",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-verbs",
+        "unit_label": "8-A 附录 · Irregular verbs（不规则动词表）",
+        "printed_pages": "p.152–156",
+        "file_page": 157,
+        "ref_role": "appendix_ref"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · 不规则过去分词示例",
+        "printed_pages": "p.126",
+        "file_page": 131,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "已直连 8-A 书末完整 5 页不规则动词表，备课查表一键直达。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_06_transitive_intransitive_verbs",
+    "seq_no": 6,
+    "major_category": "词类",
+    "sub_category": "动词",
+    "name": "及物动词与不及物动词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "及物动词通常直接接宾语；不及物动词不直接接宾语，可能需介词。",
+    "core_rules": [
+      "及物动词（vt.）意义本身不完整，必须直接接宾语（read a book, reach Foshan, enter the room, marry sb.）；可以构成被动语态。",
+      "不及物动词（vi.）意义本身完整，不能直接接宾语，若要接宾语必须加上对应介词（listen to music, arrive in/at, look at, wait for, depend on）；不及物动词没有被动语态（如 happen, take place, appear, rise）。",
+      "大量常用动词兼具及物和不及物两种用法，语义可能略有差异（run 跑步 vi. / 经营 vt.；begin 开始；open 打开）。"
+    ],
+    "structure_formula": "vt. + 宾语；vi. (+ 介词 + 宾语)",
+    "rule_table": {
+      "caption": "中考高频及物 vs. 不及物易混词组对照",
+      "headers": [
+        "中文含义",
+        "及物动词（直接接宾语）",
+        "不及物动词（必须加介词）"
+      ],
+      "rows": [
+        [
+          "到达",
+          "reach + 地点",
+          "arrive in(大)/at(小) + 地点；get to + 地点"
+        ],
+        [
+          "听 / 看",
+          "hear sth. / watch sth.",
+          "listen to sth. / look at sth."
+        ],
+        [
+          "等待 / 寻找",
+          "expect sth. / find sth.",
+          "wait for sth. / look for sth."
+        ],
+        [
+          "无被动语态(vi.)",
+          "—（不可用 be + 过去分词）",
+          "happen, take place, break out, appear, come true"
+        ]
+      ]
+    },
+    "signal_words": [
+      "listen to",
+      "arrive in/at",
+      "look at/for",
+      "wait for",
+      "agree with",
+      "happen / take place (无被动)"
+    ],
+    "examples": [
+      {
+        "en": "Please listen to the teacher carefully in class.",
+        "zh": "上课时请认真听老师讲课。",
+        "origin": "不及物+介词"
+      },
+      {
+        "en": "We reached the station ten minutes before the train arrived at the platform.",
+        "zh": "我们在火车到达站台前十分钟抵达了车站。",
+        "origin": "reach vs. arrive at"
+      },
+      {
+        "en": "Great changes have taken place in our hometown over the past ten years.",
+        "zh": "过去十年里我们家乡发生了巨大变化。",
+        "origin": "vi.无被动高频句"
+      }
+    ],
+    "exam_traps": [
+      "语法选择经典坑：happen、take place、appear、come out 等不及物动词绝对不能用被动语态（错：was happened → 对：happened）。",
+      "书面表达高频错：受中文影响写出 listen the music / wait you / reach to Beijing，应为 listen to music / wait for you / reach Beijing。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与被动语态和介词固定搭配高度关联。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_07_linking_verbs",
+    "seq_no": 7,
+    "major_category": "词类",
+    "sub_category": "动词",
+    "name": "系动词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "系动词连接主语和表语，用来说明状态、身份或变化。",
+    "core_rules": [
+      "系动词本身不能单独作谓语，必须后接表语（形容词、名词、介词短语等）说明主语的状态、性质或变化，构成「主系表（SP）」结构。",
+      "初中必掌握四大类系动词：① 状态类（be）；② 感官类（look, sound, smell, taste, feel）；③ 保持类（keep, stay, remain）；④ 变化类（become, get, turn, grow, go）。",
+      "感官系动词和变化系动词后必须接形容词作表语，不可误用副词；且感官系动词表“听起来/闻起来/尝起来”时用主动形式表被动意义，不用被动语态。"
+    ],
+    "structure_formula": "主语 + 系动词 (be / 感官 / 保持 / 变化) + 形容词/名词表语",
+    "rule_table": {
+      "caption": "中考四大类系动词一览表",
+      "headers": [
+        "类别",
+        "核心系动词",
+        "高频搭配示例"
+      ],
+      "rows": [
+        [
+          "状态类",
+          "be (am/is/are/was/were)",
+          "be proud of, be ready for"
+        ],
+        [
+          "感官类（高频）",
+          "look, sound, smell, taste, feel",
+          "smell delicious, sound great, feel relaxed"
+        ],
+        [
+          "保持类",
+          "keep, stay, remain",
+          "keep healthy, stay calm, remain silent"
+        ],
+        [
+          "变化类",
+          "become, get, turn, grow, go",
+          "get dark, turn yellow, go bad, grow taller"
+        ]
+      ]
+    },
+    "signal_words": [
+      "look / sound / smell / taste / feel + adj.",
+      "keep / stay + adj.",
+      "become / get / turn / go + adj."
+    ],
+    "examples": [
+      {
+        "en": "The soup smells good and tastes even better.",
+        "zh": "这汤闻起来很香，尝起来更棒。",
+        "origin": "感官系动词"
+      },
+      {
+        "en": "In autumn, the leaves turn golden and the weather gets cool.",
+        "zh": "秋天树叶变黄，天气转凉。",
+        "origin": "变化系动词"
+      },
+      {
+        "en": "Doing sports regularly helps us stay healthy and energetic.",
+        "zh": "规律运动有助于我们保持健康和精力充沛。",
+        "origin": "保持系动词"
+      }
+    ],
+    "exam_traps": [
+      "语法选择/短文填空高频坑：感官动词后误填副词（错：The music sounds beautifully → 对：The music sounds beautiful）。",
+      "感官动词作系动词不用进行时和被动语态（错：The cake is tasted sweet → 对：The cake tastes sweet）。",
+      "辨别同词作实义动词 vs. 系动词：look happily at him（实义动词“看”，用副词）vs. look happy（系动词“看起来”，用形容词）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与简单句主系表（SP）及形容词/副词辨析直接挂钩。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_08_auxiliary_verbs",
+    "seq_no": 8,
+    "major_category": "词类",
+    "sub_category": "动词",
+    "name": "助动词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "助动词帮助构成疑问、否定、时态或语态，本身不承载主要动作。",
+    "core_rules": [
+      "助动词（do/does/did, be, have/has/had, will/shall）本身无实际词汇意义，用于协助实义动词构成疑问句、否定句、时态、语态和强调。",
+      "do / does / did 构成一般现在时与一般过去时的否定和疑问，其后实义动词必须恢复原形；也可置于肯定句动词原形前表强调（I do hope you can come.）。",
+      "be（am/is/are/was/were）+ V-ing 构成进行时，be + V-pp 构成被动语态。",
+      "have / has / had + V-pp 构成完成时；will / would + 动词原形构成将来时。"
+    ],
+    "structure_formula": "do/does/did + 原形；be + doing/done；have/has + done；will + 原形",
+    "rule_table": {
+      "caption": "四大助动词核心功能对照表",
+      "headers": [
+        "助动词",
+        "语法功能",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "do / does / did",
+          "一般时态的否定、疑问、简答及强调",
+          "Does he play football? / I didn't see him."
+        ],
+        [
+          "be (am/is/are/was/were)",
+          "进行时（+doing）与被动语态（+done）",
+          "She was reading. / The letter was sent."
+        ],
+        [
+          "have / has",
+          "现在完成时（+过去分词）",
+          "Have you ever been to Beijing? Yes, I have."
+        ],
+        [
+          "will / shall",
+          "一般将来时（+动词原形）",
+          "Will it rain tomorrow? No, it won't."
+        ]
+      ]
+    },
+    "signal_words": [
+      "do/does/did + 原形",
+      "don't/doesn't/didn't",
+      "have/has + done",
+      "be + doing/done"
+    ],
+    "examples": [
+      {
+        "en": "Does he like traditional Cantonese opera? Yes, he does.",
+        "zh": "他喜欢传统粤剧吗？是的，他喜欢。",
+        "origin": "一般现在时助动词"
+      },
+      {
+        "en": "They didn't go to the park because it rained heavily.",
+        "zh": "因为下大雨，他们没去公园。",
+        "origin": "一般过去时否定"
+      },
+      {
+        "en": "Have you finished reading the novel yet?",
+        "zh": "你读完那本小说了吗？",
+        "origin": "完成时助动词"
+      }
+    ],
+    "exam_traps": [
+      "最常见基础错误：doesn't / didn't 后仍把实义动词写成三单或过去式（错：He didn't went → 对：He didn't go）。",
+      "区分实义动词 have（有/吃）与助动词 have（构成完成时）：I don't have a car（实义）vs. I haven't seen him（助动词）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "回答问题"
+    ],
+    "textbook_units_label": "8-A Unit 1 (have/has) & Unit 6 (was/were) 复现",
+    "textbook_refs": [],
+    "remarks": "贯穿所有时态、语态与疑问否定句式的基础枢纽。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_09_modal_verbs",
+    "seq_no": 9,
+    "major_category": "词类",
+    "sub_category": "动词",
+    "name": "情态动词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "情态动词表达能力、许可、义务、推测等，后接动词原形。",
+    "core_rules": [
+      "情态动词（can/could, may/might, must, have to, should, need, would）表示能力、请求、许可、义务、建议或推测，没有人称和数的变化，后接动词原形。",
+      "must（主观“必须”）vs. have to（客观“不得不”，有人称和时态变化）；must 引导的一般疑问句，否定回答用 needn't 或 don't have to，绝不用 mustn't（mustn't 表“禁止”）。",
+      "表推测：must be（肯定“一定是”）、may/might/could be（“可能是”）、can't be（否定“不可能是”）。",
+      "委婉请求：Could you please...? / May I...? 回答时回归原型（Yes, you can/may. / Sure.），不用 could 回答。"
+    ],
+    "structure_formula": "主语 + 情态动词 (can/may/must/should/could) + 动词原形（否定加 not）",
+    "rule_table": {
+      "caption": "广东中考高频情态动词语义与答句对照",
+      "headers": [
+        "情态动词",
+        "核心语义",
+        "否定形式与易考答句"
+      ],
+      "rows": [
+        [
+          "can / could",
+          "能力；许可；委婉请求；否定推测",
+          "can't（不能/不可能）；Could I...? → Yes, you can."
+        ],
+        [
+          "may / might",
+          "许可；可能性推测（可能）",
+          "may not（可能不）；May I...? → No, you can't / mustn't."
+        ],
+        [
+          "must",
+          "必须（主观）；肯定推测（一定）",
+          "mustn't（禁止）；Must I...? → No, you needn't / don't have to."
+        ],
+        [
+          "should / ought to",
+          "应该（建议、责任）",
+          "shouldn't（不应该）"
+        ],
+        [
+          "have to",
+          "不得不（客观需要，有时态变化）",
+          "don't / doesn't / didn't have to（不必）"
+        ]
+      ]
+    },
+    "signal_words": [
+      "can/could",
+      "must/mustn't",
+      "needn't / don't have to",
+      "should/shouldn't",
+      "may/might",
+      "can't be / must be"
+    ],
+    "examples": [
+      {
+        "en": "You should drink more water and get enough sleep before the exam.",
+        "zh": "考前你应该多喝水并保证充足睡眠。",
+        "origin": "建议用法"
+      },
+      {
+        "en": "—Must I hand in the project today? —No, you needn't. You can finish it tomorrow.",
+        "zh": "——我今天必须交项目吗？——不必，你可以明天完成。",
+        "origin": "中考高频问答"
+      },
+      {
+        "en": "The light in the office is off, so Mr Wang can't be there.",
+        "zh": "办公室灯关着，所以王老师不可能在那里。",
+        "origin": "否定推测"
+      },
+      {
+        "en": "You mustn't play mobile phones while crossing the street.",
+        "zh": "过马路时严禁玩手机。",
+        "origin": "禁止用法"
+      }
+    ],
+    "exam_traps": [
+      "广东语法选择最高频考点：Must I...? 的否定回答一定是 No, you needn't / don't have to，选 mustn't 必错。",
+      "表“不可能”的否定推测必须用 can't，不能用 mustn't（mustn't 只表“禁止”）。",
+      "情态动词后不加 to、不加 -s（错：He cans swim / must to go）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-B / 8-B / 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考语法选择每年必考 1 题左右。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_10_adjective_basic_forms",
+    "seq_no": 10,
+    "major_category": "词类",
+    "sub_category": "形容词",
+    "name": "基本形式",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "形容词描述人或事物的性质，可作定语或表语。",
+    "core_rules": [
+      "形容词用于修饰名词或不定代词，在句中主要作定语（a kind teacher）、表语（The sky is blue.）和宾语补足语（make the room clean）。",
+      "位置规则：作定语通常放在名词前，但修饰复合不定代词（something, anything, nothing, someone）时必须后置（something important, nothing serious）。",
+      "区分 -ing 形容词（令人……的，多修饰物/事，如 exciting, interesting, surprising）与 -ed 形容词（感到……的，多修饰人或人的表情，如 excited, interested, surprised）。",
+      "「the + 形容词」可表示一类人（the old, the young, the rich, the disabled），作主语时谓语用复数。"
+    ],
+    "structure_formula": "adj. + n.；系动词 + adj.；不定代词 + adj.；make/keep + O + adj.",
+    "rule_table": {
+      "caption": "形容词句法功能与 -ed/-ing 易混对",
+      "headers": [
+        "功能/考点",
+        "规则要点",
+        "典型示例"
+      ],
+      "rows": [
+        [
+          "作定语/表语/宾补",
+          "名词前、系动词后、make/keep 宾语后",
+          "a brave boy / feel happy / keep the park clean"
+        ],
+        [
+          "修饰不定代词",
+          "形容词必须后置",
+          "something new, anything special, nothing wrong"
+        ],
+        [
+          "-ing vs. -ed",
+          "-ing 修饰事物“令人…”；-ed 修饰人“感到…”",
+          "an exciting match vs. feel excited about"
+        ],
+        [
+          "the + adj. 表一类人",
+          "视作复数概念",
+          "The young should respect the old."
+        ]
+      ]
+    },
+    "signal_words": [
+      "something/anything/nothing + adj.",
+      "be/feel/look/keep/make + adj.",
+      "It is + adj. + (for/of sb.) + to do"
+    ],
+    "examples": [
+      {
+        "en": "Is there anything interesting in today's newspaper?",
+        "zh": "今天的报纸上有什么有趣的内容吗？",
+        "origin": "不定代词后置定语"
+      },
+      {
+        "en": "We were all excited when we heard the exciting news.",
+        "zh": "听到这个令人兴奋的消息，我们都很激动。",
+        "origin": "-ed 与 -ing 对比"
+      },
+      {
+        "en": "It is kind of you to help the elderly cross the road.",
+        "zh": "你扶老人过马路真是太善良了。",
+        "origin": "It is + adj. + of/for sb."
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频词性转换：根据位置判断填形容词还是副词（名词前、系动词后、make/keep/find 宾补位置填形容词）。",
+      "区分 It is + adj. + for sb. to do（形容事物性质：important/necessary/difficult）与 of sb. to do（形容人的品质：kind/clever/polite）。",
+      "friendly, lovely, lively, lonely 虽以 -ly 结尾但都是形容词，不是副词！"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "friendly/lonely 等 -ly 结尾形容词是中考常设干扰项。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_11_adjective_comparative_superlative",
+    "seq_no": 11,
+    "major_category": "词类",
+    "sub_category": "形容词",
+    "name": "比较级与最高级",
+    "curriculum_level": "掌握",
+    "curriculum_page": "138",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "比较级比较两者，最高级比较三者或以上；规则形式与不规则形式都要掌握。",
+    "core_rules": [
+      "原级比较：as + 形容词原级 + as（和……一样）；not as/so + 原级 + as（不如……）。",
+      "比较级（两者比较）：标志词 than；规则变化单音节加 -er，多音节前加 more；可用 much / a lot / a little / even / far 修饰比较级（绝不用 very 修饰比较级）。",
+      "最高级（三者及以上比较）：标志词 in + 范围 / of all / among...，形容词最高级前通常加 the。",
+      "三大中考高频句型：① 比较级 + and + 比较级（越来越……）；② the + 比较级…, the + 比较级…（越……，越……）；③ one of the + 最高级 + 复数名词（最……之一）。"
+    ],
+    "structure_formula": "as + 原级 + as；比较级 + than；the + 最高级 + in/of 范围",
+    "rule_table": {
+      "caption": "形容词比较级/最高级变形与必背不规则表",
+      "headers": [
+        "类别",
+        "原级",
+        "比较级",
+        "最高级"
+      ],
+      "rows": [
+        [
+          "单音节规则",
+          "tall / nice / big / happy",
+          "taller / nicer / bigger / happier",
+          "tallest / nicest / biggest / happiest"
+        ],
+        [
+          "多音节规则",
+          "careful / important",
+          "more careful / more important",
+          "most careful / most important"
+        ],
+        [
+          "不规则变化①",
+          "good / well · bad / ill",
+          "better · worse",
+          "best · worst"
+        ],
+        [
+          "不规则变化②",
+          "many / much · little",
+          "more · less",
+          "most · least"
+        ],
+        [
+          "不规则变化③",
+          "far · old",
+          "farther/further · older/elder",
+          "farthest/furthest · oldest/eldest"
+        ]
+      ]
+    },
+    "signal_words": [
+      "than",
+      "much / even / a little / a lot + 比较级",
+      "in / of all / among",
+      "one of the + 最高级",
+      "the + 比较级, the + 比较级"
+    ],
+    "examples": [
+      {
+        "en": "This schoolbag is much lighter than that one.",
+        "zh": "这个书包比那个轻得多。",
+        "origin": "much 修饰比较级"
+      },
+      {
+        "en": "The harder you work, the better grades you will get.",
+        "zh": "你越努力，成绩就越好。",
+        "origin": "越…越…高频句"
+      },
+      {
+        "en": "Guangzhou is one of the largest cities in China.",
+        "zh": "广州是中国最大的城市之一。",
+        "origin": "最高级高频结构"
+      },
+      {
+        "en": "Our hometown is becoming more and more beautiful.",
+        "zh": "我们的家乡正变得越来越美丽。",
+        "origin": "越来越…结构"
+      }
+    ],
+    "exam_traps": [
+      "严禁双重比较级（错：more better / more easier / most tallest）。",
+      "much / even / a little 修饰比较级，very / quite / too 只修饰原级。",
+      "比较级用于两者特指时要加 the：He is the taller of the two boys.（广东高频冷门考点）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-B / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考语法选择与短文填空超高频必考点。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=145",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_12_adverb_basic_forms",
+    "seq_no": 12,
+    "major_category": "词类",
+    "sub_category": "副词",
+    "name": "基本形式",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "副词修饰动词、形容词、副词或整句，表示方式、程度、时间等。",
+    "core_rules": [
+      "副词用于修饰动词（run quickly）、形容词（very happy）、其他副词（quite fast）或整个句子（Luckily, nobody was hurt.）。",
+      "常见分类：方式副词（carefully, easily）、时间副词（yesterday, already, soon）、地点副词（here, abroad）、频度副词（always, usually, often, sometimes, seldom, never）、程度副词（very, quite, too, enough）。",
+      "形容词变副词规则：一般加 -ly（quick→quickly）；辅音 + y 变 i 加 -ly（happy→happily, easy→easily）；le 结尾去 e 加 y（possible→possibly, comfortable→comfortably）；特殊 true→truly、good→well。",
+      "位置要点：频度副词位于“be/助/情之后，实义动词之前”；enough 修饰形容词/副词必须后置（old enough, fast enough）。"
+    ],
+    "structure_formula": "动词 + 方式副词；程度副词 + adj./adv.；adj./adv. + enough",
+    "rule_table": {
+      "caption": "中考高频易混副词辨析表",
+      "headers": [
+        "易混词对",
+        "语义区分",
+        "例句对比"
+      ],
+      "rows": [
+        [
+          "hard vs. hardly",
+          "hard 努力地/猛烈地；hardly 几乎不（表否定）",
+          "work hard vs. can hardly hear"
+        ],
+        [
+          "fast / late / high",
+          "原形即可作副词；lately=最近，highly=高度地",
+          "run fast / arrive late / speak highly of"
+        ],
+        [
+          "too / also / either",
+          "too(肯定句末)；also(句中)；either(否定句末)",
+          "I like it, too. / I don't like it, either."
+        ],
+        [
+          "enough 位置",
+          "名词前、形副后",
+          "enough time vs. warm enough"
+        ]
+      ]
+    },
+    "signal_words": [
+      "always/usually/often/seldom/never",
+      "luckily/suddenly/finally",
+      "hardly",
+      "adj./adv. + enough"
+    ],
+    "examples": [
+      {
+        "en": "He speaks English clearly and listens carefully in class.",
+        "zh": "他英语说得很清楚，上课听讲也很认真。",
+        "origin": "方式副词"
+      },
+      {
+        "en": "Luckily, the firefighters arrived in time and saved the boy.",
+        "zh": "幸运的是，消防员及时赶到救了那个男孩。",
+        "origin": "句首副词修饰整句"
+      },
+      {
+        "en": "She is old enough to take care of herself.",
+        "zh": "她足够大，可以照顾自己了。",
+        "origin": "enough 后置"
+      },
+      {
+        "en": "He works hard every day, so he hardly ever fails an exam.",
+        "zh": "他每天努力学习，因此几乎从未挂科。",
+        "origin": "hard vs. hardly"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频：给形容词（lucky/happy/careful/true/terrible）置于句首逗号前或修饰实义动词时，必变副词（Luckily/happily/truly/terribly）。",
+      "hardly 是否定副词，不能再与 not 连用，且在反意疑问句中后半句用肯定形式。",
+      "注意 good（形容词）对应的副词是 well（speak English well）。"
+    ],
+    "exam_qtypes": [
+      "短文填空",
+      "语法选择",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与形容词词性转换是广东短文填空最稳定得分点。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_13_adverb_comparative_superlative",
+    "seq_no": 13,
+    "major_category": "词类",
+    "sub_category": "副词",
+    "name": "比较级与最高级",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "副词也有比较级和最高级，用来比较动作或状态的程度。",
+    "core_rules": [
+      "副词比较级和最高级用于比较动作完成的快慢、好坏或程度高低。",
+      "变化规则与形容词一致：单音节副词加 -er / -est（fast→faster→fastest, hard→harder→hardest, early→earlier→earliest）；以 -ly 结尾的方式副词前加 more / most（carefully→more carefully→most carefully）；不规则 well→better→best、badly→worse→worst、far→farther/further→farthest/furthest。",
+      "副词最高级前的定冠词 the 可以省略（She runs (the) fastest in her class.）。"
+    ],
+    "structure_formula": "V. + 副词比较级 + than；V. + (the) + 副词最高级 + in/of 范围",
+    "rule_table": {
+      "caption": "高频副词比较级/最高级变形表",
+      "headers": [
+        "原级",
+        "比较级",
+        "最高级",
+        "高频语境"
+      ],
+      "rows": [
+        [
+          "fast / hard / high / early",
+          "faster / harder / higher / earlier",
+          "fastest / hardest / highest / earliest",
+          "run faster, arrive earlier"
+        ],
+        [
+          "carefully / clearly / easily",
+          "more carefully / more clearly",
+          "most carefully / most clearly",
+          "write more carefully"
+        ],
+        [
+          "well / badly / little / much",
+          "better / worse / less / more",
+          "best / worst / least / most",
+          "do better in, like...best"
+        ]
+      ]
+    },
+    "signal_words": [
+      "than",
+      "much/even + 副词比较级",
+      "as + 副词原级 + as",
+      "(the) + 副词最高级 + in/of"
+    ],
+    "examples": [
+      {
+        "en": "She runs faster than any other student in her class.",
+        "zh": "她跑得比班上其他任何同学都快。",
+        "origin": "比较级表最高级"
+      },
+      {
+        "en": "Could you please speak a little more slowly? I can't follow you.",
+        "zh": "你能说慢一点吗？我跟不上。",
+        "origin": "多音节副词比较级"
+      },
+      {
+        "en": "Among all the students, Tom writes the most carefully.",
+        "zh": "在所有学生中，汤姆写得最认真。",
+        "origin": "副词最高级"
+      }
+    ],
+    "exam_traps": [
+      "区分形容词修饰名词 vs. 副词修饰动词的比较级（She is more careful than me. vs. She writes more carefully than me.）。",
+      "early 虽以 -ly 结尾但属于双音节词，比较级为 earlier（不是 more early）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "常与形容词比较级放在同一题干中辨析词性。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_14_personal_pronouns",
+    "seq_no": 14,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "人称代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "人称代词的主格作主语，宾格作宾语。",
+    "core_rules": [
+      "人称代词分主格（I, you, he, she, it, we, they）和宾格（me, you, him, her, it, us, them）。",
+      "主格在句中作主语；宾格在及物动词或介词之后作宾语，也可在口语中单独作表语（Who is it? It's me.）。",
+      "并列人称代词排序礼貌原则：单数“二三一”（you, he and I），复数“一二三”（we, you and they）；但承认错误时把 I 放最前（I and Tom broke the window.）。",
+      "it 除指代动物/事物外，还常用于指天气、时间、距离，以及作形式主语/形式宾语（It is important to learn English. / find it easy to do）。"
+    ],
+    "structure_formula": "主格 + 谓语动词；动词 / 介词 + 宾格",
+    "rule_table": {
+      "caption": "人称代词主格与宾格对照表",
+      "headers": [
+        "人称",
+        "单数主格 / 宾格",
+        "复数主格 / 宾格"
+      ],
+      "rows": [
+        [
+          "第一人称",
+          "I / me",
+          "we / us"
+        ],
+        [
+          "第二人称",
+          "you / you",
+          "you / you"
+        ],
+        [
+          "第三人称",
+          "he/him · she/her · it/it",
+          "they / them"
+        ]
+      ]
+    },
+    "signal_words": [
+      "动词后用宾格",
+      "介词(to/for/with/between/of)后用宾格",
+      "It is + adj. + to do",
+      "find/think it + adj. + to do"
+    ],
+    "examples": [
+      {
+        "en": "She called me yesterday and invited us to her party.",
+        "zh": "她昨天给我打电话并邀请我们去她的聚会。",
+        "origin": "主格与宾格"
+      },
+      {
+        "en": "Between you and me, I think he is the best player.",
+        "zh": "就咱俩说，我觉得他是最棒的选手。",
+        "origin": "介词后用宾格"
+      },
+      {
+        "en": "We found it very helpful to take notes in class.",
+        "zh": "我们发现上课记笔记很有帮助。",
+        "origin": "it 作形式宾语"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频：介词（with/for/to/like/between）或动词后给主格词（he/they/we），必须转为宾格（him/them/us）。",
+      "it 作形式主语/形式宾语不能错写成 this 或 that（错：I think that important to read → 对：I think it important to read）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "与物主代词、反身代词一起构成广东语法选择每年必考的代词格位题。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_15_possessive_pronouns",
+    "seq_no": 15,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "物主代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "形容词性物主代词后接名词；名词性物主代词可单独使用。",
+    "core_rules": [
+      "物主代词分为形容词性物主代词（my, your, his, her, its, our, their）和名词性物主代词（mine, yours, his, hers, its, ours, theirs）。",
+      "核心口诀：「有名则形，无名则名」——后面紧跟名词时用形容词性物主代词（my book）；后面没有名词、独立作主语/宾语/表语时用名词性物主代词（The book is mine. = my book）。",
+      "名词性物主代词可用于双重所有格（a friend of mine / a cousin of hers）。"
+    ],
+    "structure_formula": "形容词性物主代词 + 名词；名词性物主代词（= 形容词性物主代词 + 名词，后不接名词）",
+    "rule_table": {
+      "caption": "形容词性 vs. 名词性物主代词全表",
+      "headers": [
+        "人称",
+        "形容词性（后接名词）",
+        "名词性（独立使用）"
+      ],
+      "rows": [
+        [
+          "第一人称",
+          "my / our",
+          "mine / ours"
+        ],
+        [
+          "第二人称",
+          "your / your",
+          "yours / yours"
+        ],
+        [
+          "第三人称",
+          "his / her / its / their",
+          "his / hers / its / theirs"
+        ]
+      ]
+    },
+    "signal_words": [
+      "有名用形(my/her/their)",
+      "无名用名(mine/hers/theirs)",
+      "a friend of mine",
+      "on one's own"
+    ],
+    "examples": [
+      {
+        "en": "This pen is hers, and my pen is in the pencil box.",
+        "zh": "这支钢笔是她的，我的钢笔在文具盒里。",
+        "origin": "形物代与名物代对比"
+      },
+      {
+        "en": "Their classroom is brighter than ours.",
+        "zh": "他们的教室比我们的更明亮。",
+        "origin": "比较句中用名物代"
+      },
+      {
+        "en": "A classmate of mine won first prize in the English speech contest.",
+        "zh": "我的一位同班同学在英语演讲比赛中获得一等奖。",
+        "origin": "双重所有格"
+      }
+    ],
+    "exam_traps": [
+      "语法选择高频坑：its（它的，物主代词）与 it's（= it is / it has）绝不能混淆！",
+      "形容词性物主代词不能与冠词或指示代词连用（错：this my book → 对：this book of mine）。",
+      "mine / yours / hers / ours / theirs 后面绝对不再加名词。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东短文填空与语法选择几乎年年必考。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_16_reflexive_pronouns",
+    "seq_no": 16,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "反身代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "反身代词表示动作返回主语，也可用于强调。",
+    "core_rules": [
+      "反身代词由「物主代词/宾格 + -self（单数）/-selves（复数）」构成，用来表示动作发出者与承受者是同一人（主宾一致），或用于加强语气（亲自/本人）。",
+      "单复数拼写规律：一二人称用形容词性物主代词 + self/selves（myself, ourselves, yourself, yourselves）；第三人称用宾格 + self/selves（himself, herself, itself, themselves）。",
+      "常考固定短语：enjoy oneself（玩得开心）、teach oneself（自学）、help oneself to（随便吃）、by oneself（独自）、hurt oneself（伤到自己）、dress oneself（自己穿衣）、look after oneself（照顾自己）。"
+    ],
+    "structure_formula": "主语 + V. + 反身代词（与主语人称、数一致）；by + 反身代词",
+    "rule_table": {
+      "caption": "反身代词全表与中考必背短语",
+      "headers": [
+        "人称",
+        "单数 (-self)",
+        "复数 (-selves)",
+        "高频短语"
+      ],
+      "rows": [
+        [
+          "第一人称",
+          "myself",
+          "ourselves",
+          "teach myself, by ourselves"
+        ],
+        [
+          "第二人称",
+          "yourself",
+          "yourselves",
+          "Help yourself/yourselves to..."
+        ],
+        [
+          "第三人称",
+          "himself / herself / itself",
+          "themselves",
+          "enjoy themselves, look after herself"
+        ]
+      ]
+    },
+    "signal_words": [
+      "enjoy oneself",
+      "teach oneself",
+      "help oneself to",
+      "by oneself",
+      "hurt oneself",
+      "come to oneself"
+    ],
+    "examples": [
+      {
+        "en": "He made the solar car model all by himself.",
+        "zh": "他完全靠自己做出了这个太阳能小车模型。",
+        "origin": "by oneself"
+      },
+      {
+        "en": "Boys and girls, please help yourselves to some fruit!",
+        "zh": "同学们，请随便吃点水果！",
+        "origin": "单复数辨析"
+      },
+      {
+        "en": "My grandma taught herself how to use WeChat to call us.",
+        "zh": "奶奶自学了怎么用微信给我们打电话。",
+        "origin": "teach oneself"
+      }
+    ],
+    "exam_traps": [
+      "拼写红线：第三人称是 himself / themselves（绝不是 hisself / theirselves）！",
+      "祈使句看称呼定单复数：Tom, help yourself!（单数）vs. Kids, enjoy yourselves!（复数）。",
+      "反身代词不能单独作主语（错：Myself did it → 对：I did it myself）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "主宾同一人时立即触发反身代词。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_17_demonstrative_pronouns",
+    "seq_no": 17,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "指示代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "指示代词指示近远和单复数。",
+    "core_rules": [
+      "指示代词用于指示空间或时间上的远近及单复数：近指 this（单）/ these（复），远指 that（单）/ those（复）。",
+      "电话用语：介绍自己用 This is...，询问对方用 Who is that? / Is that...?（不用 I am / Are you）。",
+      "比较结构中的替代用法（中考高频）：用 that 替代前面提到的单数可数名词或不可数名词（The weather in Foshan is warmer than that in Beijing.）；用 those 替代复数名词（The apples here are sweeter than those in the supermarket.）。",
+      "回答指示代词问句：Is this/that...? → Yes, it is.；Are these/those...? → Yes, they are."
+    ],
+    "structure_formula": "this/that + 单数名词；these/those + 复数名词；比较级中 that(单/不可数) / those(复) 替代",
+    "rule_table": {
+      "caption": "指示代词用法与比较替代速查",
+      "headers": [
+        "代词",
+        "远近/单复",
+        "核心特殊用法"
+      ],
+      "rows": [
+        [
+          "this / these",
+          "近指（单 / 复）",
+          "引出下文；电话自我介绍 This is Li Hua speaking."
+        ],
+        [
+          "that / those",
+          "远指（单 / 复）",
+          "回指上文；比较级替代同类异物（that 替单/不可数，those 替复数）"
+        ],
+        [
+          "such / so",
+          "如此 / 这样",
+          "such + (a/an) + adj. + n. vs. so + adj./adv."
+        ]
+      ]
+    },
+    "signal_words": [
+      "this/these",
+      "that/those",
+      "than that of...",
+      "than those in...",
+      "This is ... speaking"
+    ],
+    "examples": [
+      {
+        "en": "These are my new classmates, and those books on the shelf are theirs.",
+        "zh": "这些是我的新同学，书架上那些书是他们的。",
+        "origin": "近远单复对比"
+      },
+      {
+        "en": "The population of Guangdong is larger than that of many other provinces.",
+        "zh": "广东的人口比许多其他省份都多。",
+        "origin": "that 替代比较"
+      },
+      {
+        "en": "Hello! This is Lucy speaking. May I speak to Tom?",
+        "zh": "你好！我是露西，请问汤姆在吗？",
+        "origin": "电话用语"
+      }
+    ],
+    "exam_traps": [
+      "比较级替代辨析：it（同类同物）、one（同类泛指单数）、that（同类特指单数/不可数）、those（同类特指复数）。",
+      "回答 What are these? 用 They are...，不用 These are...。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "比较句中的 that/those 替代是八九年级拔高常考点。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_18_indefinite_pronouns",
+    "seq_no": 18,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "不定代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "不定代词指不确定的人或物，使用时注意单复数和语境。",
+    "core_rules": [
+      "some 与 any：some 多用于肯定句及表请求/建议的疑问句（Would you like some tea?）；any 多用于否定句和疑问句，用于肯定句表“任何一个”。",
+      "复合不定代词（some-/any-/no-/every- + body/one/thing）：作主语时谓语一律用单数；形容词修饰复合不定代词必须后置（something important）。",
+      "两两与三者以上区分：both（两者都，复数）/ either（两者任一，单数）/ neither（两者都不，单数）vs. all（三者及以上都）/ none（三者及以上都不）。",
+      "other 系列辨析：other（泛指其他+复数）、the other（两者中的另一个）、others（泛指其他复数）、the others（特指其余全部）、another（三者及以上泛指另一个+单数）。",
+      "a few / few（修饰可数复数，有几个/几乎没有）vs. a little / little（修饰不可数，有一点/几乎没有）。"
+    ],
+    "structure_formula": "复合不定代词 + 单数谓语；复合不定代词 + adj.；both/neither/either(二者) vs. all/none(三者+)",
+    "rule_table": {
+      "caption": "广东中考不定代词四大必考对比组",
+      "headers": [
+        "对比组",
+        "数量/语境区分",
+        "高频例句"
+      ],
+      "rows": [
+        [
+          "both / either / neither",
+          "用于两者（都 / 任一 / 都不）",
+          "Neither of the two answers is right."
+        ],
+        [
+          "all / none / every",
+          "用于三者及以上（都 / 都不 / 每个）",
+          "All of us passed; none of us failed."
+        ],
+        [
+          "other / another / the other",
+          "another(泛指又一)；the other(二者另一)；others(泛指其余)",
+          "One is red, and the other is blue."
+        ],
+        [
+          "a few / few vs. a little / little",
+          "有 a 表肯定，无 a 表否定；few 可数，little 不可数",
+          "a few friends / little time left"
+        ]
+      ]
+    },
+    "signal_words": [
+      "some/any",
+      "everyone/nobody/nothing",
+      "both/either/neither",
+      "all/none",
+      "another/the other/others",
+      "few/a few/little/a little"
+    ],
+    "examples": [
+      {
+        "en": "Everyone in our class is ready for the sports meeting.",
+        "zh": "我们班每个人都为运动会做好了准备。",
+        "origin": "复合不定代词单数谓语"
+      },
+      {
+        "en": "I have two sisters. One is a nurse, and the other is a teacher.",
+        "zh": "我有两个姐姐，一个是护士，另一个是老师。",
+        "origin": "one...the other..."
+      },
+      {
+        "en": "This coat is a bit small. Could you show me another one?",
+        "zh": "这件外套有点小，能给我看另一件吗？",
+        "origin": "another 泛指另一"
+      },
+      {
+        "en": "Both of my parents like tea, but neither of them likes coffee.",
+        "zh": "我父母都喜欢茶，但他们俩都不喜欢咖啡。",
+        "origin": "both vs. neither"
+      }
+    ],
+    "exam_traps": [
+      "中考高频失分点：nobody / nothing / neither / none / few / little 本身已含否定意义，句中不可再加 not。",
+      "区分 none（回答 How many/much，可接 of）与 nothing（回答 What，不接 of）及 no one（只指人，回答 Who，不接 of）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "中考代词类最核心难点，建议备课拆成“复合不定代词 + 数量对比 + other家族”三小节精讲。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_19_interrogative_pronouns",
+    "seq_no": 19,
+    "major_category": "词类",
+    "sub_category": "代词",
+    "name": "疑问代词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "疑问代词用于询问人、事物、所属或选择。",
+    "core_rules": [
+      "疑问代词包括 who（谁，主格/宾格）、whom（谁，宾格）、whose（谁的，表所属）、what（什么，无范围限制）、which（哪一个，有明确选择范围）。",
+      "在特殊疑问句中，若疑问代词作主语，句序用陈述语序（Who broke the cup?）；若作宾语或表语，则需借助助动词/be 倒装（What did you buy?）。",
+      "疑问代词也可引导宾语从句，此时从句一律使用陈述语序（Do you know whose bike this is?），还可构成「疑问词 + to do」结构（know what to do）。"
+    ],
+    "structure_formula": "Who/What/Which/Whose + (名词) + 谓语/助动词 + 主语…？",
+    "rule_table": {
+      "caption": "五大疑问代词精准区分表",
+      "headers": [
+        "疑问代词",
+        "提问对象",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "who / whom",
+          "人（who 可作主/宾；whom 只作宾，介词后必用 whom）",
+          "Who is your English teacher?"
+        ],
+        [
+          "whose",
+          "所属关系（谁的，后可接名词也可单独用）",
+          "Whose notebook is this?"
+        ],
+        [
+          "what",
+          "事物、职业、姓名、内容（无限定范围）",
+          "What is your dream job?"
+        ],
+        [
+          "which",
+          "有明确范围的选择（哪一个/哪一些）",
+          "Which season do you prefer, spring or autumn?"
+        ]
+      ]
+    },
+    "signal_words": [
+      "who",
+      "whom",
+      "whose",
+      "what",
+      "which",
+      "疑问词 + to do"
+    ],
+    "examples": [
+      {
+        "en": "Whose notebook is this on the teacher's desk?",
+        "zh": "讲台上的这本笔记本是谁的？",
+        "origin": "课标例句"
+      },
+      {
+        "en": "Which colour do you like better, blue or green?",
+        "zh": "蓝色和绿色，你更喜欢哪种颜色？",
+        "origin": "which 范围选择"
+      },
+      {
+        "en": "Could you tell me what to do next?",
+        "zh": "你能告诉我下一步该做什么吗？",
+        "origin": "疑问词+to do"
+      }
+    ],
+    "exam_traps": [
+      "区分 whose（谁的）与 who's（= who is / who has）。",
+      "区分 what to do（what 作 do 的宾语）与 how to do it（how 是副词，do 后必须带宾语 it）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "听说回答问题",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "与特殊疑问句、宾语从句高度联动。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_20_cardinal_numbers",
+    "seq_no": 20,
+    "major_category": "词类",
+    "sub_category": "数词",
+    "name": "基数词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "基数词表示数量，可用于计数、年龄、时间等。",
+    "core_rules": [
+      "基数词表示具体数量：1–12 独立词；13–19 以 -teen 结尾（注意 thirteen, fifteen, eighteen）；20–90 整十以 -ty 结尾（twenty, thirty, forty, fifty, eighty）；几十几加连字符（twenty-one）。",
+      "hundred / thousand / million / billion 核心口诀：「有具体数字不加 s 也不加 of；无具体数字表概数加 s 加 of」（two hundred students vs. hundreds of students）。",
+      "用于表示年龄（at the age of 15 / in his thirties）、编号（Page 5 / Room 302，名词大写在前）、时刻（7:15 a quarter past seven / 7:30 half past seven）和年份（in 2025 / in the 1990s）。"
+    ],
+    "structure_formula": "具体数词 + hundred/thousand/million + n.；hundreds/thousands/millions + of + n.",
+    "rule_table": {
+      "caption": "基数词易错拼写与高频用法",
+      "headers": [
+        "考点",
+        "规范写法",
+        "常见错误警示"
+      ],
+      "rows": [
+        [
+          "易错拼写",
+          "twelve, thirteen, fifteen, forty, ninety",
+          "误写 fourty / ninty / fiveteen"
+        ],
+        [
+          "确数 vs. 概数",
+          "three thousand people vs. thousands of people",
+          "误写 three thousands / thousand of"
+        ],
+        [
+          "复合形容词定语",
+          "a 15-year-old boy / a two-hour walk",
+          "连字符内名词绝不加 -s"
+        ],
+        [
+          "整十复数表年代/年龄段",
+          "in the 1980s / in her twenties",
+          "注意 twenty→twenties 拼写"
+        ]
+      ]
+    },
+    "signal_words": [
+      "hundreds of",
+      "thousands of",
+      "millions of",
+      "in one's twenties",
+      "数词-单数名词作定语"
+    ],
+    "examples": [
+      {
+        "en": "There are two hundred teachers and thousands of students in this school.",
+        "zh": "这所学校有两百名老师和数千名学生。",
+        "origin": "确数与概数对比"
+      },
+      {
+        "en": "She is a fourteen-year-old girl who loves robotics.",
+        "zh": "她是一位热爱机器人的十四岁女孩。",
+        "origin": "复合形容词"
+      },
+      {
+        "en": "My uncle started his own company in his thirties.",
+        "zh": "我叔叔在三十多岁时创办了自己的公司。",
+        "origin": "年龄段表达"
+      }
+    ],
+    "exam_traps": [
+      "广东中考高频：forty（不是 fourty）、ninety（不是 ninty）；two hundred（无 s）vs. hundreds of（有 s 有 of）。",
+      "注意分数表达：「分子基数词，分母序数词，分子大于 1 分母加 s」（one third, two fifths）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "听说信息获取"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "听说考试时间、价格、人数题同样高频出现。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_21_ordinal_numbers",
+    "seq_no": 21,
+    "major_category": "词类",
+    "sub_category": "数词",
+    "name": "序数词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "序数词表示顺序，常与定冠词或物主限定词连用。",
+    "core_rules": [
+      "序数词表示先后顺序：1–3 特殊变化（first, second, third）；4–19 多在基数词后加 -th，重点记口诀「八去 t，九去 e，ve 要用 f 替」（eighth, ninth, fifth, twelfth）；整十变 y 为 ie 加 -th（twentieth, thirtieth）；几十几只变个位（twenty-first）。",
+      "序数词前通常加定冠词 the（the first floor, on the third of June）；但前面已有物主代词或名词所有格时不再加 the（my first trip, Tom's twelfth birthday）。",
+      "「a/an + 序数词」表示“再一、又一”（try a second time 再试一次），不表顺序。"
+    ],
+    "structure_formula": "the / 物主代词 + 序数词 + 单数名词；a/an + 序数词（表“又一”）",
+    "rule_table": {
+      "caption": "中考必背不规则及易错序数词速查表",
+      "headers": [
+        "基数词",
+        "序数词",
+        "简写",
+        "记忆提示"
+      ],
+      "rows": [
+        [
+          "one / two / three",
+          "first / second / third",
+          "1st / 2nd / 3rd",
+          "一二三完全特殊"
+        ],
+        [
+          "five / twelve",
+          "fifth / twelfth",
+          "5th / 12th",
+          "ve 变 f 再加 th"
+        ],
+        [
+          "eight / nine",
+          "eighth / ninth",
+          "8th / 9th",
+          "八去 t，九去 e"
+        ],
+        [
+          "twenty / forty",
+          "twentieth / fortieth",
+          "20th / 40th",
+          "y 变 ie 再加 th"
+        ],
+        [
+          "twenty-one",
+          "twenty-first",
+          "21st",
+          "只变个位"
+        ]
+      ]
+    },
+    "signal_words": [
+      "the + 序数词",
+      "on the + 序数词 + of + 月份",
+      "a second/third time（又一次）",
+      "物主代词 + 序数词(无the)"
+    ],
+    "examples": [
+      {
+        "en": "My birthday is on the third of June.",
+        "zh": "我的生日是六月三日。",
+        "origin": "日期表达"
+      },
+      {
+        "en": "Although he failed once, he decided to try a second time.",
+        "zh": "尽管失败了一次，他决定再试一次。",
+        "origin": "a + 序数词高频考点"
+      },
+      {
+        "en": "This is my ninth time visiting Foshan Ancestral Temple.",
+        "zh": "这是我第九次参观佛山祖庙。",
+        "origin": "物主代词后省略the"
+      }
+    ],
+    "exam_traps": [
+      "短文填空最高频拼写坑：nine→ninth（去 e）、twelve→twelfth（ve→f）、forty→fortieth。",
+      "语法选择高频：看见 a/an + 序数词（a second chance / a third try）表“再一次”，不要机械改成 the。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与冠词及日期表达紧密相关。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_22_prepositions",
+    "seq_no": 22,
+    "major_category": "词类",
+    "sub_category": "介词",
+    "name": "介词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "介词连接名词或代词，表达时间、地点、方向、原因等关系。",
+    "core_rules": [
+      "时间介词：at + 具体时刻/固定短语（at 7:00, at noon, at night）；on + 具体某天/某天早中晚（on Monday, on May 1st, on a rainy morning）；in + 年/月/季/泛指早中晚或“多久之后”（in 2026, in summer, in two days）。",
+      "地点方位介词：in（内部/大地方）vs. at（小地点）；on（接触表面）vs. over（正上方不接触）vs. above（斜上方）；across（表面穿过）vs. through（内部穿过）vs. past（经过）；between（两者间）vs. among（三者及以上）。",
+      "方式/工具/原因介词：by + 交通工具（无冠词，by bus）/ by + doing（通过某种方式）；with + 具体工具/伴随（write with a pen）；in + 语言/颜色/材料（in English, in red）。",
+      "固定动词/形容词介词搭配是广东中考短文填空和完形的重头戏（be good at, be proud of, look forward to doing, pay attention to, depend on, be interested in）。"
+    ],
+    "structure_formula": "介词 + 名词 / 代词宾格 / 动名词 (V-ing)",
+    "rule_table": {
+      "caption": "中考高频时间/方位/方式介词辨析表",
+      "headers": [
+        "维度",
+        "介词",
+        "核心用法与高频例词"
+      ],
+      "rows": [
+        [
+          "时间",
+          "at / on / in / for / since",
+          "at 8:00; on Sunday morning; in June; for 3 years; since 2022"
+        ],
+        [
+          "空间穿越",
+          "across / through / over",
+          "walk across the street(表面); go through the forest(内部); jump over the wall"
+        ],
+        [
+          "工具方式",
+          "by / with / in",
+          "by subway, by reading; cut with a knife; speak in English"
+        ],
+        [
+          "高频固定搭配",
+          "to / of / with / for / on",
+          "be proud of, be strict with, look forward to doing, thanks for"
+        ]
+      ]
+    },
+    "signal_words": [
+      "at / on / in",
+      "for / since",
+      "by + doing",
+      "with / without",
+      "across / through",
+      "between / among"
+    ],
+    "examples": [
+      {
+        "en": "We usually have our English club meeting on Friday afternoon.",
+        "zh": "我们通常在周五下午开英语社团例会。",
+        "origin": "具体某天下午用on"
+      },
+      {
+        "en": "You can improve your listening by watching English news every day.",
+        "zh": "你可以通过每天看英语新闻提升听力。",
+        "origin": "by + doing"
+      },
+      {
+        "en": "The sunlight came in through the window and shone on the desk.",
+        "zh": "阳光透过窗户照进屋里，洒在书桌上。",
+        "origin": "through 内部穿过"
+      },
+      {
+        "en": "I am looking forward to hearing from you soon.",
+        "zh": "我期待很快收到你的来信。",
+        "origin": "介词 to + doing"
+      }
+    ],
+    "exam_traps": [
+      "时间介词经典陷阱：in the morning 泛指用 in，但只要有修饰语变成具体某天上午（on a cold morning / on Sunday morning）必须改用 on！",
+      "介词后动词必用 V-ing：尤其警惕 look forward to doing、be used to doing、pay attention to doing 中的 to 是介词，不是不定式！",
+      "in + 时间段用于一般将来时（How soon 提问），for + 时间段常用于现在完成时（How long 提问）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空",
+      "回答问题"
+    ],
+    "textbook_units_label": "8-A Unit 2 (for/since) & 全册语篇复现",
+    "textbook_refs": [],
+    "remarks": "广东中考语法选择和短文填空每年必考 1–2 题，回答问题漏介词扣 0.5 分。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_23_conjunctions",
+    "seq_no": 23,
+    "major_category": "词类",
+    "sub_category": "连词",
+    "name": "连词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "连词连接词、短语或句子，表达并列、转折、原因、条件等关系。",
+    "core_rules": [
+      "并列连词连接同等语法成分或并列分句：表顺承/并列用 and、both...and...、not only...but also...；表转折用 but、while；表选择用 or、either...or...、neither...nor...；表因果用 so、for。",
+      "从属连词引导主从复合句：时间（when, while, before, after, until, as soon as, since）、原因（because, since, as）、条件（if, unless, as long as）、让步（although/though, even though）、目的/结果（so that, so...that, such...that）。",
+      "英语逻辑互斥红线：although/though 绝不与 but 连用；because 绝不与 so 连用，两者只能二选一。"
+    ],
+    "structure_formula": "并列连词：A + and/but/or/so + B；从属连词：主句 + because/if/although/when/until + 从句",
+    "rule_table": {
+      "caption": "广东中考必考并列与从属连词逻辑矩阵",
+      "headers": [
+        "逻辑关系",
+        "核心连词",
+        "高频注意事项"
+      ],
+      "rows": [
+        [
+          "并列 / 选择",
+          "and, or, both...and, either...or, neither...nor",
+          "祈使句 + and/or + will...（否则用 or）；就近原则"
+        ],
+        [
+          "转折 / 让步",
+          "but, however, although / though, even if",
+          "although 与 but 不可同时出现"
+        ],
+        [
+          "因果",
+          "because, since, as, so, so that",
+          "because 与 so 不可同时出现；because + 句子 vs. because of + 短语"
+        ],
+        [
+          "条件 / 时间",
+          "if, unless(=if not), as soon as, not...until",
+          "遵循「主将从现」原则"
+        ]
+      ]
+    },
+    "signal_words": [
+      "and/but/or/so",
+      "although/though",
+      "because/because of",
+      "if/unless",
+      "not...until",
+      "as soon as",
+      "so...that"
+    ],
+    "examples": [
+      {
+        "en": "Although it was raining hard, they still went on with the match.",
+        "zh": "尽管雨下得很大，他们仍然继续比赛。",
+        "origin": "although 不配 but"
+      },
+      {
+        "en": "Hurry up, or you will miss the early bus.",
+        "zh": "快点，否则你会错过早班车。",
+        "origin": "祈使句 + or"
+      },
+      {
+        "en": "You won't make progress unless you practise every day.",
+        "zh": "除非你每天练习，否则你不会进步。",
+        "origin": "unless 条件连词"
+      },
+      {
+        "en": "He didn't go to bed until he finished all his homework.",
+        "zh": "他直到写完所有作业才上床睡觉。",
+        "origin": "not...until"
+      }
+    ],
+    "exam_traps": [
+      "书面表达最常犯中式错误：Because..., so... / Although..., but...（直接扣语言分）。",
+      "区分 because（后接完整句子）与 because of（后接名词/动名词短语）。",
+      "not only...but also... / either...or... / neither...nor... 连接主语时，谓语遵循「就近原则」。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 6 (when/while/as) & 全册复现",
+    "textbook_refs": [],
+    "remarks": "逻辑连词是完形填空与写作连贯性的核心抓手。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_24_articles",
+    "seq_no": 24,
+    "major_category": "词类",
+    "sub_category": "冠词",
+    "name": "冠词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "冠词 a/an 表泛指，the 常用于特指；部分语境不用冠词。",
+    "core_rules": [
+      "不定冠词 a / an 用于单数可数名词前表泛指“一个”：以辅音音素开头用 a（a university, a useful book, a European country）；以元音音素开头用 an（an hour, an honest boy, an umbrella, an 8-year-old boy）。判断依据是音标而非首字母！",
+      "定冠词 the 表特指，常用于：① 再次提到的人或物；② 独一无二的事物（the sun, the earth）；③ 序数词、形容词最高级前；④ 西洋乐器前（play the piano/violin）；⑤ 江河山脉、姓氏复数及部分固定短语（in the morning, by the way）。",
+      "零冠词（不加冠词）：① 球类、棋类、三餐前（play basketball, have breakfast）；② 星期、月份、季节、学科、语言前；③ by + 交通工具（by bike）；④ 名词前已有物主代词、指示代词或所有格时。"
+    ],
+    "structure_formula": "a(辅音音素) / an(元音音素) + 单数可数名词；the + 特指/最高级/序数词/乐器；零冠词(球类/三餐/学科)",
+    "rule_table": {
+      "caption": "广东中考冠词 a / an / the / 零冠词高频陷阱表",
+      "headers": [
+        "类型",
+        "核心规则",
+        "中考最高频陷阱词"
+      ],
+      "rows": [
+        [
+          "用 a（元音字母但发辅音/j/或/w/）",
+          "看读音不看字母",
+          "a useful book, a university, a usual day, a European, a one-hour trip"
+        ],
+        [
+          "用 an（辅音字母不发音或独立字母）",
+          "看读音不看字母",
+          "an hour, an honest boy, an island, an umbrella, an 8-year-old, an \"m/f/h/l/n/r/s/x\""
+        ],
+        [
+          "必用 the",
+          "特指/最高级/序数词/西洋乐器",
+          "play the piano, the tallest, the first, the same, the earth"
+        ],
+        [
+          "零冠词",
+          "球类/棋类/三餐/交通/学科",
+          "play football, play chess, have lunch, by bus, learn physics"
+        ]
+      ]
+    },
+    "signal_words": [
+      "a useful / a university",
+      "an hour / an honest",
+      "play the piano vs. play basketball",
+      "for the first time"
+    ],
+    "examples": [
+      {
+        "en": "I saw a dog in the park. The dog was very friendly.",
+        "zh": "我在公园里看见一只狗，那只狗非常友好。",
+        "origin": "首提a、再提the"
+      },
+      {
+        "en": "It takes an hour to read such a useful book.",
+        "zh": "读完这样一本有用的书需要一个小时。",
+        "origin": "an hour vs. a useful"
+      },
+      {
+        "en": "She likes playing the violin, while her brother enjoys playing football.",
+        "zh": "她喜欢拉小提琴，而她哥哥喜欢踢足球。",
+        "origin": "乐器加the、球类不加"
+      }
+    ],
+    "exam_traps": [
+      "广东中考语法选择每年必考 1 题冠词，最爱考「u 开头用 a（useful/university/usual）还是 an（umbrella/unusual/ugly）」及「an honest / an hour」。",
+      "三餐前有形容词修饰时可加 a/an（have a big breakfast / a wonderful dinner）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考语法选择第一大必考稳拿分点。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_25_interjections",
+    "seq_no": 25,
+    "major_category": "词类",
+    "sub_category": "感叹词",
+    "name": "感叹词",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "感叹词表达情绪、反应或招呼，常独立于句子主要结构。",
+    "core_rules": [
+      "感叹词用于表达说话人的即时情绪（惊讶、喜悦、痛苦、恍然大悟、打招呼等），独立于句子主干之外，后常跟感叹号或逗号。",
+      "常见感叹词及语境：Wow（惊叹）、Oh / Ah（惊讶或明白）、Oops（哎呀，出小错）、Ouch（哎哟，疼痛）、Well（嗯，引出话头或停顿）、Hey / Hello（招呼）、Hurray（好哇，欢呼）、Phew（呼，松一口气）。",
+      "多出现在听说对话、阅读记叙文人物对白中，正式书面表达一般不使用。"
+    ],
+    "structure_formula": "感叹词 + ! / , + 句子",
+    "rule_table": {
+      "caption": "常见感叹词情感与语境速查",
+      "headers": [
+        "感叹词",
+        "表达情绪",
+        "典型对白示例"
+      ],
+      "rows": [
+        [
+          "Wow! / Amazing!",
+          "惊叹、赞美",
+          "Wow! Your painting looks so real."
+        ],
+        [
+          "Oh! / Ah!",
+          "惊讶、恍然大悟",
+          "Oh, I forgot to bring my umbrella!"
+        ],
+        [
+          "Well, ...",
+          "思考缓冲、转折承接",
+          "Well, let me think about it."
+        ],
+        [
+          "Oops! / Ouch!",
+          "小失误 / 疼痛",
+          "Oops! I dropped my keys."
+        ]
+      ]
+    },
+    "signal_words": [
+      "Wow",
+      "Oh",
+      "Well",
+      "Hey",
+      "Oops",
+      "Ouch",
+      "Hurray"
+    ],
+    "examples": [
+      {
+        "en": "Wow! That robot can draw pictures by itself.",
+        "zh": "哇！那个机器人能自己画画。",
+        "origin": "赞叹对白"
+      },
+      {
+        "en": "Oh, now I understand why he was late.",
+        "zh": "哦，我现在明白他为什么迟到了。",
+        "origin": "恍然大悟"
+      },
+      {
+        "en": "Well, I think we should check the timetable first.",
+        "zh": "嗯，我觉得我们应该先查一下时刻表。",
+        "origin": "口语缓冲"
+      }
+    ],
+    "exam_traps": [
+      "听说考试与阅读情感态度题中，感叹词往往直接暗示说话人的情绪（惊讶、松气、不满等）。",
+      "中考正式书信/议论文写作应避免使用口语化感叹词（如 Wow / Hey）。"
+    ],
+    "exam_qtypes": [
+      "听说模仿朗读",
+      "听说信息获取",
+      "阅读理解"
+    ],
+    "textbook_units_label": "全册对话语篇自然复现",
+    "textbook_refs": [],
+    "remarks": "侧重听说语气朗读与阅读人物情感判断。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_26_word_formation_compounding",
+    "seq_no": 26,
+    "major_category": "构词法",
+    "sub_category": "合成",
+    "name": "合成法",
+    "curriculum_level": "掌握",
+    "curriculum_page": "139",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "合成法把两个或多个词或词素组合成新词。",
+    "core_rules": [
+      "合成法是把两个或多个独立词组合成一个新词，主要有三种拼写形式：闭合式（classroom, footprint, smartphone）、连字符式（well-known, hard-working, 15-year-old）和分开式（post office, ice cream）。",
+      "常见合成词性：合成名词（class+room, news+paper, week+end）、合成形容词（warm-hearted, man-made, English-speaking）、合成副词/代词（everywhere, something, upstairs）。",
+      "阅读理解词义猜测题中，可通过拆分合成词的组成部分结合上下文合理推义，但需警惕部分词存在语义引申（如 greenhouse 温室、blackboard 黑板、butterfly 蝴蝶）。"
+    ],
+    "structure_formula": "词1 + 词2 → 合成词（闭合 / 连字符 / 分写）",
+    "rule_table": {
+      "caption": "中考高频合成词构词模式",
+      "headers": [
+        "构词模式",
+        "词性",
+        "中考高频词例"
+      ],
+      "rows": [
+        [
+          "名词 + 名词",
+          "名词",
+          "classroom, hometown, footprint, timetable, website"
+        ],
+        [
+          "形容词/副词 + 分词",
+          "形容词",
+          "hard-working, well-known, warm-hearted, man-made"
+        ],
+        [
+          "数词 + 单数名词 (+ adj.)",
+          "形容词",
+          "a 15-year-old student, a 5-minute walk, a two-day trip"
+        ],
+        [
+          "方位/不定词合成",
+          "代词/副词",
+          "everywhere, somewhere, everyone, upstairs, online"
+        ]
+      ]
+    },
+    "signal_words": [
+      "数词-单数名词-old",
+      "adj.-V-ed/V-ing",
+      "合成名词拆解猜词"
+    ],
+    "examples": [
+      {
+        "en": "Our classroom is bright and equipped with a smart whiteboard.",
+        "zh": "我们的教室很明亮，配有一块智能白板。",
+        "origin": "合成名词"
+      },
+      {
+        "en": "She is a warm-hearted and hard-working volunteer.",
+        "zh": "她是一位热心且勤奋的志愿者。",
+        "origin": "合成形容词"
+      },
+      {
+        "en": "We took a three-day trip to Guangzhou during the holiday.",
+        "zh": "假期里我们去广州进行了为期三天的旅行。",
+        "origin": "数词合成定语"
+      }
+    ],
+    "exam_traps": [
+      "连字符构成的复合形容词作定语时，中间名词必须用单数（a three-day trip，绝不能写 three-days）。",
+      "不要机械按字面直译合成词，必须回原文语境验证（如 brainstorm 头脑风暴、breakthrough 突破）。"
+    ],
+    "exam_qtypes": [
+      "阅读理解词义猜测",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "全册词汇体系渗透",
+    "textbook_refs": [],
+    "remarks": "阅读理解“超纲词不超纲”的核心解词工具。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=146",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_27_word_formation_derivation",
+    "seq_no": 27,
+    "major_category": "构词法",
+    "sub_category": "派生",
+    "name": "派生法",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "派生法通过前缀、后缀形成新词，可能改变词义或词性。",
+    "core_rules": [
+      "派生法是在词根前加前缀（主要改变词义，如否定 un-/im-/dis-/in-、重复 re-）或在词根后加后缀（主要改变词性，如 -er/-or/-tion/-ment/-ness 变名词，-ful/-less/-able/-ous/-y/-al 变形容词，-ly 变副词）。",
+      "这是广东中考短文填空（12选10）和阅读词义猜测的核心能力：先判句子空格缺什么词性，再通过对应后缀完成词性转换。",
+      "加后缀时注意拼写规则：去不发音 e（create→creative, true→truly）、辅音+y 变 i（happy→happiness/happily, beauty→beautiful）。"
+    ],
+    "structure_formula": "前缀(改义) + 词根 + 后缀(改词性)",
+    "rule_table": {
+      "caption": "广东中考高频词缀速查表（短文填空必备）",
+      "headers": [
+        "词缀类别",
+        "常见词缀",
+        "中考高频派生词例"
+      ],
+      "rows": [
+        [
+          "否定/重复前缀",
+          "un-, dis-, im-, in-, re-",
+          "unhappy, unusual, disagree, impossible, recycle, reuse"
+        ],
+        [
+          "名词后缀",
+          "-er/-or/-ist, -tion/-sion, -ment, -ness, -ity",
+          "inventor, scientist, invention, development, kindness, ability"
+        ],
+        [
+          "形容词后缀",
+          "-ful, -less, -able, -ous, -y, -al, -ive",
+          "helpful, careless, comfortable, dangerous, noisy, traditional, active"
+        ],
+        [
+          "副词/动词后缀",
+          "-ly (副); -en, -ize (动)",
+          "quickly, luckily, widely; widen, realize"
+        ]
+      ]
+    },
+    "signal_words": [
+      "un-/dis-/im-/in-",
+      "re-",
+      "-tion/-ment/-ness",
+      "-ful/-less/-able/-ous",
+      "-ly"
+    ],
+    "examples": [
+      {
+        "en": "Nothing is impossible if you put your heart into it.",
+        "zh": "只要你用心，没有什么是不可能的。",
+        "origin": "8-A Unit 1 主题呼应"
+      },
+      {
+        "en": "This helpful invention has made our daily life much more comfortable.",
+        "zh": "这项有用的发明让我们的日常生活舒适得多。",
+        "origin": "多词缀组合"
+      },
+      {
+        "en": "Because of his carelessness, he made a small mistake in the test.",
+        "zh": "由于粗心大意，他在测验中犯了个小错。",
+        "origin": "连续派生"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频变体：decide→decision、succeed→success/successful、invent→inventor(人)/invention(物)、safe→safety(名)/safely(副)、important→importance、different→difference。",
+      "注意 -ful 与 -less 反义转换（careful↔careless, helpful↔helpless, hopeful↔hopeless）。"
+    ],
+    "exam_qtypes": [
+      "短文填空",
+      "阅读理解词义猜测",
+      "完形填空"
+    ],
+    "textbook_units_label": "8-A Unit 1 (impossible) & Unit 3 (inventor/invention) 复现",
+    "textbook_refs": [],
+    "remarks": "短文填空 15 分提分最核心工具之一。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_28_word_formation_conversion",
+    "seq_no": 28,
+    "major_category": "构词法",
+    "sub_category": "转化",
+    "name": "转化法",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "转化法在不明显改变词形时改变词类，具体词性由句子位置决定。",
+    "core_rules": [
+      "转化法指单词拼写不发生变化，直接由一种词类转化为另一种词类，具体词性由其在句子中的成分决定。",
+      "中考最常见四大转化方向：① 名词→动词（water 浇水, book 预订, hand 递交, face 面对, host 主持, bridge 搭建桥梁）；② 动词→名词（have a try/look/walk/swim/rest）；③ 形容词→动词（clean 打扫, dry 弄干, warm 加热, empty 倒空）；④ 形容词→名词（the rich, daily 日报）。",
+      "读长难句或完形/阅读时，遇到“熟词生义”往往就是词类转化，需先看该词在句中作谓语还是作宾语。"
+    ],
+    "structure_formula": "同形词按句法位置定词性（如 n. ↔ v. / adj. ↔ v.）",
+    "rule_table": {
+      "caption": "广东中考高频“熟词生义”转化词表",
+      "headers": [
+        "单词",
+        "常见词性与词义",
+        "中考高频转化词性与词义"
+      ],
+      "rows": [
+        [
+          "water / book / hand",
+          "n. 水 / 书 / 手",
+          "v. 浇水 / 预订 / 递交"
+        ],
+        [
+          "face / bridge / voice",
+          "n. 脸 / 桥 / 声音",
+          "v. 面对 / 架桥连接 / 表达"
+        ],
+        [
+          "warm / empty / clear",
+          "adj. 温暖的 / 空的 / 清楚的",
+          "v. 使变暖 / 倒空 / 清理"
+        ],
+        [
+          "try / walk / visit / rest",
+          "v. 尝试 / 走 / 拜访 / 休息",
+          "n. have a try / take a walk / pay a visit"
+        ]
+      ]
+    },
+    "signal_words": [
+      "熟词生义",
+      "名词动词化",
+      "have a + v. 转化名词"
+    ],
+    "examples": [
+      {
+        "en": "Please water the plants before you leave the classroom.",
+        "zh": "离开教室前请给植物浇水。",
+        "origin": "名词→动词"
+      },
+      {
+        "en": "We booked two train tickets online for the weekend trip.",
+        "zh": "我们在网上预订了两张周末出行的火车票。",
+        "origin": "book 动词化"
+      },
+      {
+        "en": "Why not take a short walk outside and have a good rest?",
+        "zh": "何不去外面散一会儿步好好休息一下？",
+        "origin": "动词→名词"
+      }
+    ],
+    "exam_traps": [
+      "阅读理解与完形填空高频障碍：把作谓语的 booked / faced / housed / chaired 误当名词理解，导致整句卡壳。",
+      "转化后的动词同样要遵守时态和主谓一致变形（He waters the flowers every morning.）。"
+    ],
+    "exam_qtypes": [
+      "阅读理解",
+      "完形填空",
+      "短文填空"
+    ],
+    "textbook_units_label": "全册阅读语篇自然复现",
+    "textbook_refs": [],
+    "remarks": "解决阅读“每个词都认识但句子看不懂”的关键技能。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_29_word_formation_abbreviation",
+    "seq_no": 29,
+    "major_category": "构词法",
+    "sub_category": "缩写",
+    "name": "缩写与简写",
+    "curriculum_level": "仅理解",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "缩写与简写是较长表达的压缩形式，课标仅要求理解。",
+    "core_rules": [
+      "缩写与简写包括三类常见形式（课标要求为「仅理解」）：① 首字母缩略词（AI, VR, TV, DIY, PRC, WWF, IT, PE）；② 截短词（exam←examination, lab←laboratory, math←mathematics, bike←bicycle, photo←photograph, ad←advertisement）；③ 缩合形式（I'm, don't, hasn't, let's, o'clock）。",
+      "8-A 教材中真实高频出现 WWF（World Wide Fund for Nature）、VR、AI、app（application）等现代缩写词。",
+      "在阅读图表/应用文（广东阅读 A 篇）中，能快速识别常见缩写及其完整含义即可。"
+    ],
+    "structure_formula": "首字母缩略（WWF / AI）· 截短词（lab / app）· 缩合（haven't / let's）",
+    "rule_table": {
+      "caption": "中考阅读常见缩写与简写分类",
+      "headers": [
+        "类型",
+        "常见示例",
+        "完整含义"
+      ],
+      "rows": [
+        [
+          "首字母缩略",
+          "AI, VR, WWF, DIY, IT, PE, UN",
+          "Artificial Intelligence, Virtual Reality, World Wide Fund for Nature 等"
+        ],
+        [
+          "截短词",
+          "app, exam, lab, photo, bike, ad, gym",
+          "application, examination, laboratory, photograph, bicycle 等"
+        ],
+        [
+          "语音缩合",
+          "I'm, hasn't, weren't, won't, let's",
+          "I am, has not, were not, will not, let us"
+        ],
+        [
+          "时间/称谓缩写",
+          "a.m., p.m., Mr., Ms., Dr., No.",
+          "上午、下午、先生、女士、医生/博士、编号"
+        ]
+      ]
+    },
+    "signal_words": [
+      "AI / VR / app",
+      "a.m. / p.m.",
+      "exam / lab / ad",
+      "won't / hasn't"
+    ],
+    "examples": [
+      {
+        "en": "I'm ready for school, and our P.E. class starts at 9:00 a.m.",
+        "zh": "我准备好上学了，体育课上午九点开始。",
+        "origin": "日常缩合与时间缩写"
+      },
+      {
+        "en": "The WWF is working hard to save all the animals.",
+        "zh": "世界自然基金会正在努力挽救所有动物。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "This new app helps students practise English speaking at home.",
+        "zh": "这款新应用帮助学生在家练习英语口语。",
+        "origin": "8-A Unit 4 数字生活语境"
+      }
+    ],
+    "exam_traps": [
+      "书面表达字数统计时，缩写词（如 don't, I'm）通常按 1 词计，且正式文体可适当使用完整形式（do not, I am）。",
+      "注意区分 it's（it is/has）与 its（它的）、who's（who is/has）与 whose（谁的）。"
+    ],
+    "exam_qtypes": [
+      "阅读理解 A 篇",
+      "听说信息获取"
+    ],
+    "textbook_units_label": "8-A Unit 4 (app/digital) & Unit 4–5 Guide (WWF)",
+    "textbook_refs": [],
+    "remarks": "课标等级为「仅理解」，重在阅读与听说中准确识别。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_30_declarative_sentences",
+    "seq_no": 30,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "陈述句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "陈述句用于陈述事实或观点，可为肯定句或否定句。",
+    "core_rules": [
+      "陈述句用于陈述事实、观点或状态，句末用句号，采用「主语 + 谓语」的正常陈述语序，分为肯定句和否定句。",
+      "肯定变否定三步法：① 句中有 be / 情态动词 / 助动词（have/will）时，直接在其后加 not（is not, cannot, haven't, won't）；② 句中只有实义动词时，借用助动词 don't / doesn't / didn't，并把实义动词还原为原形；③ 也可用否定词（never, hardly, nobody, nothing, neither）构成意义否定，不可双重否定。",
+      "肯定句转否定句时，some 通常改为 any，too 改为 either，already 改为 yet，both 改为 neither。"
+    ],
+    "structure_formula": "肯定：主语 + 谓语…；否定：主语 + be/情/助 + not + … / 主语 + don't/doesn't/didn't + 动词原形…",
+    "rule_table": {
+      "caption": "陈述句肯定变否定核心转换规则",
+      "headers": [
+        "谓语类型",
+        "肯定句示例",
+        "否定句示例"
+      ],
+      "rows": [
+        [
+          "含 be / 情态动词",
+          "She is ready. / He can swim.",
+          "She isn't ready. / He can't swim."
+        ],
+        [
+          "一般现在时实义动词",
+          "She lives here.",
+          "She doesn't live here."
+        ],
+        [
+          "一般过去时实义动词",
+          "They visited the park.",
+          "They didn't visit the park."
+        ],
+        [
+          "现在完成时",
+          "I have heard from him already.",
+          "I haven't heard from him yet."
+        ]
+      ]
+    },
+    "signal_words": [
+      "don't/doesn't/didn't + 原形",
+      "some→any",
+      "already→yet",
+      "too→either"
+    ],
+    "examples": [
+      {
+        "en": "She doesn't live here any longer.",
+        "zh": "她不再住在这里了。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "We didn't buy any snacks because we had already eaten lunch.",
+        "zh": "我们没买零食，因为已经吃过午饭了。",
+        "origin": "否定句 some→any"
+      },
+      {
+        "en": "I don't think it will rain this afternoon.",
+        "zh": "我认为今天下午不会下雨。",
+        "origin": "否定前移"
+      }
+    ],
+    "exam_traps": [
+      "否定前移（I think / believe / suppose + 宾语从句）：变否定时否定主句而非从句（I don't think he is right.）。",
+      "否定句中 doesn't / didn't 后实义动词漏还原，以及 already 未改成 yet 是高频扣分点。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达",
+      "听说信息转述"
+    ],
+    "textbook_units_label": "8-A Unit 1 (p.125–126) & Unit 6 (p.133) 句型表复现",
+    "textbook_refs": [],
+    "remarks": "陈述语序同样是宾语从句、感叹句的底层要求。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_31_yes_no_questions",
+    "seq_no": 31,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "一般疑问句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般疑问句通常要求 yes/no 回答，常把助动词或 be 提到主语前。",
+    "core_rules": [
+      "一般疑问句用来核实信息，通常用 Yes 或 No 回答，朗读时句尾用升调（↗）。",
+      "构成规则：将句中的 be 动词、情态动词或助动词（do/does/did/have/has/will）提到主语之前；实义动词在 Do/Does/Did 后必须还原为原形。",
+      "简略回答原则：「问什么助动词，答什么助动词」，答句主语一律用对应人称代词（I/he/she/it/we/they），肯定简答不缩写（Yes, he is. 不能写 Yes, he's.）。"
+    ],
+    "structure_formula": "Be / 情态动词 / Do(Does/Did) / Have(Has) / Will + 主语 + 谓语成分…？",
+    "rule_table": {
+      "caption": "常见一般疑问句与规范简答对照",
+      "headers": [
+        "问句类型",
+        "问句示例",
+        "肯定 / 否定简答"
+      ],
+      "rows": [
+        [
+          "be / 情态动词",
+          "Are you ready? / Can she drive?",
+          "Yes, I am. / No, she can't."
+        ],
+        [
+          "一般现在/过去",
+          "Did you finish your homework?",
+          "Yes, I did. / No, I didn't."
+        ],
+        [
+          "现在完成时",
+          "Have you ever won any prizes before?",
+          "Yes, I have. / No, I haven't."
+        ],
+        [
+          "Must 开头（高频坑）",
+          "Must we finish it today?",
+          "Yes, you must. / No, you needn't."
+        ]
+      ]
+    },
+    "signal_words": [
+      "句尾升调(↗)",
+      "Did/Does + 主语 + 原形",
+      "Yes, 代词 + 助动词",
+      "Must...? → No, needn't"
+    ],
+    "examples": [
+      {
+        "en": "Did you finish your science report last night? —Yes, I did.",
+        "zh": "你昨晚完成科学报告了吗？——完成了。",
+        "origin": "一般过去时疑问"
+      },
+      {
+        "en": "Have you seen the questionnaire in this newspaper? —Yes, I have.",
+        "zh": "你看过这份报纸上的问卷了吗？——看过了。",
+        "origin": "8-A 语法指南 p.125 原句"
+      },
+      {
+        "en": "Would you like to go and see the film with me tonight?",
+        "zh": "你今晚想和我去看电影吗？",
+        "origin": "8-A 语法指南 p.127 原句"
+      }
+    ],
+    "exam_traps": [
+      "佛山听说「询问信息」高频：中文提示“你想知道他是否喜欢……”→ 必须用一般疑问句（Do you like...? / Have you ever...?），注意句尾升调与助动词人称一致。",
+      "否定疑问句（Isn't he a doctor?）回答看事实不看中文习惯：事实是医生就答 Yes, he is（不，他是）。"
+    ],
+    "exam_qtypes": [
+      "听说询问信息",
+      "听说模仿朗读",
+      "语法选择"
+    ],
+    "textbook_units_label": "8-A Unit 1 (p.125–126) & Unit 6 (p.133) 句型表复现",
+    "textbook_refs": [],
+    "remarks": "直接服务佛山中考听说第三大题第二节「询问信息」。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_32_wh_questions",
+    "seq_no": 32,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "特殊疑问句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "特殊疑问句用疑问词询问具体信息；疑问词不是主语时通常需要倒装。",
+    "core_rules": [
+      "特殊疑问句以疑问词（what, who, whose, which, when, where, why, how 及 how long/often/soon/far/many/much）开头，询问具体信息，不能用 Yes/No 回答，朗读时句尾通常用降调（↘）。",
+      "两种语序：① 疑问词不作主语时：「疑问词 + 一般疑问句语序（助动词/be + 主语 + 谓语）」；② 疑问词本身作主语（如 Who/What 作主语）时，直接用陈述语序，不加 do/does/did（Who called you?）。",
+      "How 家族高频辨析：how long（时长/长度 → for/since）、how often（频率 → twice a week）、how soon（多久以后 → in + 时间段）、how far（距离 → 5 km / 10 minutes' walk）。"
+    ],
+    "structure_formula": "疑问词(非主语) + 助动词/be/情态 + 主语 + 谓语…？；疑问词(主语) + 谓语…？",
+    "rule_table": {
+      "caption": "中考高频 How / Wh- 疑问词与精准答句对照",
+      "headers": [
+        "疑问词",
+        "询问核心",
+        "广东中考标准答句特征"
+      ],
+      "rows": [
+        [
+          "How long",
+          "持续时长 / 物体长度",
+          "For two hours. / Since 2022."
+        ],
+        [
+          "How often",
+          "发生频率",
+          "Twice a week. / Every day. / Never."
+        ],
+        [
+          "How soon",
+          "多久之后（用于将来时）",
+          "In three days. / In two weeks."
+        ],
+        [
+          "How far",
+          "两地距离",
+          "About 3 kilometres. / Ten minutes' walk."
+        ],
+        [
+          "Where / When / Why",
+          "地点 / 时间 / 原因",
+          "须带介词(In/On/At…) / Because + 句子"
+        ]
+      ]
+    },
+    "signal_words": [
+      "How long (for/since)",
+      "How often (twice a week)",
+      "How soon (in + 时段)",
+      "How far",
+      "Who作主语不倒装"
+    ],
+    "examples": [
+      {
+        "en": "Where does she live? —She lives near Qiandeng Lake Park.",
+        "zh": "她住在哪里？——她住在千灯湖公园附近。",
+        "origin": "特殊疑问句倒装"
+      },
+      {
+        "en": "How long have you had the dog? —I have had it for three months.",
+        "zh": "这条狗你养了多久了？——养了三个月了。",
+        "origin": "8-A 语法指南 p.128 原句"
+      },
+      {
+        "en": "What were you doing at 7 am yesterday?",
+        "zh": "昨天早上 7 点你在做什么？",
+        "origin": "8-A 语法指南 p.132 原句"
+      },
+      {
+        "en": "Who taught the children how to make lanterns?",
+        "zh": "是谁教孩子们做灯笼的？",
+        "origin": "who 作主语陈述语序"
+      }
+    ],
+    "exam_traps": [
+      "广东笔试「回答问题」与佛山听说「信息获取/询问信息」核心得分点：Where/When 简答漏介词（如直接写 the library 而非 In the library）扣 0.5 分；Why 简答建议用 Because 开头。",
+      "佛山听说「询问信息」最易失分：用中文语序造英文问句（错：When the activity will start? → 对：When will the activity start?）。"
+    ],
+    "exam_qtypes": [
+      "听说询问信息",
+      "听说信息获取",
+      "回答问题",
+      "语法选择"
+    ],
+    "textbook_units_label": "8-A Unit 2 (How long, p.128) & Unit 6 (What were..., p.133)",
+    "textbook_refs": [],
+    "remarks": "贯穿听选、回答问题、询问信息三大主观/口语题型。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_33_alternative_questions",
+    "seq_no": 33,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "选择疑问句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "选择疑问句给出两个或多个选项，通常不能只回答 yes/no。",
+    "core_rules": [
+      "选择疑问句向对方提供两个或多个选项，用 or 连接，要求对方从中选择其一作答，绝不能用 Yes 或 No 回答。",
+      "两种结构：① 一般疑问句 + A or B?（Would you like tea or juice?）；② 特殊疑问句 + A or B?（Which colour do you prefer, blue or green?）。",
+      "朗读语调规则：or 之前的选项读升调（↗），or 之后的最后一项读降调（↘）。"
+    ],
+    "structure_formula": "一般疑问句/特殊疑问句 + 选项 A + or + 选项 B？",
+    "rule_table": {
+      "caption": "选择疑问句结构与规范答句",
+      "headers": [
+        "结构类型",
+        "问句示例",
+        "规范回答方式"
+      ],
+      "rows": [
+        [
+          "一般疑问式",
+          "Do you go to school by bus or by bike?",
+          "By bike. / I go to school by bike."
+        ],
+        [
+          "特殊疑问式",
+          "Who is taller, Tom or Jack?",
+          "Tom (is)."
+        ],
+        [
+          "全部接受/拒绝",
+          "Would you like coffee or tea?",
+          "Either is fine. / Neither, thanks. Just water."
+        ]
+      ]
+    },
+    "signal_words": [
+      "A or B",
+      "升调(↗) + or + 降调(↘)",
+      "不答 Yes/No"
+    ],
+    "examples": [
+      {
+        "en": "Would you like tea or juice? —Juice, please.",
+        "zh": "你想要茶还是果汁？——请给我果汁。",
+        "origin": "课标例句"
+      },
+      {
+        "en": "Shall we meet at the school gate or at the library?",
+        "zh": "我们在校门口还是图书馆见面？",
+        "origin": "地点选择"
+      },
+      {
+        "en": "Which subject do you find more interesting, history or geography?",
+        "zh": "历史和地理，你觉得哪一科更有趣？",
+        "origin": "特殊选择疑问句"
+      }
+    ],
+    "exam_traps": [
+      "听说考试听选与朗读注意：听辨选择疑问句时不能答 Yes/No；模仿朗读时前升后降的语调影响语调分。"
+    ],
+    "exam_qtypes": [
+      "听说模仿朗读",
+      "听说信息获取"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "重在语调与答句规范。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_34_imperative_sentences",
+    "seq_no": 34,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "祈使句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "祈使句用于指令、请求或建议，主语 you 通常省略。",
+    "core_rules": [
+      "祈使句用于表达命令、请求、建议、警告或禁止，通常省略第二人称主语 you，以动词原形开头。",
+      "四大常见句式：① Do 型（Open the window.）；② Be 型（Be quiet! / Be careful!）；③ Let 型（Let's go! / Let him try.）；④ No + V-ing / 名词（公共标牌：No smoking! / No parking!）。",
+      "否定祈使句在动词原形前加 Don't（或 Never）：Don't be late! / Don't touch anything!；Let's 的否定为 Let's not + 动词原形。",
+      "中考高频复合句型：「祈使句 + and/or + 陈述句(常用 will)」——and 表顺承结果（努力就会成功），or 表反面后果（快点否则迟到）。"
+    ],
+    "structure_formula": "肯定：(Please) + 动词原形… / Be + adj.；否定：Don't + 动词原形… / Don't be…",
+    "rule_table": {
+      "caption": "祈使句四大类型与复合句式",
+      "headers": [
+        "类型",
+        "肯定形式",
+        "否定形式"
+      ],
+      "rows": [
+        [
+          "Do 型（实义动词）",
+          "Please close the door.",
+          "Don't close the door."
+        ],
+        [
+          "Be 型（系动词）",
+          "Be patient and careful!",
+          "Don't be nervous!"
+        ],
+        [
+          "Let 型（建议）",
+          "Let's protect the environment.",
+          "Let's not waste water."
+        ],
+        [
+          "祈使句 + and/or",
+          "Work hard, and you will succeed.",
+          "Hurry up, or you will be late."
+        ]
+      ]
+    },
+    "signal_words": [
+      "动词原形开头",
+      "Don't + 原形",
+      "Don't be + adj.",
+      "No + V-ing",
+      "祈使句 + and/or + will"
+    ],
+    "examples": [
+      {
+        "en": "Please close the door quietly when you leave.",
+        "zh": "离开时请轻轻关上门。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "Don't be afraid of making mistakes when speaking English.",
+        "zh": "说英语时不要害怕犯错。",
+        "origin": "Be 型否定祈使句"
+      },
+      {
+        "en": "Follow the safety rules, and you will stay safe online.",
+        "zh": "遵守安全规则，你在网上就会保持安全。",
+        "origin": "8-A Unit 5 规则主题呼应"
+      },
+      {
+        "en": "No photos! It is not allowed in the museum.",
+        "zh": "禁止拍照！博物馆内不允许拍照。",
+        "origin": "公共标识祈使句"
+      }
+    ],
+    "exam_traps": [
+      "语法选择高频坑：祈使句 + and/or + 句子中，前半句没有主语，空格必须填动词原形，绝不能填 V-ing 或 to do（错：Working hard, and you will pass → 对：Work hard, and you will pass）。",
+      "Be 型祈使句易漏 be 动词（错：Don't late → 对：Don't be late）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达",
+      "阅读理解 A 篇"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填（8-A Unit 5 规则语篇复现）",
+    "textbook_refs": [],
+    "remarks": "与连词 and/or 结合是广东语法选择经典考法。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_35_exclamatory_sentences",
+    "seq_no": 35,
+    "major_category": "句法",
+    "sub_category": "句子种类",
+    "name": "感叹句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "感叹句强调强烈感受，常用 what 或 how 引导。",
+    "core_rules": [
+      "感叹句表达赞美、惊讶、喜悦等强烈情感，由 What（修饰名词短语）或 How（修饰形容词、副词或整句）引导，句末用感叹号。",
+      "一步解题法（广东中考秒杀口诀）：「去主谓，看末尾」——划掉句末的主语和谓语后，若剩余部分的中心词是名词，用 What；若中心词是形容词或副词，用 How！",
+      "What 三小式：① What + a/an + adj. + 可数单数 + (主谓)!；② What + adj. + 可数复数 + (主谓)!；③ What + adj. + 不可数名词 + (主谓)!。",
+      "How 两小式：① How + adj./adv. + (主谓)!；② How + adj. + a/an + 可数单数 + (主谓)!（较少考，重点掌握①）。"
+    ],
+    "structure_formula": "What + (a/an) + adj. + n. (+ S + V)!；How + adj./adv. (+ S + V)!",
+    "rule_table": {
+      "caption": "What vs. How 感叹句全结构速查表",
+      "headers": [
+        "引导词",
+        "完整结构",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "What + a/an",
+          "What + a/an + adj. + 单数可数名词 + 主谓!",
+          "What a useful invention it is!"
+        ],
+        [
+          "What（零冠词）",
+          "What + adj. + 复数名词 / 不可数名词 + 主谓!",
+          "What fine weather it is! / What kind students they are!"
+        ],
+        [
+          "How + adj./adv.",
+          "How + 形容词 / 副词 + 主谓!",
+          "How fast she runs! / How exciting the match was!"
+        ],
+        [
+          "How + 整句",
+          "How + 主语 + 谓语!",
+          "How time flies!"
+        ]
+      ]
+    },
+    "signal_words": [
+      "去主谓看中心词",
+      "不可数名词(weather/news/advice/fun)不加a/an",
+      "What a/an",
+      "How + adj./adv."
+    ],
+    "examples": [
+      {
+        "en": "What a beautiful day it is! Let's go cycling.",
+        "zh": "多美好的一天啊！我们去骑车吧。",
+        "origin": "What + a + 单数名词"
+      },
+      {
+        "en": "What exciting news they have brought us!",
+        "zh": "他们给我们带来了多么令人兴奋的消息啊！",
+        "origin": "不可数名词不加 a"
+      },
+      {
+        "en": "How hard the volunteers are working to clean the park!",
+        "zh": "志愿者们清理公园工作得多努力啊！",
+        "origin": "How + 副词"
+      }
+    ],
+    "exam_traps": [
+      "广东语法选择几乎每年必考 1 题感叹句！最爱用不可数名词（news, weather, information, advice, music, work, fun）设陷阱，诱导学生误选 What a。",
+      "如果名词前已有 the / my / this 等限定词且修饰成分被主谓隔开（如 How beautiful the flower is!），中心词是形容词 beautiful，必须用 How！"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-B / 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考语法选择超高频送分题，牢记「去主谓、看末尾、查可数」三步法。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_36_basic_pattern_sv",
+    "seq_no": 36,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "主谓 SV",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主谓结构包含主语和不及物动词，可有时间、地点等状语。",
+    "core_rules": [
+      "主谓结构（S + V）由「主语 + 不及物动词」构成，意思已经完整，不需要接宾语。",
+      "实际语篇中常在动词后添加时间、地点、方式等状语进行扩展（The sun rises in the east. / The train arrived ten minutes ago.），状语不影响核心句型判定。",
+      "常见可用于纯 SV 的高频动词：smile, laugh, cry, sleep, happen, arrive, rise, work, run, shine。"
+    ],
+    "structure_formula": "主语 (S) + 不及物动词 (Vi.) (+ 状语)",
+    "rule_table": {
+      "caption": "主谓（SV）句型拆解示例",
+      "headers": [
+        "主语 (S)",
+        "不及物谓语 (V)",
+        "可选状语（时间/地点/方式）"
+      ],
+      "rows": [
+        [
+          "The baby",
+          "smiled",
+          "sweetly."
+        ],
+        [
+          "The accident",
+          "happened",
+          "at the corner yesterday."
+        ],
+        [
+          "Spring",
+          "has come",
+          "at last."
+        ]
+      ]
+    },
+    "signal_words": [
+      "不及物动词",
+      "可加状语",
+      "无宾语"
+    ],
+    "examples": [
+      {
+        "en": "The baby smiled happily when she saw her mother.",
+        "zh": "婴儿看见妈妈时开心地笑了。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "The sun rises in the east and sets in the west.",
+        "zh": "太阳从东方升起，在西方落下。",
+        "origin": "自然真理 SV"
+      },
+      {
+        "en": "Everyone cheered loudly after the lion dance ended.",
+        "zh": "舞狮表演结束后，大家都大声欢呼。",
+        "origin": "SV + 方式状语"
+      }
+    ],
+    "exam_traps": [
+      "书面表达避免在不及物动词后硬加宾语（错：He arrived Foshan → 对：He arrived in Foshan）。",
+      "英文句子必须有谓语动词，不能只写主语+状语。"
+    ],
+    "exam_qtypes": [
+      "书面表达",
+      "阅读理解长难句分析"
+    ],
+    "textbook_units_label": "待 7-A / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "五大基本句型之首，写作造句与长难句找主干的基础。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_37_basic_pattern_sp",
+    "seq_no": 37,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "主系表 SP",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主系表结构用系动词连接主语与表语。",
+    "core_rules": [
+      "主系表结构（S + V(linking) + P）用系动词连接主语和表语，表语用来说明主语的身份、特征、状态或位置。",
+      "可充当表语的成分：形容词（most common）、名词（He is a volunteer.）、介词短语（The book is on the desk.）、不定式或从句。",
+      "中文里“花很新鲜”“我很开心”没有动词，翻译成英语时绝对不能漏掉系动词 be 或感官/变化系动词。"
+    ],
+    "structure_formula": "主语 (S) + 系动词 (be/look/feel/become/keep…) + 表语 (P)",
+    "rule_table": {
+      "caption": "主系表（SP）常见表语形式",
+      "headers": [
+        "表语词性",
+        "主语 + 系动词",
+        "表语示例"
+      ],
+      "rows": [
+        [
+          "形容词（最高频）",
+          "The flowers look",
+          "fresh and colourful."
+        ],
+        [
+          "名词",
+          "My dream is",
+          "an aerospace engineer / to be a doctor."
+        ],
+        [
+          "介词短语",
+          "The science museum is",
+          "next to the library."
+        ]
+      ]
+    },
+    "signal_words": [
+      "be + adj./n.",
+      "look/sound/smell/taste/feel + adj.",
+      "become/get/turn/keep + adj."
+    ],
+    "examples": [
+      {
+        "en": "The flowers in the garden look fresh after the rain.",
+        "zh": "雨后花园里的花看起来很新鲜。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "His advice sounds very practical and helpful.",
+        "zh": "他的建议听起来很实用且有帮助。",
+        "origin": "感官系动词 SP"
+      },
+      {
+        "en": "Foshan is famous for its kung fu and delicious food.",
+        "zh": "佛山以功夫和美食闻名。",
+        "origin": "写作高频 SP 句型"
+      }
+    ],
+    "exam_traps": [
+      "书面表达头号病句（缺系动词）：错写 I very happy / This activity very meaningful → 必须补 is/am（I am very happy.）。",
+      "不要把 be 动词和实义动词堆在一起用原形（错：I am agree with you → 对：I agree with you）。"
+    ],
+    "exam_qtypes": [
+      "书面表达",
+      "语法选择",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与系动词知识点直接对应，是中考作文提质纠错重点。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_38_basic_pattern_svo",
+    "seq_no": 38,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "主谓宾 SVO",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主谓宾结构中的宾语是动作直接涉及的人或物。",
+    "core_rules": [
+      "主谓宾结构（S + V + O）由「主语 + 及物动词 + 宾语」构成，宾语是动作的直接承受者，是英语中使用频率最高的句型。",
+      "可作宾语的成分：名词、代词宾格、动词不定式（want to do，见 8-A Unit 3）、动名词（enjoy doing，见 8-A Unit 3）以及宾语从句。",
+      "及物动词后的宾语不能省略；若代词作「动词 + 副词」短语（如 turn off, pick up, give up）的宾语，代词必须放在中间（pick it up, turn them off）。"
+    ],
+    "structure_formula": "主语 (S) + 及物动词 (Vt.) + 宾语 (O)",
+    "rule_table": {
+      "caption": "主谓宾（SVO）宾语形态进阶一览",
+      "headers": [
+        "宾语类型",
+        "例句",
+        "关联语法点"
+      ],
+      "rows": [
+        [
+          "名词 / 代词宾格",
+          "Lily opened the window. / Please pick it up.",
+          "代词宾格、动副短语"
+        ],
+        [
+          "动词不定式 (to do)",
+          "We planned to watch the opera for an hour.",
+          "8-A Unit 3 不定式作宾语"
+        ],
+        [
+          "动名词 (V-ing)",
+          "She enjoys learning about different cultures.",
+          "8-A Unit 3 动名词作宾语"
+        ],
+        [
+          "宾语从句",
+          "I know that you will succeed.",
+          "主从复合句 · 宾语从句"
+        ]
+      ]
+    },
+    "signal_words": [
+      "及物动词 + 宾语",
+      "动副短语代词放中间(pick it up)"
+    ],
+    "examples": [
+      {
+        "en": "Lily opened the window to let fresh air in.",
+        "zh": "莉莉打开窗户让新鲜空气进来。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "Please turn off the lights before leaving, or turn them off right now.",
+        "zh": "离开前请关灯，或者现在就把它们关掉。",
+        "origin": "动副短语代词位置"
+      },
+      {
+        "en": "We should protect traditional culture and pass it on.",
+        "zh": "我们应该保护传统文化并将其传承下去。",
+        "origin": "写作高频 SVO"
+      }
+    ],
+    "exam_traps": [
+      "动副短语代词位置必考点：put it on / give it up / look them up（绝不能写 put on it / give up it）。",
+      "及物动词如 enjoy / reach / enter / discuss 后直接加宾语，不画蛇添足加介词（错：discuss about the plan → 对：discuss the plan）。"
+    ],
+    "exam_qtypes": [
+      "书面表达",
+      "完形填空",
+      "语法选择"
+    ],
+    "textbook_units_label": "8-A Unit 3 (不定式/动名词作宾语) 进阶拓展",
+    "textbook_refs": [],
+    "remarks": "英文写作最核心骨架，直接向上衔接不定式/动名词/宾语从句。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_39_basic_pattern_svoo",
+    "seq_no": 39,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "主谓宾宾 SVOO",
+    "curriculum_level": "掌握",
+    "curriculum_page": "140",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主谓宾宾结构有间接宾语和直接宾语。",
+    "core_rules": [
+      "主谓双宾结构（S + V + IO + DO）中，动词后同时跟两个宾语：间接宾语（IO，多指人）在前，直接宾语（DO，多指物）在后。",
+      "当直接宾语（物）提前或为代词 it/them 时，必须用介词 to 或 for 引出间接宾语（人）：",
+      "① 用 to 表“方向/传递”：give, send, show, lend, pass, bring, offer, teach, tell + 物 + to + 人；",
+      "② 用 for 表“为某人做”：buy, make, cook, get, draw, choose, order + 物 + for + 人。"
+    ],
+    "structure_formula": "S + V + 人(IO) + 物(DO)  ↔  S + V + 物(DO) + to / for + 人(IO)",
+    "rule_table": {
+      "caption": "双宾动词改写介词 to vs. for 分类表",
+      "headers": [
+        "介词",
+        "高频双宾动词",
+        "互换示例"
+      ],
+      "rows": [
+        [
+          "to（传递方向）",
+          "give, send, show, pass, lend, offer, teach, bring, tell",
+          "give me a book = give a book to me"
+        ],
+        [
+          "for（为某人做）",
+          "buy, make, cook, get, draw, choose, sing, order",
+          "buy him a gift = buy a gift for him"
+        ],
+        [
+          "直接宾语为代词",
+          "只能用「物 + to/for + 人」",
+          "Pass it to me.（不能写 Pass me it）"
+        ]
+      ]
+    },
+    "signal_words": [
+      "give/send/show/offer sth. to sb.",
+      "buy/make/cook sth. for sb."
+    ],
+    "examples": [
+      {
+        "en": "Dad gave me a book on space science, and I lent it to Tom.",
+        "zh": "爸爸给了我一本太空科普书，我把它借给了汤姆。",
+        "origin": "双宾与 to 互换"
+      },
+      {
+        "en": "My mother bought a new schoolbag for me before the new term.",
+        "zh": "新学期前妈妈给我买了一个新书包。",
+        "origin": "buy...for"
+      },
+      {
+        "en": "The guide showed us around the ancient kiln and told us its history.",
+        "zh": "导游带我们参观了古窑，并给我们讲了它的历史。",
+        "origin": "tell sb. sth."
+      }
+    ],
+    "exam_traps": [
+      "短文填空/写作高频：offer sth. to sb.（to）、buy/make sth. for sb.（for）介词不要混用。",
+      "若直接宾语是代词 it/them，绝不能说 give me it，必须说 give it to me。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-B / 8-B 上架回填",
+    "textbook_refs": [],
+    "remarks": "与主谓宾补（SVOC）区分口诀：双宾两宾语之间不能加 be 动词（me ≠ a book），宾补之间可以加 be 动词（the room is empty）。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=147",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_40_basic_pattern_svoc",
+    "seq_no": 40,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "主谓宾补 SVOC",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主谓宾补结构中宾语补足语说明宾语的状态或身份。",
+    "core_rules": [
+      "主谓宾补结构（S + V + O + OC）中，宾语补足语紧跟宾语之后，补充说明宾语的状态、身份或发出的动作；宾语与宾补之间存在逻辑上的“主谓/主表关系”（如 the room is empty）。",
+      "初中必考四大宾补形式：① 形容词作宾补（make/keep/find + O + adj.）；② 名词作宾补（call/name/choose + O + n.）；③ 动词不定式作宾补（ask/tell/want/allow + O + to do，见 8-A Unit 4）；④ 省 to 不定式或 V-ing 作宾补（make/let/have/see/hear + O + do/doing）。"
+    ],
+    "structure_formula": "S + V + 宾语 (O) + 宾补 (adj. / n. / to do / do / doing)",
+    "rule_table": {
+      "caption": "主谓宾补（SVOC）四种核心补语形态",
+      "headers": [
+        "宾补形态",
+        "高频谓语动词",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "形容词",
+          "make, keep, find, leave",
+          "We found the room empty. / Keep the window open."
+        ],
+        [
+          "带 to 不定式",
+          "ask, tell, want, invite, allow, choose",
+          "She asked her roommate to turn down the music.（8-A p.130）"
+        ],
+        [
+          "省 to 不定式",
+          "make, let, have, see, hear, feel",
+          "His words made everyone laugh.（8-A p.131）"
+        ],
+        [
+          "名词 / V-ing",
+          "call, name; see/hear/watch + O + doing",
+          "We call him Little Giant. / I heard her singing."
+        ]
+      ]
+    },
+    "signal_words": [
+      "make/keep/find + O + adj.",
+      "ask/tell/allow + O + to do",
+      "make/let/have + O + do"
+    ],
+    "examples": [
+      {
+        "en": "We found the room empty when we arrived.",
+        "zh": "我们到达时发现房间空着。",
+        "origin": "形容词作宾补"
+      },
+      {
+        "en": "Good habits keep us healthy and make our study more efficient.",
+        "zh": "好习惯让我们保持健康，也让学习更高效。",
+        "origin": "写作高分 SVOC"
+      },
+      {
+        "en": "His words made everyone laugh.",
+        "zh": "他的话让大家哄堂大笑。",
+        "origin": "8-A 语法指南 p.131 原句"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频：keep/make + 宾语 + 形容词（绝不能填副词，错：make us happily → 对：make us happy）。",
+      "8-A Unit 4 重点延伸：区分 ask/tell/allow + sb. + to do 与 make/let/have + sb. + do。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 4 (不定式作宾补, p.55–56 & p.130–131)",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u4-ug",
+        "unit_label": "8-A Unit 4 Grammar · 不定式作宾补",
+        "printed_pages": "p.55–56",
+        "file_page": 60,
+        "ref_role": "primary_lesson"
+      }
+    ],
+    "remarks": "与 8-A Unit 4「不定式作宾语补足语」直接联动。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_41_existential_there_be",
+    "seq_no": 41,
+    "major_category": "句法",
+    "sub_category": "简单句基本句型",
+    "name": "存现句 There be",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "存现句用 there be 表达某处有或存在某人、某物。",
+    "core_rules": [
+      "There be 存现句表示“某处/某时存在某人或某物”，be 动词的数由紧挨着它的第一个名词决定，即著名的「就近原则」（There is a pen and two books... vs. There are two books and a pen...）。",
+      "There be 的多种时态：一般现在时（There is/are）、一般过去时（There was/were）、一般将来时（There will be / There is/are going to be）、现在完成时（There has/have been）、含情态动词（There must/may be）。",
+      "高频扩展句型：There is/are + sb./sth. + doing sth. + 地点（某处有某人正在做某事）。",
+      "区分 There be（客观存在）与 have/has（某人/某物拥有），绝不能把两者杂糅成 There have。"
+    ],
+    "structure_formula": "There + is/are/was/were/will be/is going to be + 名词 (+ 地点/时间状语)",
+    "rule_table": {
+      "caption": "There be 句型时态与就近原则速查",
+      "headers": [
+        "考点",
+        "正确示范",
+        "典型错句警示"
+      ],
+      "rows": [
+        [
+          "就近原则",
+          "There is a library and two labs near our school.",
+          "不因后面有 two labs 而把 is 改成 are"
+        ],
+        [
+          "一般将来时（高频坑）",
+          "There will be / There is going to be a concert tonight.",
+          "绝不能写 There will have / There is going to have"
+        ],
+        [
+          "现在完成时",
+          "There have been great changes in Foshan.",
+          "不可写 There have had"
+        ],
+        [
+          "表正在发生",
+          "There are some kids flying kites in the park.",
+          "不写 There are some kids fly kites"
+        ]
+      ]
+    },
+    "signal_words": [
+      "就近原则",
+      "There will be",
+      "There is/are going to be",
+      "There is sb. doing sth."
+    ],
+    "examples": [
+      {
+        "en": "There is a library and two playgrounds near our school.",
+        "zh": "我们学校附近有一座图书馆和两个操场。",
+        "origin": "就近原则"
+      },
+      {
+        "en": "There will be a science fair in our school hall next Friday.",
+        "zh": "下周五我校礼堂将有一场科技节。",
+        "origin": "一般将来时 There will be"
+      },
+      {
+        "en": "There are many students reading quietly in the reading room.",
+        "zh": "阅览室里有许多学生正在安静地阅读。",
+        "origin": "There be + doing"
+      }
+    ],
+    "exam_traps": [
+      "广东中考万年高频红线：There will have / There is going to have 必错！只要见到 There，后面永远只能是 be 动词的各种形式，绝不出现 have/has 表“有”。",
+      "There be 句型中如果出现第二个动词表示正在进行，必须用 V-ing（不能出现双谓语）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "书面表达介绍校园/家乡/活动场景高频必用句型。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_42_tense_simple_present",
+    "seq_no": 42,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "一般现在时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般现在时用于习惯、常态、事实等。",
+    "core_rules": [
+      "一般现在时用于表达：① 经常性、习惯性的动作或状态（every day, usually, often, always）；② 客观事实、科学真理或格言（The earth goes around the sun.）；③ 按时刻表安排的固定班次/日程（The train leaves at 8:00.）。",
+      "构成规则：主语非第三人称单数时用动词原形；主语为第三人称单数（he/she/it/单数名词/不可数名词）时，肯定句谓语动词加 -s/-es；否定/疑问借用 do/does，实义动词还原原形。",
+      "中考高频隐含考点：「主将从现」——在 if/unless/as soon as/when 引导的条件或时间状语从句中，主句用将来时，从句必须用一般现在时表将来（If it rains tomorrow, we will stay at home.）。"
+    ],
+    "structure_formula": "主语(非三单) + V.原形；主语(三单) + V-s/es；否定/疑问：do/does + 原形",
+    "rule_table": {
+      "caption": "一般现在时四大用法与标志词",
+      "headers": [
+        "用法场景",
+        "标志词 / 语境",
+        "例句"
+      ],
+      "rows": [
+        [
+          "习惯与常态",
+          "always, usually, often, sometimes, every day, on Sundays",
+          "He walks to school every day."
+        ],
+        [
+          "客观真理（不受主句过去时影响）",
+          "自然规律、地理常识、谚语",
+          "Our teacher told us that light travels faster than sound."
+        ],
+        [
+          "主将从现（中考高频）",
+          "if, unless, when, as soon as 从句表将来",
+          "I will call you as soon as I arrive in Foshan."
+        ],
+        [
+          "否定与疑问",
+          "don't / doesn't + 动词原形",
+          "Does your sister like drawing? No, she doesn't."
+        ]
+      ]
+    },
+    "signal_words": [
+      "every day/week",
+      "always/usually/often/seldom",
+      "on Sundays",
+      "once/twice a week",
+      "客观真理",
+      "主将从现"
+    ],
+    "examples": [
+      {
+        "en": "He walks to school every day unless it rains heavily.",
+        "zh": "除非下大雨，否则他每天步行上学。",
+        "origin": "日常习惯 + unless"
+      },
+      {
+        "en": "The teacher told us that the earth moves around the sun.",
+        "zh": "老师告诉我们地球绕着太阳转。",
+        "origin": "宾语从句客观真理"
+      },
+      {
+        "en": "If she practises speaking every day, she will get a high score.",
+        "zh": "如果她每天练习口语，她会拿高分。",
+        "origin": "主将从现"
+      }
+    ],
+    "exam_traps": [
+      "短文填空与书面表达最常见扣分：第三人称单数漏加 -s/-es（尤其主语较长或隔了介词短语时）。",
+      "宾语从句中即使主句是过去时（said/told），只要从句是客观真理，依然用一般现在时！"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "与主谓一致、主将从现联动考查频率极高。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_43_tense_simple_past",
+    "seq_no": 43,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "一般过去时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般过去时叙述过去发生的动作或状态。",
+    "core_rules": [
+      "一般过去时表示过去某一具体时间发生的动作或存在的状态，以及过去习惯性的动作，动作通常已经结束，强调「过去发生这件事本身」。",
+      "构成规则：肯定句用动词过去式（规则加 -ed，不规则单独记；be 动词用 was/were）；否定和疑问句借用助动词 did（didn't / Did...），其后实义动词还原原形。",
+      "8-A 教材重点对比：① 一般过去时 vs. 现在完成时（Guide p.127）：有明确过去时间点（yesterday, last month, an hour ago）必用一般过去时（I went there last month. / I finished it an hour ago.）；② 一般过去时 vs. 过去进行时（Guide p.134）：一般过去时表示动作已完成（Laura read a novel last night.），过去进行时强调过去某刻正在进行。"
+    ],
+    "structure_formula": "主语 + 动词过去式 (V-ed) / was / were；否定/疑问：didn't / Did + 主语 + 原形",
+    "rule_table": {
+      "caption": "一般过去时核心对比（结合 8-A 语法指南原句）",
+      "headers": [
+        "对比维度",
+        "一般过去时（8-A 原句）",
+        "易混时态对比（8-A 原句）"
+      ],
+      "rows": [
+        [
+          "vs. 现在完成时 (p.127)",
+          "I went there last month. / I finished it an hour ago.",
+          "I have just been to London. / I have already finished it."
+        ],
+        [
+          "vs. 持续到现在的完成时 (p.128)",
+          "I stayed in the hotel for a week last summer.",
+          "I have stayed in the hotel for a week now."
+        ],
+        [
+          "vs. 过去进行时 (p.134)",
+          "Laura read a novel last night.（强调整件事完成）",
+          "Laura was reading a novel at eight o'clock last night."
+        ]
+      ]
+    },
+    "signal_words": [
+      "yesterday",
+      "last week/month/year",
+      "... ago",
+      "in 2020",
+      "just now",
+      "the other day",
+      "once upon a time"
+    ],
+    "examples": [
+      {
+        "en": "We visited the science museum yesterday and learned a lot.",
+        "zh": "我们昨天参观了科技馆并学到了很多。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "I stayed in the hotel for a week last summer.",
+        "zh": "去年夏天我在这家酒店住了一周。",
+        "origin": "8-A 语法指南 p.128 原句"
+      },
+      {
+        "en": "I put it on your desk yesterday.",
+        "zh": "我昨天放在你桌上了。",
+        "origin": "8-A 语法指南 p.127 原句"
+      },
+      {
+        "en": "Laura read a novel last night.",
+        "zh": "昨晚 Laura 看了一本小说。",
+        "origin": "8-A 语法指南 p.134 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考记叙文语篇（语法选择/短文填空）第一大主时态：先通读首句定位时间背景，全篇过去叙事时，并列动作别漏改过去式！",
+      "见到 for + 时间段不要盲目选现在完成时：若后面有 last summer / in 2019 等过去时间界定，仍用一般过去时（如 8-A p.128 例句）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达",
+      "听说信息转述"
+    ],
+    "textbook_units_label": "待 7-B 上架回填（8-A p.127–128, p.134 与完成时/过去进行时重点对比）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · 一般过去时 vs. 现在完成时/过去进行时",
+        "printed_pages": "p.127–128, p.134",
+        "file_page": 132,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "与 8-A 两大核心时态（现在完成时、过去进行时）形成高频对比考题。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_44_tense_simple_future",
+    "seq_no": 44,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "一般将来时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般将来时表达将来计划、预测或意愿。",
+    "core_rules": [
+      "一般将来时表示将来某个时间要发生的动作、计划、打算或对未来的预测。",
+      "核心结构：① will / shall + 动词原形（临时决定、预测、意愿，否定 won't）；② be going to + 动词原形（事先计划打算，或有明显迹象即将发生：Look at the dark clouds! It's going to rain.）。",
+      "进行时表将来：come, go, leave, arrive, fly, start 等位移动词常用现在进行时表示按计划即将发生的动作（We are leaving for Beijing tomorrow.）。",
+      "There be 句型的将来时必须是 There will be 或 There is/are going to be。"
+    ],
+    "structure_formula": "主语 + will / be going to + 动词原形；There will be / is(are) going to be…",
+    "rule_table": {
+      "caption": "一般将来时常见表达与辨析",
+      "headers": [
+        "结构",
+        "核心语境",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "will + 动词原形",
+          "预测、承诺、临时决定",
+          "I will stay in the hotel for a week next month.（8-A p.128）"
+        ],
+        [
+          "be going to + 动词原形",
+          "已有计划；根据迹象判断即将发生",
+          "We are going to organize a charity sale this Sunday."
+        ],
+        [
+          "现在进行时表将来",
+          "go/come/leave/arrive/fly 等位移动词",
+          "The plane is taking off in ten minutes."
+        ],
+        [
+          "祈使句 / 主将从现",
+          "主句用 will，从句用一般现在时",
+          "If it is sunny tomorrow, we will go hiking."
+        ]
+      ]
+    },
+    "signal_words": [
+      "tomorrow",
+      "next week/month/year",
+      "in + 时间段(in two days)",
+      "soon",
+      "in the future",
+      "someday"
+    ],
+    "examples": [
+      {
+        "en": "We will meet at the school gate at 8:00 tomorrow morning.",
+        "zh": "我们明天早上八点在校门口集合。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "I will stay in the hotel for a week next month.",
+        "zh": "下个月我要在这家酒店住一周时间。",
+        "origin": "8-A 语法指南 p.128 原句"
+      },
+      {
+        "en": "Robots will help humans do more dangerous work in the future.",
+        "zh": "未来机器人将帮助人类完成更多危险工作。",
+        "origin": "科技话题预测"
+      }
+    ],
+    "exam_traps": [
+      "时间状语 in + 时间段（如 in three days 三天后）是将来时的核心信号，对其提问用 How soon。",
+      "条件/时间状语从句（if / when / as soon as / until）中绝不能用 will（主将从现）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填（8-A p.128 三时态对比复现）",
+    "textbook_refs": [],
+    "remarks": "书面表达计划类/展望类结尾段高频时态。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_45_tense_present_continuous",
+    "seq_no": 45,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "现在进行时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "现在进行时表示说话时或当前阶段正在进行的动作。",
+    "core_rules": [
+      "现在进行时表示说话时刻正在进行的动作（Look! Listen! now），或当前一段时期内正在持续进行的活动（these days, this week）。",
+      "构成规则：主语 + am / is / are + 动词现在分词（V-ing）；否定在 be 后加 not；疑问将 be 提至主语前。",
+      "现在分词变化口诀：「直去双改」——一般直加 -ing；不发音 e 去 e 加 -ing（write→writing, have→having）；重读闭音节双写尾辅音加 -ing（sit→sitting, run→running, swim→swimming, shop→shopping）；ie 变 y 加 -ing（lie→lying, tie→tying）。",
+      "表状态、情感、拥有、感官的静态动词（know, like, love, want, have表拥有, understand, believe）通常不用于进行时。"
+    ],
+    "structure_formula": "主语 + am / is / are + V-ing（否定：am/is/are not + V-ing）",
+    "rule_table": {
+      "caption": "现在进行时用法与分词易错变形",
+      "headers": [
+        "用法/变形",
+        "规则/标志词",
+        "示例"
+      ],
+      "rows": [
+        [
+          "此刻正在进行",
+          "now, right now, at the moment, Look!, Listen!",
+          "Listen! Someone is singing in the music room."
+        ],
+        [
+          "现阶段持续进行",
+          "these days, this term, recently",
+          "The WWF is working hard to save all the animals.（8-A p.131）"
+        ],
+        [
+          "去 e / 双写 / 变 y",
+          "make→making; swim→swimming; lie→lying",
+          "He's saving money in order to buy a new computer.（8-A p.132）"
+        ]
+      ]
+    },
+    "signal_words": [
+      "now",
+      "right now",
+      "at the moment",
+      "Look!",
+      "Listen!",
+      "these days",
+      "Be quiet!"
+    ],
+    "examples": [
+      {
+        "en": "She is reading an English magazine in the library now.",
+        "zh": "她现在正在图书馆看一本英文杂志。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "He's saving money in order to buy a new computer.",
+        "zh": "为了买一台新电脑，他正在攒钱。",
+        "origin": "8-A 语法指南 p.132 原句"
+      },
+      {
+        "en": "Look! The students are practising the lion dance on the playground.",
+        "zh": "看！学生们正在操场上练习舞狮。",
+        "origin": "Look! 触发进行时"
+      }
+    ],
+    "exam_traps": [
+      "见到上下文暗示（Where is Tom? / Be quiet! / Don't make noise!），即便没有 now，也要判断为现在进行时。",
+      "不能漏掉 be 动词（错：She reading now → 对：She is reading now）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 7-A / 7-B 上架回填（8-A Unit 6 以本时态类推过去进行时）",
+    "textbook_refs": [],
+    "remarks": "与过去进行时结构完全平行，只需把 am/is/are 替换为 was/were。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_46_tense_past_continuous",
+    "seq_no": 46,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "过去进行时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "过去进行时表示过去某一时刻或时段正在进行的动作。",
+    "core_rules": [
+      "【8-A Unit 6 核心定义】表示过去某个时刻或时段正在进行的动作，也常用于讲故事时铺垫背景场景（如 Alice was sitting with her sister by the river.）。",
+      "【构成与句式】由「was / were + 动词现在分词（V-ing）」构成（与现在进行时平行，仅 am/is/are → was/were）：I / He / She / 单数名词用 was；You / We / They / 复数名词用 were；否定加 not（wasn't / weren't）；疑问将 was/were 提前。",
+      "【过去进行时 vs. 一般过去时（8-A p.134）】过去进行时强调过去某一时刻或时段正在进行或持续的动作（Laura was reading a novel at eight o'clock last night.）；一般过去时表示过去发生的动作，往往已经完成（Laura read a novel last night.）。",
+      "【when / while / as 复合句三大辨析规则（8-A p.134–135）】① when 引导的时间状语既可指时间点也可指时间段，从句可用终止性动词或延续性动词；while 只指时间段，从句动词必须是延续性动词（They arrived while/when we were having dinner.）。② 主句用过去进行时、when 从句用一般过去时，表示一动作正在进行时另一动作“突然”发生（We were talking when the teacher came in.）；改用 while（While we were talking, the teacher came in.）只陈述事实，不强调突然性。③ 主句和从句动作都是延续且同时发生时，多用 while 连接，两句均用过去进行时（They were singing while we were dancing.）。"
+    ],
+    "structure_formula": "肯定：主语 + was/were + V-ing；否定：wasn't/weren't + V-ing；疑问：Was/Were + 主语 + V-ing…？",
+    "rule_table": {
+      "caption": "8-A Unit 6 原书句型转换全表（Guide p.133）",
+      "headers": [
+        "肯定句",
+        "否定句",
+        "一般疑问句及其回答",
+        "特殊疑问句"
+      ],
+      "rows": [
+        [
+          "I was reading a book at that time.",
+          "I was not (wasn't) reading a book at that time.",
+          "—Were you reading a book at that time?\n—Yes, I was. / No, I wasn't.",
+          "What were you doing at that time?"
+        ],
+        [
+          "We were having a party at nine last night.",
+          "We were not (weren't) having a party at nine last night.",
+          "—Were you having a party at nine last night?\n—Yes, we were. / No, we weren't.",
+          "What were you doing at nine last night?"
+        ],
+        [
+          "You were sleeping then.",
+          "You were not (weren't) sleeping then.",
+          "—Were you sleeping then?\n—Yes, I was/we were. / No, I wasn't/we weren't.",
+          "What were you doing then?"
+        ],
+        [
+          "He / She was sitting with his / her sister by the river.",
+          "He / She was not (wasn't) sitting with his / her sister by the river.",
+          "—Was he / she sitting with his / her sister by the river?\n—Yes, he / she was. / No, he / she wasn't.",
+          "What was he / she doing with his / her sister by the river?"
+        ],
+        [
+          "They were playing basketball at 4 pm yesterday.",
+          "They were not (weren't) playing basketball at 4 pm yesterday.",
+          "—Were they playing basketball at 4 pm yesterday?\n—Yes, they were. / No, they weren't.",
+          "What were they doing at 4 pm yesterday?"
+        ]
+      ]
+    },
+    "signal_words": [
+      "then",
+      "at this/that time",
+      "at 7 am yesterday",
+      "at ... last night",
+      "when (点/段皆可)",
+      "while (只接延续动词/双进行)",
+      "as"
+    ],
+    "examples": [
+      {
+        "en": "—What were you doing at 7 am yesterday? —I was having breakfast.",
+        "zh": "——昨天早上 7 点你在做什么？——我在吃早餐。",
+        "origin": "8-A 语法指南 p.132 原句"
+      },
+      {
+        "en": "Henry was working in a restaurant when a snake suddenly appeared.",
+        "zh": "Henry 正在餐馆里工作，一条蛇突然钻了出来。",
+        "origin": "8-A 语法指南 p.134 原句"
+      },
+      {
+        "en": "While people were waiting for the traffic lights, a car suddenly appeared round the corner.",
+        "zh": "就在人们等待红绿灯的时候，一辆汽车突然从拐角处驶出。",
+        "origin": "8-A 语法指南 p.134 原句"
+      },
+      {
+        "en": "We were talking when the teacher came in.",
+        "zh": "我们正在讲话，老师（突然）进来了。",
+        "origin": "8-A 语法指南 p.134 原句"
+      },
+      {
+        "en": "They were singing while we were dancing.",
+        "zh": "他们在唱歌，我们在跳舞。",
+        "origin": "8-A 语法指南 p.135 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考语法选择高频：看见 at that time / at 8 o'clock last night / when sb. did sth. 立即锁定 was/were + doing，且严格核对主语单复数（I 用 was，you/they 用 were）。",
+      "when vs. while 必考辨析：while 后绝不能接 came / arrived / rang 等瞬间动词；两动作同时持续进行优先选 while。",
+      "注意 8-A p.134 原书对比：只有 last night（泛指昨晚）用一般过去时，有具体时刻 at eight o'clock last night 用过去进行时。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 6（正课 p.87–88 · 语法指南 p.132–135）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u6-ug",
+        "unit_label": "8-A Unit 6 正课 · Past continuous tense",
+        "printed_pages": "p.87–88",
+        "file_page": 92,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 6 过去进行时详解与句型表",
+        "printed_pages": "p.132–135",
+        "file_page": 137,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】已完整提取 8-A Unit 6 全部规则、4 列句型表及 when/while/as 三大辨析。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_47_tense_present_perfect",
+    "seq_no": 47,
+    "major_category": "句法",
+    "sub_category": "谓语动词时态",
+    "name": "现在完成时",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "现在完成时连接过去与现在，常表示经历、结果或持续到现在。",
+    "core_rules": [
+      "【8-A Unit 1 核心用法（过去影响现在 / 经历 / 完成）】由「have / has + 动词过去分词」构成（第三人称单数用 has，其余人称用 have）。表示在以前某个时间已发生的行为或经历对目前产生影响（I have seen the film. I do not want to see it again.），或到目前为止已完成的事（My aunt has travelled all over the world.）。",
+      "【just / already / yet 用法（8-A p.126–127）】just（刚刚）和 already（已经）多用于肯定句，一般置于 have/has 之后（I have just heard the news.）；yet（还未）用于否定句和疑问句句末，含“以后可能会”之意（The scientists have not heard from it yet.）。",
+      "【现在完成时 vs. 一般过去时（8-A p.127）】现在完成时强调已完成动作对现在的影响或结果（Where have you put my book? I can't find it.）；一般过去时强调过去某一具体时间点发生的事实（I went there last month. / I finished it an hour ago. / I put it on your desk yesterday.）。",
+      "【8-A Unit 2 核心用法（持续到现在 & 累积）】表示某一行为或状态从过去某时间一直持续到现在，常与「for + 一段时间」（for three months, for a long time）或「since + 时间点 / 一般过去时从句」（since Friday, since August 2023, since I got my computer last year）连用，对时间状语提问用 How long；也可表示到目前为止的数量累积（I have learnt 20 English songs. / I have collected 300 stamps.）。",
+      "【延续性动词 vs. 非延续性动词（8-A p.129）】表示持续至今并与 for/since 时间段连用时，必须用延续性动词或状态表达（Tom has been here for two hours.），不能把瞬间完成动词直接与时间段连用（Tom has just come. 可，不能说 has come for two hours）。"
+    ],
+    "structure_formula": "肯定：主语 + have/has + 过去分词；否定：haven't/hasn't + 过去分词；疑问：Have/Has + 主语 + 过去分词…？",
+    "rule_table": {
+      "caption": "8-A Unit 1–2 原书现在完成时人称句型与高频对比表（Guide p.125–129）",
+      "headers": [
+        "人称 / 维度",
+        "肯定句 / 用法",
+        "否定句 / 对比",
+        "疑问句及回答"
+      ],
+      "rows": [
+        [
+          "第一人称 (U1)",
+          "I have seen the questionnaire. / We have travelled around the world.",
+          "I have not (haven't) seen... / We haven't travelled...",
+          "—Have you seen...? —Yes, I have. / No, I haven't."
+        ],
+        [
+          "第二人称 (U1)",
+          "You have been to England.",
+          "You have not (haven't) been to England.",
+          "—Have you been to England? —Yes, I/we have."
+        ],
+        [
+          "第三人称 (U1)",
+          "He / She has been to Los Angeles. / They have given concerts.",
+          "He / She hasn't been... / They haven't given...",
+          "—Has he/she been...? —Yes, he/she has. / No, he/she hasn't."
+        ],
+        [
+          "for vs. since (U2)",
+          "for + 时间段（for three months / for a year now）",
+          "since + 时间点/过去式从句（since Friday / since I got...）",
+          "How long have you had the dog?"
+        ],
+        [
+          "三时态持续对比 (U2)",
+          "I have stayed in the hotel for a week now.（至今持续）",
+          "I stayed...last summer.（过去）/ I will stay...next month.（将来）",
+          "按终止时间选时态（Guide p.128）"
+        ]
+      ]
+    },
+    "signal_words": [
+      "already",
+      "just",
+      "yet",
+      "ever / never",
+      "before",
+      "for + 时间段",
+      "since + 时间点/过去从句",
+      "How long",
+      "so far / over the past..."
+    ],
+    "examples": [
+      {
+        "en": "I have seen the film. I do not want to see it again.",
+        "zh": "这部电影我已经看过了，不想再看了。",
+        "origin": "8-A 语法指南 p.125 原句"
+      },
+      {
+        "en": "Have you ever won any prizes before?",
+        "zh": "你以前得过奖吗？",
+        "origin": "8-A 语法指南 p.125 原句"
+      },
+      {
+        "en": "The scientists have not heard from it yet.",
+        "zh": "科学家还没有收到它发出的信息。",
+        "origin": "8-A 语法指南 p.127 原句"
+      },
+      {
+        "en": "I have not done much exercise since I got my computer last year.",
+        "zh": "自从去年有了电脑，我就没怎么锻炼了。",
+        "origin": "8-A 语法指南 p.128 原句"
+      },
+      {
+        "en": "Tom has been here for two hours. (对比：Tom has just come.)",
+        "zh": "Tom 已经来了两小时了。（对比：Tom 刚到。）",
+        "origin": "8-A 语法指南 p.129 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考头号必考时态！见到 since + 过去式从句 / for + 时间段 / so far / already / yet / ever / in the past five years 优先锁定 have/has + 过去分词。",
+      "高频瞬间动词转延续性替换（必背）：buy→have、borrow→keep、come/arrive→be here/in、leave→be away from、die→be dead、begin/start→be on、join→be in / be a member of。",
+      "区分 have been to（去过已回）、have gone to（去了未回）、have been in（待在某地多长时间）。",
+      "与具体过去时间点（yesterday / last month / ... ago）连用时绝不能用现在完成时，必须退回一般过去时。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 1 & Unit 2（正课 p.7–8, p.23–24 · 语法指南 p.125–129）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u1-ug",
+        "unit_label": "8-A Unit 1 正课 · Present perfect tense (1)",
+        "printed_pages": "p.7–8",
+        "file_page": 12,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u2-ug",
+        "unit_label": "8-A Unit 2 正课 · Present perfect tense (2)",
+        "printed_pages": "p.23–24",
+        "file_page": 28,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 1–2 现在完成时全解",
+        "printed_pages": "p.125–129",
+        "file_page": 130,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】合并 Unit 1（经历/影响/just,already,yet）与 Unit 2（for/since/延续性/累积）完整内容于本行。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_48_passive_simple_present",
+    "seq_no": 48,
+    "major_category": "句法",
+    "sub_category": "被动语态",
+    "name": "一般现在时被动",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般现在时的被动语态强调现在的承受者或过程。",
+    "core_rules": [
+      "当主语是动作的承受者，或不需要/不知道动作执行者时，使用被动语态；一般现在时被动用于经常性、规律性的被动动作或客观事实。",
+      "基本结构：主语 + am / is / are + 及物动词过去分词（+ by 执行者）。",
+      "主被动转换核心：原主动句宾语变被动句主语，谓语变 am/is/are + 过去分词；注意主动句中 make/let/see/hear 等省 to 的不定式宾补，变为被动语态时必须把 to 还原（He is often seen to play basketball. / We are made to wait.）。"
+    ],
+    "structure_formula": "肯定：am/is/are + V-pp；否定：am/is/are not + V-pp；疑问：Am/Is/Are + 主语 + V-pp…？",
+    "rule_table": {
+      "caption": "一般现在时被动语态句式与高频搭配",
+      "headers": [
+        "句式/考点",
+        "结构",
+        "中考高频例句"
+      ],
+      "rows": [
+        [
+          "肯定句",
+          "am / is / are + 过去分词",
+          "English is spoken all over the world."
+        ],
+        [
+          "否定/疑问",
+          "isn't / aren't + 过去分词",
+          "Are these toys made in Foshan?"
+        ],
+        [
+          "be made of / from / in",
+          "看得出原料 of / 看不出 from / 产地 in",
+          "Paper is made from wood. / The desk is made of wood."
+        ],
+        [
+          "省 to 还原 to",
+          "be made / seen / heard + to do",
+          "He is often made to clean his room."
+        ]
+      ]
+    },
+    "signal_words": [
+      "by + 执行者",
+      "every year/day",
+      "be made of/from/in",
+      "be used for/to do",
+      "be known/famous as"
+    ],
+    "examples": [
+      {
+        "en": "English is spoken as an official language in many countries.",
+        "zh": "许多国家将英语作为官方语言使用。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "Traditional lion heads are carefully made by skilled craftsmen in Foshan.",
+        "zh": "传统狮头由佛山技艺精湛的工匠精心制作。",
+        "origin": "本土文化被动句"
+      },
+      {
+        "en": "Rubbish is sorted into four groups in our community every day.",
+        "zh": "我们社区每天都会把垃圾分成四类。",
+        "origin": "日常被动事实"
+      }
+    ],
+    "exam_traps": [
+      "广东中考语法选择每年必考 1 题被动语态：先看主语和动词是主动还是被动关系，再看时间定 am/is/are、was/were 还是 will be。",
+      "不及物动词（happen, take place, rise, appear）和感官系动词（taste, smell）绝无被动语态；sell well / wash easily 等表属性时主动表被动。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "与一般过去时被动、一般将来时被动合称中考三大必考被动语态。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_49_passive_simple_past",
+    "seq_no": 49,
+    "major_category": "句法",
+    "sub_category": "被动语态",
+    "name": "一般过去时被动",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般过去时的被动语态用于过去发生的被动动作。",
+    "core_rules": [
+      "一般过去时被动语态用于描述过去某一时间发生的被动动作（历史事件、发明创造、建筑落成、新闻报道等）。",
+      "基本结构：主语 + was / were + 及物动词过去分词（+ by 执行者）；单数主语/不可数名词用 was，复数主语用 were。",
+      "带有介词/副词的动词短语变为被动语态时，后面的介词/副词绝不能漏掉（The old man was taken good care of. / The light was turned off.）。"
+    ],
+    "structure_formula": "肯定：was/were + V-pp；否定：wasn't/weren't + V-pp；疑问：Was/Were + 主语 + V-pp…？",
+    "rule_table": {
+      "caption": "一般过去时被动语态中考高频语境",
+      "headers": [
+        "语境类别",
+        "标志词",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "建筑与发明（最高频）",
+          "in + 过去年份, ago",
+          "The bridge was built in 2010. / Paper was invented in China."
+        ],
+        [
+          "叙事与活动",
+          "yesterday, last week",
+          "We were invited to join the cultural festival last Friday."
+        ],
+        [
+          "动词短语不漏介词",
+          "take care of / look after / laugh at",
+          "The injured bird was looked after carefully."
+        ]
+      ]
+    },
+    "signal_words": [
+      "was/were + 过去分词",
+      "in + 过去年份",
+      "yesterday / last...",
+      "by + 人物",
+      "be invented / built / founded"
+    ],
+    "examples": [
+      {
+        "en": "The bridge was built in 2010 and has served millions of people.",
+        "zh": "这座桥建于 2010 年，已服务了数百万人。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "The ancient dragon kiln was set up over five hundred years ago.",
+        "zh": "这座古老的龙窑建于五百多年前。",
+        "origin": "历史被动语态"
+      },
+      {
+        "en": "All the students were moved by the girl's inspiring story.",
+        "zh": "所有学生都被女孩鼓舞人心的故事感动了。",
+        "origin": "情感被动表达"
+      }
+    ],
+    "exam_traps": [
+      "短文填空高频：给出动词（build/invent/invite/hold/write），主语是物且语篇为过去时，必须同时考虑「过去式 was/were + 过去分词」（不能漏 was/were，也不能误写过去式替代过去分词如 wrote→written）。",
+      "注意主谓一致：主语为复数（many trees / the tickets）必用 were。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考近五年语法选择考查频率最高的被动时态。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_50_passive_simple_future",
+    "seq_no": 50,
+    "major_category": "句法",
+    "sub_category": "被动语态",
+    "name": "一般将来时被动",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "一般将来时的被动语态用于将来会发生的被动动作。",
+    "core_rules": [
+      "一般将来时被动语态表示将来某一时间将要被完成的动作（常用于活动通知、未来规划、环保倡议与科技展望）。",
+      "基本结构：① 主语 + will be + 过去分词（否定 won't be + V-pp）；② 主语 + am/is/are going to be + 过去分词。",
+      "扩展联动：含情态动词的被动语态结构同属一类——「情态动词（can/must/should/may）+ be + 过去分词」（Trees should be planted every spring.）。"
+    ],
+    "structure_formula": "主语 + will be + V-pp；主语 + am/is/are going to be + V-pp（延伸：情态动词 + be + V-pp）",
+    "rule_table": {
+      "caption": "一般将来时被动 & 情态动词被动对比",
+      "headers": [
+        "类型",
+        "构成公式",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "will 将来被动",
+          "will (not) be + 过去分词",
+          "The work will be finished tomorrow."
+        ],
+        [
+          "be going to 将来被动",
+          "am/is/are going to be + 过去分词",
+          "A new subway line is going to be opened next year."
+        ],
+        [
+          "情态动词被动（延伸）",
+          "can/should/must + be + 过去分词",
+          "More trees should be planted to protect the earth."
+        ]
+      ]
+    },
+    "signal_words": [
+      "will be + 过去分词",
+      "tomorrow / next week",
+      "in the future",
+      "in + 时间段",
+      "should/must/can be + 过去分词"
+    ],
+    "examples": [
+      {
+        "en": "The work will be finished before five o'clock tomorrow.",
+        "zh": "这项工作将在明天五点前完成。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "The 2026 school art festival will be held on the playground next Friday.",
+        "zh": "2026 年校园艺术节将于下周五在操场举行。",
+        "origin": "通知类高频句"
+      },
+      {
+        "en": "More green parks will be built in our city in the coming years.",
+        "zh": "未来几年我市将建设更多绿色公园。",
+        "origin": "书面表达展望句"
+      }
+    ],
+    "exam_traps": [
+      "最高频失误：will 后漏掉 be 动词（错：The meeting will held tomorrow → 对：will be held）。",
+      "在 if / when / as soon as 引导的条件/时间状语从句中，同样遵循「主将从现」，从句用一般现在时被动（If more trees are planted, our city will become greener.）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达",
+      "短文填空"
+    ],
+    "textbook_units_label": "待 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "活动通知类、环保建议类书面表达的高分加分句式。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_51_nonfinite_infinitive_object",
+    "seq_no": 51,
+    "major_category": "句法",
+    "sub_category": "非谓语动词",
+    "name": "不定式作宾语",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "部分动词后用不定式作宾语，表达打算、希望或决定等。",
+    "core_rules": [
+      "【8-A Unit 3 核心定义】动词不定式由「to + 动词原形」构成，没有人称和数的变化，在句中不能作谓语。当表达“想做、需要做、决定做、计划做、提出做某事”出现两个动词连用时，及物动词后用不定式作宾语。",
+      "【8-A 原书必背接 to do 动词清单（Guide p.129–130）】want, need, decide, plan, hope, offer, learn（中考高频拓展：agree, wish, refuse, expect, promise, choose, manage, afford, fail）。",
+      "【否定形式】在 to 前加 not（decide not to go / promise not to be late）。",
+      "【既可接 to do 也可接 doing 但语义不同（8-A p.130）】如 remember to do sth.（记得要去做某事，未做）vs. remember doing sth.（记得曾做过某事，已做）；同组中考常考：forget to do / doing、stop to do（停下来去做另一事）/ doing（停止正在做的事）、try to do（尽力做）/ doing（尝试做）。"
+    ],
+    "structure_formula": "主语 + want/need/decide/plan/hope/offer/learn + (not) to do sth.",
+    "rule_table": {
+      "caption": "8-A Unit 3 不定式作宾语 vs. 动名词作宾语高频动词对照（Guide p.129–130）",
+      "headers": [
+        "类别",
+        "8-A 原书核心动词清单",
+        "中考高频补充动词",
+        "关键提示"
+      ],
+      "rows": [
+        [
+          "只接 to do 作宾语",
+          "want, need, decide, plan, hope, offer, learn",
+          "agree, wish, refuse, expect, promise, manage",
+          "多表未发生的意愿/计划/决定"
+        ],
+        [
+          "只接 doing 作宾语",
+          "enjoy, practise, finish, avoid, keep, mind",
+          "suggest, consider, miss, imagine, give up",
+          "详见 Row 54 动词-ing 形式"
+        ],
+        [
+          "两用但义异（必考）",
+          "remember to do（记得要做）vs. remember doing（记得做过）",
+          "forget / stop / try / regret + to do vs. doing",
+          "看动作「未做(to do)」还是「已做/正做(doing)」"
+        ]
+      ]
+    },
+    "signal_words": [
+      "want to do",
+      "need to do",
+      "decide to do",
+      "plan to do",
+      "hope to do",
+      "offer to do",
+      "learn to do",
+      "remember to do vs. doing"
+    ],
+    "examples": [
+      {
+        "en": "I wanted to see the Beijing opera, so Li Ling offered to take me there.",
+        "zh": "我想看京剧，所以李玲就提出带我去看。",
+        "origin": "8-A 语法指南 p.129 原句"
+      },
+      {
+        "en": "We only planned to watch for an hour.",
+        "zh": "我们原先只打算看一个小时。",
+        "origin": "8-A 语法指南 p.129 原句"
+      },
+      {
+        "en": "I hope to understand more next time.",
+        "zh": "我希望下次能懂得多一些。",
+        "origin": "8-A 语法指南 p.129 原句"
+      },
+      {
+        "en": "You must remember to lock the door before leaving the house. (对比：I remember seeing her.)",
+        "zh": "出门之前一定要记得锁门。（对比：我记得见过她。）",
+        "origin": "8-A 语法指南 p.130 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东语法选择/短文填空高频：decide / plan / hope / offer / refuse / manage 后必接 to do；注意 hope 不能用 hope sb. to do（只能 hope to do 或 hope that...）。",
+      "remember / forget / stop + to do 与 doing 的语义辨析是广东中考经典拉分题。",
+      "不定式作形式宾语句型（中考高频）：find / think / make + it + adj. + to do sth.。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "完形填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 3（正课 p.39–40 · 语法指南 p.129–130）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u3-ug",
+        "unit_label": "8-A Unit 3 正课 · Infinitive and -ing as object",
+        "printed_pages": "p.39–40",
+        "file_page": 44,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 3 动词不定式和动名词作宾语",
+        "printed_pages": "p.129–130",
+        "file_page": 134,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】与 Row 54（动词-ing 形式）同出 8-A Unit 3，建议对比备课。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_52_nonfinite_infinitive_object_complement",
+    "seq_no": 52,
+    "major_category": "句法",
+    "sub_category": "非谓语动词",
+    "name": "不定式作宾语补足语",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "不定式作宾语补足语说明宾语要做的动作。",
+    "core_rules": [
+      "【8-A Unit 4 核心定义】在「动词 + 宾语 + 动词不定式」结构中，不定式充当宾语补足语，补充说明宾语要执行的动作（如 She asked her roommate to turn down the music. 中 to turn down the music 补足说明宾语 her roommate）。",
+      "【8-A 原书接带 to 不定式宾补高频动词（Guide p.130）】want, tell, ask, invite, help, allow, choose（中考高频拓展：encourage, advise, warn, teach, expect, order, remind）。",
+      "【否定形式（8-A p.131）】表达否定意义时，在 to do 前加 not，构成「动词 + 宾语 + not to do」（Mr Han told us not to make too much noise. / Jackie told me not to touch anything.）。",
+      "【省 to 不定式宾补（8-A p.131 必考）】部分使役动词和感官动词后接不定式作宾补时须省略 to，原书明确列出 6 个核心词：make, let, have, hear, feel, see（记忆口诀：三使役 make/let/have + 感官 see/watch/hear/feel；例：His words made everyone laugh. / I'll have Tony show you around the school.）。",
+      "【特殊词 help & 辨析提醒（8-A p.131）】动词 help 后既可带 to 也可省 to（help sb. (to) do sth.）；同时注意区分后置定语与宾补：Many wild animals don't have a safe place to live. 中 to live 修饰名词 place 作后置定语，不是宾补。"
+    ],
+    "structure_formula": "带to：ask/tell/want/invite/allow/choose + sb. + (not) to do；省to：make/let/have/see/hear/feel + sb. + do；help + sb. + (to) do",
+    "rule_table": {
+      "caption": "8-A Unit 4 动词不定式作宾补三类动词分类表（Guide p.130–131）",
+      "headers": [
+        "类别",
+        "8-A 原书核心动词",
+        "结构",
+        "原书例句"
+      ],
+      "rows": [
+        [
+          "带 to 不定式宾补",
+          "want, tell, ask, invite, allow, choose (+ encourage/advise/warn)",
+          "V. + 宾语 + (not) to do",
+          "She asked her roommate to turn down the music.\nMr Han told us not to make too much noise."
+        ],
+        [
+          "省 to 不定式宾补",
+          "make, let, have, hear, feel, see",
+          "V. + 宾语 + 动词原形",
+          "I'll have Tony show you around the school.\nHis words made everyone laugh."
+        ],
+        [
+          "可带可省 to",
+          "help",
+          "help + 宾语 + (to) do",
+          "Digital tools help us (to) learn faster."
+        ],
+        [
+          "辨析：后置定语（非宾补）",
+          "have + 名词 + to do",
+          "名词 + to do（修饰名词）",
+          "Many wild animals don't have a safe place to live."
+        ]
+      ]
+    },
+    "signal_words": [
+      "ask/tell/want/invite/allow/choose sb. (not) to do",
+      "make/let/have sb. do",
+      "see/hear/feel sb. do",
+      "help sb. (to) do"
+    ],
+    "examples": [
+      {
+        "en": "She asked her roommate to turn down the music.",
+        "zh": "她请室友把音乐关小一些。",
+        "origin": "8-A 语法指南 p.130 原句"
+      },
+      {
+        "en": "The World Wide Fund for Nature (WWF) chose the panda to be its symbol.",
+        "zh": "世界自然基金会选择了大熊猫（形象）作为其标志。",
+        "origin": "8-A 语法指南 p.130 原句"
+      },
+      {
+        "en": "Mr Han told us not to make too much noise.",
+        "zh": "韩先生告诉我们不要弄出太大声音。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "I'll have Tony show you around the school.",
+        "zh": "我会让 Tony 带你参观校园。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "His words made everyone laugh.",
+        "zh": "他的话让大家哄堂大笑。",
+        "origin": "8-A 语法指南 p.131 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考超高频坑：① 否定不定式必须写 not to do，绝不能写 to not do；② make/let/have 主动省 to，但变为被动语态时必须还原 to（be made to do / be seen to do）。",
+      "区分 allow sb. to do（允许某人做）vs. allow doing（允许做某事，无宾语时用 doing）。",
+      "区分 see/hear sb. do（看见/听见全过程或经常发生）vs. see/hear sb. doing（看见/听见正在进行）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 4（正课 p.55–56 · 语法指南 p.130–131）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u4-ug",
+        "unit_label": "8-A Unit 4 正课 · Infinitive as object complement",
+        "printed_pages": "p.55–56",
+        "file_page": 60,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 4 动词不定式作宾语补足语",
+        "printed_pages": "p.130–131",
+        "file_page": 135,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】完整保留原书否定式、6 大省 to 动词、help 特例及后置定语辨析思考题。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_53_nonfinite_infinitive_purpose",
+    "seq_no": 53,
+    "major_category": "句法",
+    "sub_category": "非谓语动词",
+    "name": "不定式作目的状语",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "不定式作目的状语，说明做某事的目的。",
+    "core_rules": [
+      "【8-A Unit 5 核心定义】动词不定式（to do）在句中作目的状语，表示行为动作的目的，即“做某事是为了什么”（如 She practises every day to improve her singing skills.）。",
+      "【句中位置灵活（8-A p.131）】不定式作目的状语既可以放在句尾，也可以放在句首（放句首时通常用逗号与主句隔开，语气更突出：To improve his basketball skills, Dylan trained hard.）。",
+      "【强化目的表达（8-A p.131–132）】除直接使用 to do sth. 外，还可用「in order to do sth.」和「so as to do sth.」使目的含义更明确（否定形式分别为 in order not to do / so as not to do）。注意：in order to 可放句首或句中，而 so as to 通常只放句中不放句首。",
+      "【拓展延伸（8-A p.132）】除目的状语外，根据表达需要，动词不定式还可作原因状语（I'm glad to hear that.）和结果状语（too...to... / enough to...）。"
+    ],
+    "structure_formula": "主句 + to do / in order to do / so as to do；To do / In order to do, 主句",
+    "rule_table": {
+      "caption": "8-A Unit 5 不定式作目的状语三种表达对比（Guide p.131–132）",
+      "headers": [
+        "表达形式",
+        "可放置位置",
+        "否定形式",
+        "8-A 原书例句"
+      ],
+      "rows": [
+        [
+          "to do sth.",
+          "句尾 / 句首（加逗号）",
+          "—（否定常用 in order not to）",
+          "Dylan trained hard to improve his basketball skills.\nTo improve his basketball skills, Dylan trained hard."
+        ],
+        [
+          "in order to do sth.",
+          "句中 / 句首均可",
+          "in order not to do sth.",
+          "He's saving money in order to buy a new computer."
+        ],
+        [
+          "so as to do sth.",
+          "一般只放句中，不放句首",
+          "so as not to do sth.",
+          "Linda started work early so as to finish it by five."
+        ]
+      ]
+    },
+    "signal_words": [
+      "to do (为了)",
+      "in order to do",
+      "in order not to do",
+      "so as to do",
+      "句首 To do..., 主句"
+    ],
+    "examples": [
+      {
+        "en": "The WWF is working hard to save all the animals.",
+        "zh": "世界自然基金会正在努力挽救所有的动物。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "She practises every day to improve her singing skills.",
+        "zh": "她每天都在练习，以提高自己的歌唱技巧。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "To improve his basketball skills, Dylan trained hard.",
+        "zh": "为了提高篮球技术，Dylan 刻苦训练。",
+        "origin": "8-A 语法指南 p.131 原句"
+      },
+      {
+        "en": "He's saving money in order to buy a new computer.",
+        "zh": "为了买一台新电脑，他正在攒钱。",
+        "origin": "8-A 语法指南 p.132 原句"
+      },
+      {
+        "en": "Linda started work early so as to finish it by five.",
+        "zh": "Linda 很早就开始工作，以便在五点前完成。",
+        "origin": "8-A 语法指南 p.132 原句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考语法选择与短文填空超高频考点：当句子主干已有完整谓语动词，后半句表“为了做某事”时，绝不能再填动词原形或 V-ing，必须填 to do（或句首 To do..., + 主句）。",
+      "同义句/写作升级：in order to do sth.（接动词原形）↔ in order that / so that + 完整从句（含 can/could/may）。",
+      "书面表达高分利器：句首使用 To protect the environment, we should... 或 In order to stay healthy, ... 可显著提升句式丰富度。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 5（正课 p.71–72 · 语法指南 p.131–132）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u5-ug",
+        "unit_label": "8-A Unit 5 正课 · Infinitive of purpose",
+        "printed_pages": "p.71–72",
+        "file_page": 76,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 5 动词不定式作目的状语",
+        "printed_pages": "p.131–132",
+        "file_page": 136,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】含句首/句尾互换及 in order to / so as to 完整原书例句。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_54_nonfinite_verb_ing",
+    "seq_no": 54,
+    "major_category": "句法",
+    "sub_category": "非谓语动词",
+    "name": "动词-ing形式",
+    "curriculum_level": "仅理解",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_extracted",
+    "source_tier_label": "8-A 原书精提取",
+    "core_summary": "动词-ing形式可表达动作或作定语等；课标将此项标为仅理解。",
+    "core_rules": [
+      "【8-A Unit 3 重点实操：动名词作宾语（Guide p.129–130）】在英语中，并非所有动词都能用不定式作宾语，有些动词后面只能用动名词（V-ing）作宾语。8-A 原书核心清单：enjoy, practise, finish, avoid, keep, mind（中考高频拓展：suggest, consider, imagine, miss, give up, look forward to, be busy, can't help）。",
+      "【既可接 doing 又可接 to do 但意义不同（8-A p.130）】remember seeing her（记得见过她，已发生）vs. remember to lock the door（记得锁门，未发生）。",
+      "【课标拓展（仅理解）】动词-ing 形式在语篇中还常充当：① 介词宾语（by reading, without saying, be good at drawing）；② 主语（Reading helps me relax. 谓语用单数）；③ 定语/表语（a sleeping baby / an exciting film，表主动或正在进行）。"
+    ],
+    "structure_formula": "enjoy/practise/finish/avoid/keep/mind + V-ing；介词 + V-ing；V-ing 作主语 + 单数谓语",
+    "rule_table": {
+      "caption": "8-A Unit 3 动名词作宾语与常见 V-ing 功能一览",
+      "headers": [
+        "语法功能",
+        "触发词 / 结构",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "动词宾语（8-A U3 必掌握）",
+          "enjoy, practise, finish, avoid, keep, mind",
+          "She enjoys learning about different cultures.（8-A p.129）\nHe practises playing the guitar for two hours every day.（8-A p.130）"
+        ],
+        [
+          "介词宾语（中考必考）",
+          "by, without, for, about, of, look forward to, be used to",
+          "You can improve by reading aloud every morning."
+        ],
+        [
+          "作主语（课标理解）",
+          "V-ing 短语放句首，谓语用单数",
+          "Reading helps me relax after a busy day."
+        ],
+        [
+          "作定语（课标理解）",
+          "表主动 / 正在进行",
+          "a sleeping baby / the boy standing under the tree"
+        ]
+      ]
+    },
+    "signal_words": [
+      "enjoy doing",
+      "practise doing",
+      "finish doing",
+      "avoid doing",
+      "keep doing",
+      "mind doing",
+      "介词 + doing",
+      "look forward to doing"
+    ],
+    "examples": [
+      {
+        "en": "She enjoys learning about different cultures and traditions from around the world.",
+        "zh": "她喜欢了解世界各地不同的文化和传统。",
+        "origin": "8-A 语法指南 p.129 原句"
+      },
+      {
+        "en": "He practises playing the guitar for two hours every day.",
+        "zh": "他每天练习两个小时吉他。",
+        "origin": "8-A 语法指南 p.130 原句"
+      },
+      {
+        "en": "I remember seeing her at the community centre last week.",
+        "zh": "我记得上周在社区中心见过她。",
+        "origin": "8-A 语法指南 p.130 原句"
+      },
+      {
+        "en": "Reading good books helps teenagers open their eyes to the world.",
+        "zh": "读好书有助于青少年开阔眼界。",
+        "origin": "动名词作主语"
+      }
+    ],
+    "exam_traps": [
+      "课标将广义「动词-ing形式」标为仅理解，但「enjoy/practise/finish/avoid/keep/mind + doing」与「介词 + doing」在 8-A Unit 3 及广东中考语法选择/短文填空中属于高频实考必拿分项！",
+      "千万警惕「带 to 的介词短语」后必接 V-ing：look forward to doing、pay attention to doing、be used to doing（习惯于）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 3（正课 p.39–40 · 语法指南 p.129–130）",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-u3-ug",
+        "unit_label": "8-A Unit 3 正课 · Infinitive and -ing as object",
+        "printed_pages": "p.39–40",
+        "file_page": 44,
+        "ref_role": "primary_lesson"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · Unit 3 动名词作宾语动词清单",
+        "printed_pages": "p.129–130",
+        "file_page": 134,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "【8-A 原书精提取】重点突出 8-A Unit 3 的 6 大必背动名词动词，同时覆盖课标理解层面的主语/定语辨认。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_55_nonfinite_verb_ed",
+    "seq_no": 55,
+    "major_category": "句法",
+    "sub_category": "非谓语动词",
+    "name": "动词-ed形式",
+    "curriculum_level": "仅理解",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "动词-ed形式可表达完成或被动相关意义；课标将此项标为仅理解。",
+    "core_rules": [
+      "动词-ed 形式（过去分词，课标要求「仅理解」）在非谓语语境中主要表示「被动」或「已完成」的含义。",
+      "常见识别场景：① 作前置/后置定语（a broken window 一扇破窗户 / fallen leaves 落叶 / a book written by Mo Yan 莫言写的书 / a boy called Tom 名叫汤姆的男孩）；② 作表语构成常见情绪/状态形容词（interested, excited, surprised, polluted, crowded）；③ 固定搭配 have/get sth. done（让某事被做：have my hair cut）。",
+      "辨认口诀：对比 V-ing（主动/进行：a boy calling Tom）与 V-ed（被动/完成：a boy called Tom）。"
+    ],
+    "structure_formula": "V-ed + 名词（前置定语）；名词 + V-ed 短语（后置定语）；have/get + sth. + V-ed",
+    "rule_table": {
+      "caption": "动词-ed 形式常见阅读识别场景",
+      "headers": [
+        "句法功能",
+        "语义特征",
+        "中考阅读高频短语/例句"
+      ],
+      "rows": [
+        [
+          "前置定语",
+          "已完成 / 被动",
+          "a broken window, fallen leaves, spoken English, used books"
+        ],
+        [
+          "后置定语（高频阅读长难句）",
+          "相当于省略的被动定语从句",
+          "a girl named/called Lily; a film directed by...; products made in China"
+        ],
+        [
+          "表语 / 形容词化",
+          "人的感受或事物状态",
+          "be interested in, feel tired, get lost, be worried about"
+        ],
+        [
+          "宾补结构",
+          "使某物被做",
+          "have my bike repaired / make yourself understood"
+        ]
+      ]
+    },
+    "signal_words": [
+      "named / called",
+      "made in...",
+      "written by...",
+      "broken / fallen",
+      "have sth. done"
+    ],
+    "examples": [
+      {
+        "en": "The broken window needs to be repaired before the storm arrives.",
+        "zh": "这扇破了的窗户需要在暴风雨来临前修好。",
+        "origin": "前置定语"
+      },
+      {
+        "en": "I just read a novel written by a famous Chinese writer.",
+        "zh": "我刚读了一本中国著名作家写的小说。",
+        "origin": "后置定语"
+      },
+      {
+        "en": "We should speak loudly enough to make ourselves heard.",
+        "zh": "我们说话声音应足够大，好让别人听见。",
+        "origin": "V-ed 作宾补"
+      }
+    ],
+    "exam_traps": [
+      "课标定位「仅理解」：不搞高中式的复杂分词状语难题，但阅读长难句中遇到「名词 + called/named/made/written/held...」必须一眼识别它是修饰前面名词的定语，而不是主句谓语动词！",
+      "不规则动词的过去分词并不以 -ed 结尾（broken, written, spoken, known, chosen），需结合 8-A 书末不规则动词表识记。"
+    ],
+    "exam_qtypes": [
+      "阅读理解长难句",
+      "完形填空",
+      "短文填空"
+    ],
+    "textbook_units_label": "8-A 附录 Irregular verbs (p.152–156) 辅助识记",
+    "textbook_refs": [],
+    "remarks": "阅读长难句快速剥离修饰成分、找准主句谓语的关键识读能力。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_56_compound_sentences",
+    "seq_no": 56,
+    "major_category": "句法",
+    "sub_category": "复合句",
+    "name": "并列复合句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "并列复合句由并列连词连接两个结构相对独立的分句。",
+    "core_rules": [
+      "并列复合句由两个或两个以上意思相关、语法地位平等的独立简单句，通过并列连词（and, but, or, so, while）或分号连接而成。",
+      "四大核心逻辑：① 并列/顺承用 and（both...and / not only...but also）；② 转折/对比用 but / while（然而）；③ 选择/警告用 or（否则）；④ 因果用 so（因此）。",
+      "标点红线：英语中两个独立完整句子绝对不能只用逗号连接（逗号拼接错误），必须在逗号后加并列连词（, and / , but / , so），或改成句号/主从复合句。"
+    ],
+    "structure_formula": "独立分句 1 + , + and / but / or / so / while + 独立分句 2",
+    "rule_table": {
+      "caption": "并列复合句四大逻辑连接方式",
+      "headers": [
+        "逻辑关系",
+        "并列连词",
+        "典型例句"
+      ],
+      "rows": [
+        [
+          "并列 / 递进",
+          "and / not only...but also...",
+          "I wanted to see the opera, and Li Ling took me there."
+        ],
+        [
+          "转折 / 对比",
+          "but / while（然而）",
+          "It was late, but we kept working."
+        ],
+        [
+          "选择 / 否则",
+          "or / either...or...",
+          "Put on your coat, or you will catch a cold."
+        ],
+        [
+          "因果",
+          "so",
+          "I wanted to see the Beijing opera, so Li Ling offered to take me there.（8-A p.129）"
+        ]
+      ]
+    },
+    "signal_words": [
+      ", and",
+      ", but",
+      ", or",
+      ", so",
+      ", while (对比)"
+    ],
+    "examples": [
+      {
+        "en": "It was late, but we kept working until the poster was done.",
+        "zh": "天晚了，但我们一直工作到海报完成。",
+        "origin": "转折并列句"
+      },
+      {
+        "en": "I wanted to see the Beijing opera, so Li Ling offered to take me there.",
+        "zh": "我想看京剧，所以李玲就提出带我去看。",
+        "origin": "8-A 语法指南 p.129 原句"
+      },
+      {
+        "en": "You can join the basketball club, or you can try the calligraphy class.",
+        "zh": "你可以加入篮球社，也可以试试书法课。",
+        "origin": "选择并列句"
+      }
+    ],
+    "exam_traps": [
+      "书面表达最高频扣分病句（逗号拼接）：错写 I like reading, it makes me happy. → 必须改为 I like reading, and/because it makes me happy.。",
+      "while 作并列连词表“然而”对比两事物（I like tea, while my brother prefers milk.），不要与时间状语从句混淆。"
+    ],
+    "exam_qtypes": [
+      "完形填空",
+      "语法选择",
+      "书面表达"
+    ],
+    "textbook_units_label": "全册语篇复现（8-A p.129 原句示例）",
+    "textbook_refs": [],
+    "remarks": "把零散短句合并为流畅并列句是中考作文二档升一档的基础技巧。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_57_object_clauses",
+    "seq_no": 57,
+    "major_category": "句法",
+    "sub_category": "主从复合句",
+    "name": "宾语从句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "宾语从句在主句中充当宾语，通常采用陈述语序。",
+    "core_rules": [
+      "宾语从句在主从复合句中充当及物动词或介词的宾语，是广东中考语法选择的「铁打必考三要素」：",
+      "① 引导词三选一：陈述句用 that（口语常省略）；一般疑问句表“是否”用 if / whether（与 or not 连用或介词后只用 whether）；特殊疑问句保留原疑问词（what, where, when, why, who, how 等）。",
+      "② 语序铁律：无论哪种宾语从句，从句一律必须使用「陈述语序（引导词 + 主语 + 谓语）」，绝不倒装（I know where she lives. 绝不能写 where does she live）。",
+      "③ 时态呼应三原则：「主现从任」（主句现在时，从句按需选时态）；「主过从过」（主句过去时，从句用相应过去时态）；「真理永现」（从句表客观真理时永远用一般现在时）。"
+    ],
+    "structure_formula": "主句 + that / if(whether) / 疑问词 + 主语 + 谓语…（陈述语序！）",
+    "rule_table": {
+      "caption": "广东中考宾语从句“三要素”秒杀检查表",
+      "headers": [
+        "检查维度",
+        "核心规则",
+        "正误对比"
+      ],
+      "rows": [
+        [
+          "① 语序（先排错）",
+          "永远是「主语 + 谓语」陈述语序",
+          "✓ where she lives  ✗ where does she live"
+        ],
+        [
+          "② 引导词",
+          "不缺义用 that；表“是否”用 if/whether；缺信息用疑问词",
+          "✓ I wonder whether it will rain or not."
+        ],
+        [
+          "③ 时态呼应",
+          "主现从任 / 主过从过 / 真理永现",
+          "✓ He said he had been to Beijing.\n✓ He said the earth moves around the sun."
+        ],
+        [
+          "特例：Could you tell me...?",
+          "Could 表委婉请求，不是过去时，从句按实际时态选",
+          "✓ Could you tell me when the train leaves?"
+        ]
+      ]
+    },
+    "signal_words": [
+      "that / if / whether",
+      "whether...or not",
+      "陈述语序",
+      "主现从任 · 主过从过 · 真理永现"
+    ],
+    "examples": [
+      {
+        "en": "I know where she lives, and I think that she will come soon.",
+        "zh": "我知道她住在哪里，而且我认为她很快就会来。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "Could you tell me how long it takes to walk to the museum?",
+        "zh": "你能告诉我步行去博物馆需要多长时间吗？",
+        "origin": "委婉请求+陈述语序"
+      },
+      {
+        "en": "He asked me whether I had finished reading the book or not.",
+        "zh": "他问我是否已经读完那本书了。",
+        "origin": "whether...or not + 主过从过"
+      },
+      {
+        "en": "Do you know what is wrong with the computer?",
+        "zh": "你知道这台电脑出什么问题了吗？",
+        "origin": "what 作主语语序不变"
+      }
+    ],
+    "exam_traps": [
+      "广东中考语法选择每年必考 1 题宾语从句！做题第一步先划掉所有疑问语序选项，第二步看主从时态呼应，第三步看引导词语义。",
+      "what's wrong / what's the matter / what happened 本身就是陈述语序（what 作主语），放入宾语从句中语序不变。",
+      "if 在宾语从句表“是否”时，该用将来时就用 will（I don't know if he will come tomorrow.），不要与条件状语从句“主将从现”搞混！"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "书面表达",
+      "完形填空"
+    ],
+    "textbook_units_label": "待 8-B / 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "广东中考第一梯队超高频语法大项。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_58_adverbial_clauses",
+    "seq_no": 58,
+    "major_category": "句法",
+    "sub_category": "主从复合句",
+    "name": "状语从句",
+    "curriculum_level": "掌握",
+    "curriculum_page": "141",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "textbook_crossref",
+    "source_tier_label": "8-A 关联参考 + 课标补全",
+    "core_summary": "状语从句表示时间、原因、条件、让步等关系。",
+    "core_rules": [
+      "状语从句在句中修饰主句动词或整句，说明时间、条件、原因、让步、目的、结果等逻辑关系，由从属连词引导。",
+      "① 时间状语从句（when, while, as, before, after, until, as soon as, since）：8-A Unit 6（p.134–135）精讲了过去进行时中 when / while / as 的三大辨析；另注意 not...until（直到……才）与 since 从句用一般过去时、主句用现在完成时（8-A Unit 2 p.128）。",
+      "② 条件状语从句（if, unless = if...not, as long as）：严格遵守「主将从现 / 主祈从现 / 主情从现」（If it rains, we will stay home.）。",
+      "③ 原因/让步/目的/结果状语从句：because（不配 so）；although/though（不配 but）；so that（为了，引导目的从句）；so + adj./adv. + that vs. such + (a/an) + adj. + n. + that（如此……以至于）。"
+    ],
+    "structure_formula": "主句 + when/while/if/unless/because/although/until/so that + 从句",
+    "rule_table": {
+      "caption": "中考六大状语从句核心连词与铁律（含 8-A 原书规则）",
+      "headers": [
+        "从句类型",
+        "高频引导词",
+        "必考语法铁律"
+      ],
+      "rows": [
+        [
+          "时间（8-A U2 & U6）",
+          "when, while, as, since, until, as soon as",
+          "while 接延续动词；since 从句一般过去、主句现在完成；表将来时「主将从现」"
+        ],
+        [
+          "条件",
+          "if, unless, as long as",
+          "「主将从现」：If it rains, we will stay home."
+        ],
+        [
+          "原因",
+          "because, since, as",
+          "because 不可与 so 连用"
+        ],
+        [
+          "让步",
+          "although, though, even though",
+          "although/though 不可与 but 连用"
+        ],
+        [
+          "目的 / 结果",
+          "so that; so...that / such...that",
+          "so + adj./adv. + that；such + 名词短语 + that"
+        ]
+      ]
+    },
+    "signal_words": [
+      "when/while/as",
+      "since",
+      "not...until",
+      "as soon as",
+      "if/unless",
+      "although/though",
+      "because",
+      "so that",
+      "so/such...that"
+    ],
+    "examples": [
+      {
+        "en": "If it rains tomorrow, we will stay at home and read.",
+        "zh": "如果明天下雨，我们就待在家里看书。",
+        "origin": "条件状语从句·主将从现"
+      },
+      {
+        "en": "I have not done much exercise since I got my computer last year.",
+        "zh": "自从去年有了电脑，我就没怎么锻炼了。",
+        "origin": "8-A 语法指南 p.128 原句"
+      },
+      {
+        "en": "They arrived while we were having dinner.",
+        "zh": "我们吃饭的时候他们到了。",
+        "origin": "8-A 语法指南 p.134 原句"
+      },
+      {
+        "en": "He spoke so clearly that everyone in the hall understood him.",
+        "zh": "他说得如此清楚，以至于大厅里每个人都听懂了。",
+        "origin": "结果状语从句"
+      }
+    ],
+    "exam_traps": [
+      "广东中考常将 if 的双身份放在一起考：宾语从句“是否”（可配 will）vs. 条件状语从句“如果”（必须主将从现）。",
+      "so + many/much/few/little(表少) + 名词 + that 固定用 so 不用 such（so many books that...）。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "完形填空",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "8-A Unit 2 (since, p.128) & Unit 6 (when/while/as, p.134–135) · 其余待 8-B/9-A 回填",
+    "textbook_refs": [
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · when / while / as 时间状语从句辨析",
+        "printed_pages": "p.134–135",
+        "file_page": 139,
+        "ref_role": "grammar_guide"
+      },
+      {
+        "book_id": "fltrp-8a",
+        "volume_code": "8-A",
+        "section_id": "8a-app-grammar",
+        "unit_label": "8-A 语法指南 · since 时间状语从句与现在完成时",
+        "printed_pages": "p.128",
+        "file_page": 133,
+        "ref_role": "grammar_guide"
+      }
+    ],
+    "remarks": "8-A 已实讲 since 与 when/while/as 两类时间状语从句，其余条件/让步/结果类已按中考标准补全。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=148",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_59_defining_relative_clauses",
+    "seq_no": 59,
+    "major_category": "句法",
+    "sub_category": "主从复合句",
+    "name": "限定性关系从句（that/which/who）；辨认并理解句意",
+    "curriculum_level": "辨认理解",
+    "curriculum_page": "142",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "限定性关系从句修饰名词；课标要求辨认 that、which、who 引导的句子并理解句意。",
+    "core_rules": [
+      "限定性关系从句（定语从句）紧跟在被修饰的名词/代词（先行词）之后，起限定说明作用，由关系代词 that / which / who 引导；2022 课标要求为「辨认并理解句意」，广东中考阅读理解与语法选择均高频出现。",
+      "关系代词选择核心：① 先行词指人：用 who 或 that（The girl who/that won is my friend.）；② 先行词指物：用 which 或 that（The book which/that I borrowed is interesting.）。",
+      "只用 that 不用 which 的常见情况：先行词是不定代词（all, everything, nothing, something）、被最高级/序数词修饰、被 the only / the very 修饰，或先行词既有人又有物。",
+      "省略与主谓一致：关系代词在从句中作宾语时可以省略，作主语时不可省略；且作主语时，从句谓语动词的数必须与先行词保持一致（I like teachers who are patient.）。"
+    ],
+    "structure_formula": "先行词(人) + who/that + 从句；先行词(物) + which/that + 从句",
+    "rule_table": {
+      "caption": "限定性定语从句关系代词速查表（that / which / who）",
+      "headers": [
+        "先行词",
+        "可用关系代词",
+        "从句成分与例句"
+      ],
+      "rows": [
+        [
+          "指人",
+          "who / that",
+          "The girl who won the prize is my classmate.（作主语，不可省）"
+        ],
+        [
+          "指物",
+          "which / that",
+          "The song (which/that) we sang yesterday is very popular.（作宾语，可省）"
+        ],
+        [
+          "必须用 that",
+          "that",
+          "This is the best movie that I have ever seen.（最高级修饰先行词）"
+        ],
+        [
+          "主谓一致",
+          "从句谓语看先行词单复数",
+          "He is one of the students who work hardest.（who 指 students → work）"
+        ]
+      ]
+    },
+    "signal_words": [
+      "人 + who/that",
+      "物 + which/that",
+      "先行词 + 最高级/不定代词 → that",
+      "阅读长难句抓先行词"
+    ],
+    "examples": [
+      {
+        "en": "The girl who won the speech contest is my best friend.",
+        "zh": "赢得演讲比赛的女孩是我最好的朋友。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "I love books that/which tell inspiring stories about scientists.",
+        "zh": "我喜欢讲述科学家励志故事的书。",
+        "origin": "指物定语从句"
+      },
+      {
+        "en": "Everything that we learned in Grade 8 is useful for Grade 9.",
+        "zh": "我们在八年级学到的一切对九年级都很有用。",
+        "origin": "不定代词只用 that"
+      }
+    ],
+    "exam_traps": [
+      "阅读理解核心能力：遇到主语后夹着长定语从句（如 The volunteer who helped the elderly cross the road yesterday won an award.），先括出定语从句，直接连读主干（The volunteer won an award.）。",
+      "定语从句中绝不能重复出现与先行词同指的代词（错：The book that I bought it → 对：The book that I bought）。"
+    ],
+    "exam_qtypes": [
+      "阅读理解长难句",
+      "语法选择",
+      "书面表达"
+    ],
+    "textbook_units_label": "待 9-A 上架回填",
+    "textbook_refs": [],
+    "remarks": "课标要求为「辨认理解」，在书面表达中适当使用 1 句定语从句可显著提升语言档次。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=149",
+    "prep_notes": ""
+  },
+  {
+    "grammar_id": "gram_60_subject_verb_agreement",
+    "seq_no": 60,
+    "major_category": "句法",
+    "sub_category": "主谓一致",
+    "name": "主谓一致",
+    "curriculum_level": "仅理解",
+    "curriculum_page": "142",
+    "grade_band": "7—9年级（三级）",
+    "source_tier": "curriculum_standard",
+    "source_tier_label": "课标 + 广东中考标准补全",
+    "core_summary": "主谓一致指谓语形式与主语在人称和数上相协调；课标列为仅理解。",
+    "core_rules": [
+      "主谓一致指谓语动词必须在人称和数上与真正的主语保持一致（2022 课标列为「仅理解」，但在广东语法选择、短文填空、书面表达中作为隐性红线贯穿全卷），核心分三大原则：",
+      "① 语法一致原则：单数名词、不可数名词、不定式/动名词短语、复合不定代词（everyone/something/nobody）作主语，谓语用单数；复数名词、and 连接两个不同主语、the + 形容词（the old/young）作主语，谓语用复数。",
+      "② 意义一致原则：表示时间、金钱、距离、重量的复数名词作整体主语时用单数（Ten years is a long time. / Five kilometres is not far.）；family/class/team 强调整体用单数，强调成员用复数；a number of + 复数名词（许多，复数）vs. the number of + 复数名词（……的数量，单数）。",
+      "③ 就近原则：There be 句型，以及 either...or...、neither...nor...、not only...but also... 连接两个主语时，谓语与最靠近它的主语一致。",
+      "④ 就远原则：主语后跟 with, together with, along with, as well as, except, besides 等介词短语时，谓语只看前面的真正主语（Tom, together with his parents, is visiting Guangzhou.）。"
+    ],
+    "structure_formula": "找准真正主语 → 语法一致 / 意义一致 / 就近原则 / 就远原则",
+    "rule_table": {
+      "caption": "广东中考主谓一致四大高频陷阱速查表",
+      "headers": [
+        "原则/结构",
+        "谓语单复数规则",
+        "中考高频例句"
+      ],
+      "rows": [
+        [
+          "a number of vs. the number of",
+          "a number of(复) vs. the number of(单)",
+          "A number of students are here. / The number of students is 50."
+        ],
+        [
+          "就近原则",
+          "There be / either…or / neither…nor / not only…but also",
+          "Neither you nor he is right."
+        ],
+        [
+          "就远原则",
+          "A with / together with / as well as / except B",
+          "The teacher, with her students, is planting trees."
+        ],
+        [
+          "整体概念 & 复合不定代词",
+          "时间/金钱/距离整体、everyone/nobody、V-ing 作主语均用单数",
+          "Two hours is enough. / Playing sports keeps us fit."
+        ]
+      ]
+    },
+    "signal_words": [
+      "the number of (单) vs. a number of (复)",
+      "neither...nor (就近)",
+      "not only...but also (就近)",
+      "with / as well as (就远)",
+      "everyone / V-ing (单)"
+    ],
+    "examples": [
+      {
+        "en": "The students in Class 3 are ready for the English competition.",
+        "zh": "三班的学生们已经为英语竞赛做好了准备。",
+        "origin": "课标例句拓展"
+      },
+      {
+        "en": "Not only my parents but also my sister enjoys watching Cantonese opera.",
+        "zh": "不仅我父母，连我姐姐也喜欢看粤剧。",
+        "origin": "就近原则"
+      },
+      {
+        "en": "The number of electric cars on the road is growing rapidly.",
+        "zh": "路上电动汽车的数量正在迅速增长。",
+        "origin": "the number of 单数"
+      },
+      {
+        "en": "Mr Chen, together with his students, has volunteered in the park for three hours.",
+        "zh": "陈老师和他的学生们已经在公园志愿服务三个小时了。",
+        "origin": "就远原则"
+      }
+    ],
+    "exam_traps": [
+      "短文填空/语法选择高频障碍：主语和谓语之间插了介词短语（with/in/of...）或定语从句，必须先划掉修饰语找真正主语再定单复数！",
+      "both...and... 连接并列主语永远用复数，不要与 either...or... 的就近原则混淆。"
+    ],
+    "exam_qtypes": [
+      "语法选择",
+      "短文填空",
+      "书面表达"
+    ],
+    "textbook_units_label": "全册时态与语态单元持续贯穿",
+    "textbook_refs": [],
+    "remarks": "贯穿语法选择、短文填空、作文语言准确度的底层校验红线。",
+    "source_name": "义务教育英语课程标准（2022年版）附录4",
+    "source_url": "https://www.ictr.edu.cn/Uploads/File/2022/04/28/6.%E4%B9%89%E5%8A%A1%E6%95%99%E8%82%B2%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%EF%BC%882022%E5%B9%B4%E7%89%88%EF%BC%89.20220428160837.pdf#page=149",
+    "prep_notes": ""
+  }
+]

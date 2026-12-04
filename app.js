@@ -45,13 +45,14 @@
     blueprint: null,
     qtypesBase: [],
     booksCatalog: null,
+    grammarBase: [],
     vocabBase: [],
     qaIssues: null,
     occMap: null,
     occLoading: false,
     schemaCache: {},
 
-    edits: { vocab: {}, qtypes: {}, log: [] },
+    edits: { vocab: {}, qtypes: {}, grammar: {}, log: [] },
 
     activeView: 'qtypes',
 
@@ -77,7 +78,12 @@
     bookThumbsBuiltFor: null,
     bookPreloadCache: new Set(),
 
-    // View 3: Vocab
+    // View 3: Grammar Library (语法库)
+    grammarNode: 'all', // 'all' | 'tier:textbook_extracted' | 'has_book_ref' | 'cat:词类' | 'cat:构词法' | 'cat:句法' | 'lvl:掌握' | ...
+    grammarSearch: '',
+    grammarSelectedId: 'gram_47_tense_present_perfect',
+
+    // View 4: Vocab
     vocabNode: 'junior_core', // junior_core | all | vol:7-A | vol:7-B | vol:8-A | vol:义务教育主词表 | flag:ocr_unit_anomaly | ...
     vocabUnit: 'all',
     vocabSearch: '',
@@ -85,9 +91,9 @@
     vocabPage: 1,
     vocabSelected: new Set(),
 
-    // View 4: Ops
+    // View 5: Ops
     opsNode: 'audit_summary',
-    activeSchema: 'vocab-canonical.schema.json',
+    activeSchema: 'grammar.schema.json',
   };
 
   // ==================== HELPERS ====================
@@ -124,6 +130,7 @@
       const parsed = JSON.parse(raw);
       state.edits.vocab = parsed.vocab || {};
       state.edits.qtypes = parsed.qtypes || {};
+      state.edits.grammar = parsed.grammar || {};
       state.edits.log = Array.isArray(parsed.log) ? parsed.log : [];
     } catch (_) {}
   }
@@ -154,6 +161,15 @@
     return state.qtypesBase.map(getMergedQtype);
   }
 
+  function getMergedGrammar(b) {
+    const p = state.edits.grammar[b.grammar_id];
+    return p ? { ...b, ...p, _edited: true } : { ...b, _edited: false };
+  }
+
+  function getAllGrammar() {
+    return state.grammarBase.map(getMergedGrammar);
+  }
+
   function getMergedVocab(b) {
     const p = state.edits.vocab[b.word_id];
     if (!p) return { ...b, _edited: false };
@@ -167,7 +183,10 @@
   }
 
   function updateTopIndicators() {
-    const totalEdits = Object.keys(state.edits.vocab).length + Object.keys(state.edits.qtypes).length;
+    const totalEdits =
+      Object.keys(state.edits.vocab).length +
+      Object.keys(state.edits.qtypes).length +
+      Object.keys(state.edits.grammar).length;
     const ind = document.getElementById('editIndicator');
     if (totalEdits > 0) {
       ind.textContent = `本地修订 ${totalEdits}`;
@@ -185,6 +204,10 @@
     if (state.booksCatalog && state.booksCatalog.summary) {
       const el = document.getElementById('pillBookCount');
       if (el) el.textContent = state.booksCatalog.summary.available_books;
+    }
+    if (state.grammarBase.length) {
+      const el = document.getElementById('pillGrammarCount');
+      if (el) el.textContent = state.grammarBase.length;
     }
   }
 
@@ -1511,7 +1534,375 @@
     preloadBookNeighbors(book, pagesToShow);
   }
 
-  // ==================== VIEW 3: 中考规范词库 ====================
+  // ==================== VIEW 3: 中考语法库 (60条课标骨架 + 8-A原书精提取 + 备课精修) ====================
+  function getGrammarByNode(all, node) {
+    if (node === 'all') return all;
+    if (node === 'tier:textbook_extracted') return all.filter((g) => g.source_tier === 'textbook_extracted');
+    if (node === 'has_book_ref') return all.filter((g) => (g.textbook_refs || []).length > 0);
+    if (node === 'edited') return all.filter((g) => g._edited);
+    if (node.startsWith('cat:')) {
+      const c = node.slice(4);
+      return all.filter((g) => g.major_category === c);
+    }
+    if (node.startsWith('lvl:')) {
+      const l = node.slice(4);
+      return all.filter((g) => g.curriculum_level === l);
+    }
+    return all;
+  }
+
+  function getGrammarFilteredList() {
+    const all = getAllGrammar();
+    let list = getGrammarByNode(all, state.grammarNode);
+    const q = (state.grammarSearch || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter((g) => {
+        const hay = [
+          `#${g.seq_no}`,
+          g.grammar_id,
+          g.major_category,
+          g.sub_category,
+          g.name,
+          g.structure_formula,
+          g.textbook_units_label,
+          (g.signal_words || []).join(' '),
+          (g.core_rules || []).join(' '),
+          g.prep_notes || '',
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+    return list;
+  }
+
+  function jumpToBookFromGrammar(bookId, filePage) {
+    if (!bookId) return;
+    switchView('books');
+    openBookReader(bookId, Number(filePage || 1));
+  }
+
+  function exportGrammar(fmt) {
+    const list = getAllGrammar().map(({ _edited, ...rest }) => rest);
+    if (fmt === 'json') {
+      downloadBlob(
+        JSON.stringify(
+          { schema_version: '1.0.0', exported_at: new Date().toISOString(), count: list.length, grammar_points: list },
+          null,
+          2
+        ),
+        `zhongkao_grammar_${list.length}.json`,
+        'application/json;charset=utf-8'
+      );
+      showToast(`已导出 ${list.length} 条语法 JSON`);
+      return;
+    }
+
+    const headers = [
+      '大类', '分类', '知识点', '课标要求', '核心讲解', '结构或形式',
+      '例句与中文', '易错提醒', '课标印刷页', '适用学段', '教材对应课次',
+      '备注', '来源', '来源链接', 'grammar_id', '标志词与高频搭配',
+      '中考高频题型', '内容来源等级', '备课精修笔记'
+    ];
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [headers.map(cell).join(',')];
+    list.forEach((g) => {
+      const rulesTxt = (g.core_rules || []).map((r, i) => `${i + 1}. ${r}`).join('\n');
+      let structFull = g.structure_formula || '';
+      if (g.rule_table && g.rule_table.rows) {
+        const rowsFmt = g.rule_table.rows.map((r) => r.join(' | ').replace(/\n/g, ' / ')).join('\n');
+        structFull += `\n【${g.rule_table.caption || '对照表'}】\n${rowsFmt}`;
+      }
+      const exTxt = (g.examples || [])
+        .map((ex, i) => `${i + 1}. ${ex.en} ${ex.zh}${ex.origin ? `（${ex.origin}）` : ''}`)
+        .join('\n');
+      const trapTxt = (g.exam_traps || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
+      lines.push(
+        [
+          g.major_category,
+          g.sub_category,
+          g.name,
+          g.curriculum_level,
+          rulesTxt,
+          structFull,
+          exTxt,
+          trapTxt,
+          g.curriculum_page,
+          g.grade_band,
+          g.textbook_units_label,
+          g.remarks,
+          g.source_name,
+          g.source_url,
+          g.grammar_id,
+          (g.signal_words || []).join('；'),
+          (g.exam_qtypes || []).join('、'),
+          g.source_tier_label,
+          g.prep_notes || '',
+        ].map(cell).join(',')
+      );
+    });
+    downloadBlob('\uFEFF' + lines.join('\n'), `zhongkao_grammar_60_complete.csv`, 'text/csv;charset=utf-8');
+    showToast(`已导出完整 ${list.length} 条中考语法 CSV（含备课修订）`);
+  }
+
+  function renderGrammarView() {
+    const all = getAllGrammar();
+    if (!all.length) return;
+
+    const treeGroups = [
+      {
+        title: '教材与备课视图',
+        items: [
+          { id: 'all', label: '全部中考语法', cnt: all.length },
+          { id: 'tier:textbook_extracted', label: '8-A 原书精提取', dot: 'ok', cnt: getGrammarByNode(all, 'tier:textbook_extracted').length },
+          { id: 'has_book_ref', label: '已挂接 8-A 页码', cnt: getGrammarByNode(all, 'has_book_ref').length },
+          { id: 'edited', label: '已备课精修', cnt: getGrammarByNode(all, 'edited').length },
+        ],
+      },
+      {
+        title: '按课标大类',
+        items: [
+          { id: 'cat:词类', label: '词类', cnt: getGrammarByNode(all, 'cat:词类').length },
+          { id: 'cat:构词法', label: '构词法', cnt: getGrammarByNode(all, 'cat:构词法').length },
+          { id: 'cat:句法', label: '句法', cnt: getGrammarByNode(all, 'cat:句法').length },
+        ],
+      },
+      {
+        title: '按课标要求',
+        items: [
+          { id: 'lvl:掌握', label: '掌握（必考核心）', cnt: getGrammarByNode(all, 'lvl:掌握').length },
+          { id: 'lvl:仅理解', label: '仅理解', cnt: getGrammarByNode(all, 'lvl:仅理解').length },
+          { id: 'lvl:辨认理解', label: '辨认理解', cnt: getGrammarByNode(all, 'lvl:辨认理解').length },
+        ],
+      },
+    ];
+
+    document.getElementById('grammarDirSidebar').innerHTML = treeGroups.map((grp) => `
+      <div class="dir-group">
+        <div class="dir-group-head"><span>${esc(grp.title)}</span></div>
+        <div class="dir-items">
+          ${grp.items.map((it) => `
+            <button class="dir-btn ${state.grammarNode === it.id ? 'active' : ''}" data-gnode="${esc(it.id)}">
+              <span style="display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                ${it.dot && it.cnt > 0 && state.grammarNode !== it.id ? `<span class="${it.dot}-dot"></span>` : ''}
+                ${esc(it.label)}
+              </span>
+              <span class="cnt">${it.cnt}</span>
+            </button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    const filtered = getGrammarFilteredList();
+    if (filtered.length && !filtered.some((g) => g.grammar_id === state.grammarSelectedId)) {
+      state.grammarSelectedId = filtered[0].grammar_id;
+    }
+
+    const listBody = document.getElementById('grammarListBody');
+    if (!filtered.length) {
+      listBody.innerHTML = `<div style="padding:28px 12px;text-align:center;color:var(--muted-foreground);font-size:12px;">当前筛选下无匹配知识点</div>`;
+      document.getElementById('grammarDetailStage').innerHTML = `<div style="padding:40px;text-align:center;color:var(--muted-foreground);">请调整左侧分类或搜索关键词</div>`;
+      return;
+    }
+
+    listBody.innerHTML = filtered.map((g) => {
+      const isAct = g.grammar_id === state.grammarSelectedId;
+      let badge = '';
+      if (g.source_tier === 'textbook_extracted') badge = `<span class="gram-mini-badge">8-A精提</span>`;
+      else if ((g.textbook_refs || []).length) badge = `<span class="gram-mini-badge xref">8-A关联</span>`;
+      return `
+        <button class="gram-item-btn ${isAct ? 'active' : ''}" data-gsel="${esc(g.grammar_id)}">
+          <div class="gram-item-top">
+            <span class="gram-item-name"><span class="mono" style="opacity:0.6;margin-right:4px;">#${String(g.seq_no).padStart(2, '0')}</span>${esc(g.name)}${g._edited ? ' <span style="color:var(--primary);">●</span>' : ''}</span>
+            ${badge}
+          </div>
+          <div class="gram-item-sub">
+            <span>${esc(g.major_category)} · ${esc(g.sub_category)}</span>
+            <span>${esc(g.curriculum_level)}</span>
+          </div>
+        </button>`;
+    }).join('');
+
+    const g = filtered.find((x) => x.grammar_id === state.grammarSelectedId) || filtered[0];
+    const tierChipCls = g.source_tier === 'textbook_extracted' ? 'ok' : (g.source_tier === 'textbook_crossref' ? 'info' : 'muted');
+    const lvlChipCls = g.curriculum_level === '掌握' ? 'info' : 'muted';
+
+    const bookRefsHtml = (g.textbook_refs || []).length
+      ? `<div class="gram-book-bar">
+           <span style="font-size:11.5px;font-weight:600;color:var(--muted-foreground);">📖 书库原页直达：</span>
+           ${g.textbook_refs.map((r) => `
+             <button class="btn btn-ok btn-sm" data-gbook-jump="${esc(r.book_id)}" data-gbook-page="${r.file_page}">
+               ${esc(r.unit_label)} (${esc(r.printed_pages)}) →
+             </button>`).join('')}
+         </div>`
+      : `<div class="gram-book-bar">
+           <span style="font-size:11.5px;color:var(--muted-foreground);">📚 教材对应课次：<strong>${esc(g.textbook_units_label || '待对应册次上架后自动回填')}</strong></span>
+         </div>`;
+
+    const tableHtml = g.rule_table && g.rule_table.rows && g.rule_table.rows.length
+      ? `<div style="font-size:11.5px;font-weight:600;color:var(--muted-foreground);margin-top:2px;">${esc(g.rule_table.caption || '')}</div>
+         <div class="gram-table-wrap">
+           <table class="clean-table" style="font-size:12px;">
+             <thead><tr>${g.rule_table.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+             <tbody>
+               ${g.rule_table.rows.map((row) => `<tr>${row.map((c) => `<td style="white-space:pre-line;">${esc(c)}</td>`).join('')}</tr>`).join('')}
+             </tbody>
+           </table>
+         </div>`
+      : '';
+
+    document.getElementById('grammarDetailStage').innerHTML = `
+      <div class="gram-detail-inner">
+        <div class="gram-header-card">
+          <div class="gram-header-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="mono" style="font-size:11.5px;color:var(--muted-foreground);">#${String(g.seq_no).padStart(2, '0')} / 60 · ${esc(g.major_category)} / ${esc(g.sub_category)}</span>
+                <span class="tag-chip ${lvlChipCls}">${esc(g.curriculum_level)}</span>
+                <span class="tag-chip ${tierChipCls}">${esc(g.source_tier_label)}</span>
+                ${g._edited ? `<span class="tag-chip warn">已备课精修</span>` : ''}
+              </div>
+              <h2 class="gram-title">${esc(g.name)}</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" data-gedit="${esc(g.grammar_id)}">✏️ 备课精修</button>
+              <button class="btn btn-primary btn-sm" data-gexp-csv="1">下载 60 条完整 CSV</button>
+            </div>
+          </div>
+          ${bookRefsHtml}
+        </div>
+
+        <div class="gram-card">
+          <h3 class="gram-card-title">1. 核心规则拆解 <span class="mono" style="font-size:11px;font-weight:500;color:var(--muted-foreground);">${esc(g.grammar_id)}</span></h3>
+          <ol class="gram-rule-list">
+            ${(g.core_rules || []).map((r) => `<li>${esc(r)}</li>`).join('')}
+          </ol>
+        </div>
+
+        <div class="gram-card">
+          <h3 class="gram-card-title">2. 结构公式与句型 / 变形对照</h3>
+          <div class="gram-formula-bar">${esc(g.structure_formula || '')}</div>
+          ${tableHtml}
+        </div>
+
+        ${(g.signal_words || []).length ? `
+          <div class="gram-card">
+            <h3 class="gram-card-title">3. 标志词与高频搭配清单</h3>
+            <div class="gram-signal-wrap">
+              ${g.signal_words.map((s) => `<span class="gram-signal-chip">${esc(s)}</span>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <div class="gram-card">
+          <h3 class="gram-card-title">4. 典型例句（中英对照）</h3>
+          <div class="gram-example-list">
+            ${(g.examples || []).map((ex) => `
+              <div class="gram-example-item">
+                <div class="gram-example-en">${esc(ex.en)}</div>
+                <div class="gram-example-zh">
+                  <span>${esc(ex.zh)}</span>
+                  ${ex.origin ? `<span class="tag-chip ${ex.origin.includes('8-A') ? 'ok' : 'muted'}">${esc(ex.origin)}</span>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="gram-trap-box">
+          <h3 class="gram-card-title">
+            <span>5. 广东中考高频考点 & 易错避坑</span>
+            <span style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${(g.exam_qtypes || []).map((qt) => `<span class="tag-chip muted">${esc(qt)}</span>`).join('')}
+            </span>
+          </h3>
+          <ol class="gram-trap-list">
+            ${(g.exam_traps || []).map((t) => `<li>${esc(t)}</li>`).join('')}
+          </ol>
+        </div>
+
+        <div class="gram-card">
+          <h3 class="gram-card-title">6. 备课备注与课标溯源</h3>
+          ${g.prep_notes ? `<div style="padding:8px 11px;border-radius:8px;background:var(--primary-soft);border:1px solid rgba(37,99,235,0.2);font-size:12.5px;white-space:pre-line;"><strong>我的备课精修笔记：</strong>\n${esc(g.prep_notes)}</div>` : ''}
+          <div style="font-size:12px;color:var(--muted-foreground);display:flex;flex-direction:column;gap:4px;">
+            <div><strong>教材定位：</strong>${esc(g.textbook_units_label || '—')}</div>
+            <div><strong>说明备注：</strong>${esc(g.remarks || '—')}</div>
+            <div>
+              <strong>课标依据：</strong>${esc(g.source_name)}（印刷页 p.${esc(g.curriculum_page)} · ${esc(g.grade_band)}）
+              ${g.source_url ? ` · <a href="${esc(g.source_url)}" target="_blank" rel="noopener">查看 2022 课标 PDF 原页 →</a>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openGrammarDrawer(grammarId) {
+    const base = state.grammarBase.find((x) => x.grammar_id === grammarId);
+    if (!base) return;
+    const g = getMergedGrammar(base);
+
+    document.getElementById('drawerTitle').textContent = `备课精修 · #${String(g.seq_no).padStart(2, '0')} ${g.name}`;
+    document.getElementById('drawerSub').textContent = `${g.grammar_id} · ${g.major_category} / ${g.sub_category}`;
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="field">
+        <label for="dgUnits">教材对应课次（可随 7A/7B/8B/9A 进度随时补充）</label>
+        <input id="dgUnits" class="input" type="text" value="${esc(g.textbook_units_label || '')}" />
+      </div>
+      <div class="field">
+        <label for="dgFormula">结构公式</label>
+        <input id="dgFormula" class="input mono" type="text" value="${esc(g.structure_formula || '')}" />
+      </div>
+      <div class="field">
+        <label for="dgRules">核心规则拆解（每行一条）</label>
+        <textarea id="dgRules" class="textarea" style="min-height:110px;">${esc((g.core_rules || []).join('\n'))}</textarea>
+      </div>
+      <div class="field">
+        <label for="dgSignals">标志词与高频搭配（用中文分号 ； 或逗号分隔）</label>
+        <input id="dgSignals" class="input" type="text" value="${esc((g.signal_words || []).join('；'))}" />
+      </div>
+      <div class="field">
+        <label for="dgTraps">广东中考易错避坑（每行一条）</label>
+        <textarea id="dgTraps" class="textarea" style="min-height:86px;">${esc((g.exam_traps || []).join('\n'))}</textarea>
+      </div>
+      <div class="field">
+        <label for="dgPrepNotes">我的备课精修笔记（课堂导入/板书/真题补充）</label>
+        <textarea id="dgPrepNotes" class="textarea" style="min-height:80px;" placeholder="按你的备课进度随时记录补充例题、易错变式或板书设计...">${esc(g.prep_notes || '')}</textarea>
+      </div>
+    `;
+    document.getElementById('drawerFoot').innerHTML = `
+      ${g._edited ? `<button id="btnDgRevert" class="btn btn-sm">恢复默认</button>` : '<span></span>'}
+      <button id="btnDgSave" class="btn btn-primary btn-sm">保存备课修订</button>
+    `;
+    document.getElementById('drawerBackdrop').classList.add('open');
+
+    document.getElementById('btnDgSave').addEventListener('click', () => {
+      const nextRules = document.getElementById('dgRules').value.split('\n').map((s) => s.trim()).filter(Boolean);
+      const nextSignals = document.getElementById('dgSignals').value.split(/[；;,，]+/).map((s) => s.trim()).filter(Boolean);
+      const nextTraps = document.getElementById('dgTraps').value.split('\n').map((s) => s.trim()).filter(Boolean);
+      state.edits.grammar[g.grammar_id] = {
+        textbook_units_label: document.getElementById('dgUnits').value.trim(),
+        structure_formula: document.getElementById('dgFormula').value.trim() || base.structure_formula,
+        core_rules: nextRules.length ? nextRules : base.core_rules,
+        signal_words: nextSignals,
+        exam_traps: nextTraps.length ? nextTraps : base.exam_traps,
+        prep_notes: document.getElementById('dgPrepNotes').value.trim(),
+      };
+      pushLog('语法备课精修', 1, `#${g.seq_no} ${g.name}`);
+      saveEdits();
+      closeDrawer();
+      renderGrammarView();
+      showToast(`已保存「${g.name}」的备课精修`);
+    });
+    const rev = document.getElementById('btnDgRevert');
+    if (rev) {
+      rev.addEventListener('click', () => {
+        delete state.edits.grammar[g.grammar_id];
+        pushLog('恢复语法默认', 1, g.grammar_id);
+        saveEdits();
+        closeDrawer();
+        renderGrammarView();
+        showToast('已恢复默认语法内容');
+      });
+    }
+  }
+
+  // ==================== VIEW 4: 中考规范词库 ====================
   function getVocabBaseByNode(all, node) {
     if (node === 'junior_core') return all.filter((w) => w.in_junior_core && w.qa_status !== 'excluded');
     if (node === 'all') return all;
@@ -1948,6 +2339,7 @@
         </div>`;
     } else if (state.opsNode === 'export_data') {
       const bSum = (state.booksCatalog && state.booksCatalog.summary) || { available_books: 0, total_books: 0, total_pages_indexed: 0, total_sections_indexed: 0 };
+      const gCnt = state.grammarBase.length;
       stage.innerHTML = `
         <div class="ops-inner">
           <div class="ops-card">
@@ -1965,7 +2357,17 @@
           </div>
 
           <div class="ops-card">
-            <h3>2. 导出核验后的完整 120 分中考题型库与蓝图</h3>
+            <h3>2. 导出中考语法知识库（60 条 · 1 知识点 1 行 · 含备课精修）</h3>
+            <p style="margin-bottom:12px;">覆盖 2022 课标附录 4 全部 ${gCnt} 条语法（含外研社 8-A Unit 1–6 原书语法指南精提取 + 其余 54 条广东中考标准补全），CSV 自动合并你的本地备课精修笔记。</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button id="btnExpGrammarCsv" class="btn btn-primary">下载完整 60 条 Excel CSV</button>
+              <button id="btnExpGrammarJson" class="btn">下载标准 JSON</button>
+              <a class="btn" href="./data/db/zhongkao_grammar_60_complete.csv" download>下载仓库原版 CSV</a>
+            </div>
+          </div>
+
+          <div class="ops-card">
+            <h3>3. 导出核验后的完整 120 分中考题型库与蓝图</h3>
             <p style="margin-bottom:12px;">已按 2025–2026 官方最新考纲核准：佛山人机听说 3 大题（30分）+ 广东统一笔试 7 题型（90分）= 120 分。</p>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <select id="expQtypeScope" class="select">
@@ -1978,8 +2380,8 @@
           </div>
 
           <div class="ops-card">
-            <h3>3. 导出书库结构化目录与页码索引（books.json）</h3>
-            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节与 ${bSum.total_pages_indexed} 页索引，关联规范词库），后续新书目按 <code>book.schema.json</code> 注册即可无缝扩展。</p>
+            <h3>4. 导出书库结构化目录与页码索引（books.json）</h3>
+            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节与 ${bSum.total_pages_indexed} 页索引，关联规范词库与语法库），后续新书目按 <code>book.schema.json</code> 注册即可无缝扩展。</p>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <a class="btn btn-primary" href="./data/db/books.json" download>下载书库 JSON (books.json)</a>
               <a class="btn" href="./schema/book.schema.json" download>下载书库 Schema 契约</a>
@@ -1989,14 +2391,16 @@
 
       document.getElementById('btnExpVocabJson').addEventListener('click', () => exportVocab('json'));
       document.getElementById('btnExpVocabCsv').addEventListener('click', () => exportVocab('csv'));
+      document.getElementById('btnExpGrammarCsv').addEventListener('click', () => exportGrammar('csv'));
+      document.getElementById('btnExpGrammarJson').addEventListener('click', () => exportGrammar('json'));
       document.getElementById('btnExpQtypesJson').addEventListener('click', exportQtypes);
     } else if (state.opsNode === 'sqlite_schema') {
       stage.innerHTML = `
         <div class="ops-inner">
           <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h3>SQLite 单文件关系数据库（含书库 + 题型 + 词库 + 二期真题预留表）</h3>
-              <p>含 8 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / <strong>books / book_sections / book_pages</strong>）+ 3 张二期预留表（exam_papers / exam_items / item_vocab_links）</p>
+              <h3>SQLite 单文件关系数据库（题型 + 书库 + 语法库 + 词库 + 二期真题预留表）</h3>
+              <p>含 10 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / books / book_sections / book_pages / <strong>grammar_points / grammar_textbook_links</strong>）+ 3 张二期预留表</p>
             </div>
             <a class="btn btn-primary" href="./data/db/zhongkao_resources.sqlite" download>下载 zhongkao_resources.sqlite</a>
           </div>
@@ -2004,6 +2408,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <h3>JSON Schema 契约协议</h3>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="unit-pill ${state.activeSchema === 'grammar.schema.json' ? 'active' : ''}" data-schema="grammar.schema.json">grammar (语法库)</button>
                 <button class="unit-pill ${state.activeSchema === 'book.schema.json' ? 'active' : ''}" data-schema="book.schema.json">book (书库)</button>
                 <button class="unit-pill ${state.activeSchema === 'vocab-canonical.schema.json' ? 'active' : ''}" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
                 <button class="unit-pill ${state.activeSchema === 'question-type.schema.json' ? 'active' : ''}" data-schema="question-type.schema.json">question-type</button>
@@ -2019,7 +2424,7 @@
         <div class="ops-inner">
           <div class="ops-card">
             <h3>工作台修订快照（跨设备同步 / 回写仓库）</h3>
-            <p style="margin-bottom:12px;">你在工作台做的全部题型定级与词条清洗修订保存在浏览器本地，可随时导出快照备份或发给我一键回写至仓库 SQLite。</p>
+            <p style="margin-bottom:12px;">你在工作台做的全部题型评分、语法备课精修与词条清洗修订保存在浏览器本地，可随时导出快照备份或发给我一键回写至仓库 SQLite。</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btnExpSnap" class="btn btn-primary">导出修订快照 JSON</button>
               <label class="btn" style="cursor:pointer;">导入快照<input id="inpImpSnap" type="file" accept="application/json" class="hidden" /></label>
@@ -2048,6 +2453,7 @@
             const inc = p.edits || p;
             state.edits.vocab = inc.vocab || {};
             state.edits.qtypes = inc.qtypes || {};
+            state.edits.grammar = inc.grammar || {};
             state.edits.log = Array.isArray(inc.log) ? inc.log : [];
             saveEdits();
             renderOpsView();
@@ -2060,7 +2466,7 @@
       });
       document.getElementById('btnClearEdits').addEventListener('click', () => {
         if (!window.confirm('确定清空全部本地修订吗？')) return;
-        state.edits = { vocab: {}, qtypes: {}, log: [] };
+        state.edits = { vocab: {}, qtypes: {}, grammar: {}, log: [] };
         saveEdits();
         renderOpsView();
         showToast('已清空本地修订');
@@ -2165,6 +2571,7 @@
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${v}`));
     if (v === 'qtypes') renderQtypesView();
     if (v === 'books') renderBooksView();
+    if (v === 'grammar') renderGrammarView();
     if (v === 'vocab') renderVocabView();
     if (v === 'ops') renderOpsView();
   }
@@ -2240,6 +2647,35 @@
         return;
       }
 
+      // Grammar Library delegated clicks
+      const gn = e.target.closest('[data-gnode]');
+      if (gn) {
+        state.grammarNode = gn.dataset.gnode;
+        renderGrammarView();
+        return;
+      }
+      const gs = e.target.closest('[data-gsel]');
+      if (gs) {
+        state.grammarSelectedId = gs.dataset.gsel;
+        renderGrammarView();
+        return;
+      }
+      const gbj = e.target.closest('[data-gbook-jump]');
+      if (gbj) {
+        jumpToBookFromGrammar(gbj.dataset.gbookJump, Number(gbj.dataset.gbookPage || 1));
+        return;
+      }
+      const ge = e.target.closest('[data-gedit]');
+      if (ge) {
+        openGrammarDrawer(ge.dataset.gedit);
+        return;
+      }
+      const gexp = e.target.closest('[data-gexp-csv]');
+      if (gexp) {
+        exportGrammar('csv');
+        return;
+      }
+
       const vn = e.target.closest('[data-vnode]');
       if (vn) {
         state.vocabNode = vn.dataset.vnode;
@@ -2299,7 +2735,7 @@
       }
     });
 
-    // Keyboard ← / → switching in Qtypes & Book Reader
+    // Keyboard ← / → switching in Qtypes, Book Reader, and Grammar
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDrawer();
@@ -2319,6 +2755,13 @@
       } else if (state.activeView === 'books' && state.bookActiveId) {
         e.preventDefault();
         stepBookPage(e.key === 'ArrowRight' ? 1 : -1);
+      } else if (state.activeView === 'grammar') {
+        const items = getGrammarFilteredList();
+        if (!items.length) return;
+        const idx = items.findIndex((x) => x.grammar_id === state.grammarSelectedId);
+        const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+        state.grammarSelectedId = items[nextIdx].grammar_id;
+        renderGrammarView();
       }
     });
 
@@ -2330,6 +2773,16 @@
         resizeTmr = setTimeout(() => renderBookReader(), 100);
       }
     });
+
+    // Grammar search
+    let gtmr = null;
+    const gSearch = document.getElementById('grammarSearch');
+    if (gSearch) {
+      gSearch.addEventListener('input', (e) => {
+        clearTimeout(gtmr);
+        gtmr = setTimeout(() => { state.grammarSearch = e.target.value; renderGrammarView(); }, 100);
+      });
+    }
 
     // Vocab search & filters
     let tmr = null;
@@ -2396,11 +2849,12 @@
     bindEvents();
 
     try {
-      const [meta, blueprint, qtypes, booksCatalog, vocab, qaIssues] = await Promise.all([
+      const [meta, blueprint, qtypes, booksCatalog, grammarPoints, vocab, qaIssues] = await Promise.all([
         fetch('./data/db/meta.json').then((r) => r.json()),
         fetch('./data/db/exam_blueprint.json').then((r) => r.json()),
         fetch('./data/db/question_types.json').then((r) => r.json()),
         fetch('./data/db/books.json').then((r) => r.json()),
+        fetch('./data/db/grammar_points.json').then((r) => r.json()),
         fetch('./data/db/vocab_canonical.json').then((r) => r.json()),
         fetch('./data/db/qa_issues.json').then((r) => r.json()),
       ]);
@@ -2408,6 +2862,7 @@
       state.blueprint = blueprint;
       state.qtypesBase = qtypes;
       state.booksCatalog = booksCatalog;
+      state.grammarBase = grammarPoints;
       state.vocabBase = vocab;
       state.qaIssues = qaIssues;
 

@@ -20,22 +20,29 @@ Verified Exam Standard (2024–2026 Latest Official Specification):
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
 import shutil
 import sqlite3
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grammar_part1 import GRAMMAR_PART1
+from grammar_part2 import GRAMMAR_PART2
+
 REPO_ROOT = Path("/home/antigravity/yimwang1-bit/zhongkao-english-datahub")
 SOURCE_HUB = Path("/home/antigravity/yimwang1-bit/zhongkao-english-hub")
 SOURCE_QTYPES = SOURCE_HUB / "data/taxonomy/question-types.json"
 SOURCE_XLSX = Path("/home/antigravity/upload/FLTRP-2024-及义务教育主词表.xlsx")
 SOURCE_BOOK_REGISTRY = REPO_ROOT / "data/books/registry.json"
+SOURCE_GRAMMAR_CSV = REPO_ROOT / "data/grammar/source_zhongkao_grammar.csv"
 
 DB_DIR = REPO_ROOT / "data/db"
 SCHEMA_DIR = REPO_ROOT / "schema"
@@ -1498,6 +1505,146 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
     return catalog, flat_sections, flat_pages
 
 
+def build_grammar() -> tuple[list[dict], list[dict]]:
+    """
+    Merge the 60 canonical 2022 Curriculum Appendix 4 rows from source_zhongkao_grammar.csv
+    with rich structured enrichments (FLTRP 8-A verbatim extractions + Guangdong Zhongkao standards).
+    1 grammar knowledge point = 1 row.
+    """
+    enrichment = {**GRAMMAR_PART1, **GRAMMAR_PART2}
+    assert len(enrichment) == 60, f"Expected 60 grammar enrichments, got {len(enrichment)}"
+
+    tier_labels = {
+        "textbook_extracted": "8-A 原书精提取",
+        "textbook_crossref": "8-A 关联参考 + 课标补全",
+        "curriculum_standard": "课标 + 广东中考标准补全",
+    }
+
+    grammar_points: list[dict] = []
+    grammar_links: list[dict] = []
+
+    with SOURCE_GRAMMAR_CSV.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for idx, row in enumerate(reader, start=1):
+            en = enrichment[idx]
+            gid = f"gram_{idx:02d}_{en['slug']}"
+            tier = en["source_tier"]
+            refs = en.get("textbook_refs") or []
+
+            # Record relational textbook links for SQLite
+            for r_i, ref in enumerate(refs, start=1):
+                grammar_links.append(
+                    {
+                        "link_id": f"{gid}_ref_{r_i}",
+                        "grammar_id": gid,
+                        "book_id": ref["book_id"],
+                        "volume_code": ref["volume_code"],
+                        "section_id": ref.get("section_id"),
+                        "unit_label": ref["unit_label"],
+                        "printed_pages": ref.get("printed_pages", ""),
+                        "file_page": int(ref["file_page"]),
+                        "ref_role": ref.get("ref_role", "grammar_guide"),
+                    }
+                )
+
+            grammar_points.append(
+                {
+                    "grammar_id": gid,
+                    "seq_no": idx,
+                    "major_category": (row.get("大类") or "").strip(),
+                    "sub_category": (row.get("分类") or "").strip(),
+                    "name": (row.get("知识点") or "").strip(),
+                    "curriculum_level": (row.get("课标要求") or "").strip(),
+                    "curriculum_page": (row.get("课标印刷页") or "").strip(),
+                    "grade_band": (row.get("适用学段") or "").strip(),
+                    "source_tier": tier,
+                    "source_tier_label": tier_labels[tier],
+                    "core_summary": (row.get("核心讲解") or "").strip(),
+                    "core_rules": list(en["core_rules"]),
+                    "structure_formula": en["structure_formula"],
+                    "rule_table": en.get("rule_table"),
+                    "signal_words": list(en.get("signal_words") or []),
+                    "examples": list(en["examples"]),
+                    "exam_traps": list(en["exam_traps"]),
+                    "exam_qtypes": list(en.get("exam_qtypes") or []),
+                    "textbook_units_label": en.get("textbook_units_label", ""),
+                    "textbook_refs": refs,
+                    "remarks": en.get("remarks", ""),
+                    "source_name": (row.get("来源") or "").strip(),
+                    "source_url": (row.get("来源链接") or "").strip(),
+                    "prep_notes": "",
+                }
+            )
+
+    assert len(grammar_points) == 60, f"Expected 60 CSV grammar rows, got {len(grammar_points)}"
+    return grammar_points, grammar_links
+
+
+def write_grammar_csv(grammar_points: list[dict], out_path: Path) -> None:
+    """
+    Export the enriched 60-row Zhongkao Grammar CSV (UTF-8 with BOM for clean Excel/WPS import).
+    Preserves all 14 original columns (now deeply populated) + 4 database/workflow columns.
+    """
+    headers = [
+        "大类",
+        "分类",
+        "知识点",
+        "课标要求",
+        "核心讲解",
+        "结构或形式",
+        "例句与中文",
+        "易错提醒",
+        "课标印刷页",
+        "适用学段",
+        "教材对应课次",
+        "备注",
+        "来源",
+        "来源链接",
+        "grammar_id",
+        "标志词与高频搭配",
+        "中考高频题型",
+        "内容来源等级",
+    ]
+    with out_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
+        for g in grammar_points:
+            rules_text = "\n".join(f"{i}. {r}" for i, r in enumerate(g["core_rules"], start=1))
+            table_txt = ""
+            if g.get("rule_table"):
+                tb = g["rule_table"]
+                rows_fmt = [" | ".join(r).replace("\n", " / ") for r in tb["rows"]]
+                table_txt = f"\n【{tb['caption']}】\n" + "\n".join(rows_fmt)
+            structure_full = g["structure_formula"] + table_txt
+            examples_text = "\n".join(
+                f"{i}. {ex['en']} {ex['zh']}" + (f"（{ex['origin']}）" if ex.get("origin") else "")
+                for i, ex in enumerate(g["examples"], start=1)
+            )
+            traps_text = "\n".join(f"{i}. {t}" for i, t in enumerate(g["exam_traps"], start=1))
+            writer.writerow(
+                [
+                    g["major_category"],
+                    g["sub_category"],
+                    g["name"],
+                    g["curriculum_level"],
+                    rules_text,
+                    structure_full,
+                    examples_text,
+                    traps_text,
+                    g["curriculum_page"],
+                    g["grade_band"],
+                    g["textbook_units_label"],
+                    g["remarks"],
+                    g["source_name"],
+                    g["source_url"],
+                    g["grammar_id"],
+                    "；".join(g["signal_words"]),
+                    "、".join(g["exam_qtypes"]),
+                    g["source_tier_label"],
+                ]
+            )
+
+
 def build_sqlite(
     blueprint: dict,
     qtypes: list[dict],
@@ -1507,6 +1654,8 @@ def build_sqlite(
     books_catalog: dict,
     book_sections: list[dict],
     book_pages: list[dict],
+    grammar_points: list[dict],
+    grammar_links: list[dict],
 ) -> None:
     db_path = DB_DIR / "zhongkao_resources.sqlite"
     if db_path.exists():
@@ -1670,6 +1819,48 @@ def build_sqlite(
             FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
         );
 
+        -- Grammar Knowledge Base Tables (中考60条语法总库 + 教材页码关联表)
+        CREATE TABLE grammar_points (
+            grammar_id TEXT PRIMARY KEY,
+            seq_no INTEGER NOT NULL UNIQUE,
+            major_category TEXT NOT NULL,
+            sub_category TEXT NOT NULL,
+            name TEXT NOT NULL,
+            curriculum_level TEXT NOT NULL,
+            curriculum_page TEXT,
+            grade_band TEXT,
+            source_tier TEXT NOT NULL,
+            source_tier_label TEXT NOT NULL,
+            core_summary TEXT NOT NULL,
+            core_rules_json TEXT NOT NULL,
+            structure_formula TEXT NOT NULL,
+            rule_table_json TEXT,
+            signal_words_json TEXT NOT NULL,
+            examples_json TEXT NOT NULL,
+            exam_traps_json TEXT NOT NULL,
+            exam_qtypes_json TEXT NOT NULL,
+            textbook_units_label TEXT,
+            remarks TEXT,
+            source_name TEXT,
+            source_url TEXT,
+            prep_notes TEXT NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE grammar_textbook_links (
+            link_id TEXT PRIMARY KEY,
+            grammar_id TEXT NOT NULL,
+            book_id TEXT NOT NULL,
+            volume_code TEXT NOT NULL,
+            section_id TEXT,
+            unit_label TEXT NOT NULL,
+            printed_pages TEXT,
+            file_page INTEGER NOT NULL,
+            ref_role TEXT NOT NULL,
+            FOREIGN KEY (grammar_id) REFERENCES grammar_points(grammar_id),
+            FOREIGN KEY (book_id) REFERENCES books(book_id),
+            FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
+        );
+
         -- Phase 2 Extension Tables (Real Past Papers & Word-Item Links)
         CREATE TABLE exam_papers (
             paper_id TEXT PRIMARY KEY,
@@ -1714,6 +1905,9 @@ def build_sqlite(
         CREATE INDEX idx_books_status ON books(status);
         CREATE INDEX idx_book_sections_book ON book_sections(book_id);
         CREATE INDEX idx_book_pages_book ON book_pages(book_id, file_index);
+        CREATE INDEX idx_grammar_category ON grammar_points(major_category, sub_category);
+        CREATE INDEX idx_grammar_tier ON grammar_points(source_tier);
+        CREATE INDEX idx_grammar_links_gid ON grammar_textbook_links(grammar_id);
         """
     )
 
@@ -1893,6 +2087,52 @@ def build_sqlite(
             ),
         )
 
+    for g in grammar_points:
+        cur.execute(
+            "INSERT INTO grammar_points VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                g["grammar_id"],
+                g["seq_no"],
+                g["major_category"],
+                g["sub_category"],
+                g["name"],
+                g["curriculum_level"],
+                g["curriculum_page"],
+                g["grade_band"],
+                g["source_tier"],
+                g["source_tier_label"],
+                g["core_summary"],
+                json.dumps(g["core_rules"], ensure_ascii=False),
+                g["structure_formula"],
+                json.dumps(g["rule_table"], ensure_ascii=False) if g.get("rule_table") else None,
+                json.dumps(g["signal_words"], ensure_ascii=False),
+                json.dumps(g["examples"], ensure_ascii=False),
+                json.dumps(g["exam_traps"], ensure_ascii=False),
+                json.dumps(g["exam_qtypes"], ensure_ascii=False),
+                g["textbook_units_label"],
+                g["remarks"],
+                g["source_name"],
+                g["source_url"],
+                g["prep_notes"],
+            ),
+        )
+
+    for lk in grammar_links:
+        cur.execute(
+            "INSERT INTO grammar_textbook_links VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                lk["link_id"],
+                lk["grammar_id"],
+                lk["book_id"],
+                lk["volume_code"],
+                lk["section_id"],
+                lk["unit_label"],
+                lk["printed_pages"],
+                lk["file_page"],
+                lk["ref_role"],
+            ),
+        )
+
     conn.commit()
     conn.close()
 
@@ -1907,14 +2147,17 @@ def main() -> None:
     vocab_canonical, vocab_occ, etl_stats = clean_vocab(vocab_raw)
     qa_issues = build_qa_issues(qtypes, vocab_canonical, vocab_occ, etl_stats)
     books_catalog, book_sections, book_pages = build_books(vocab_canonical)
+    grammar_points, grammar_links = build_grammar()
 
     stage_counts = Counter(w["stage"] for w in vocab_canonical)
     qa_counts = Counter(w["qa_status"] for w in vocab_canonical)
     pos_counts = Counter(p for w in vocab_canonical for p in w["pos_canonical"])
+    gram_tier_counts = Counter(g["source_tier"] for g in grammar_points)
+    gram_cat_counts = Counter(g["major_category"] for g in grammar_points)
 
     meta = {
         "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-        "version": "2.1.0",
+        "version": "2.2.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
             "question_types": {
@@ -1929,6 +2172,14 @@ def main() -> None:
                 "available_books": books_catalog["summary"]["available_books"],
                 "total_pages_indexed": books_catalog["summary"]["total_pages_indexed"],
                 "total_sections_indexed": books_catalog["summary"]["total_sections_indexed"],
+            },
+            "grammar": {
+                "origin": "义务教育英语课程标准（2022年版）附录4 + 外研社 2024 八年级上册 (8-A) 语法指南精提取",
+                "total_points": len(grammar_points),
+                "textbook_extracted": gram_tier_counts["textbook_extracted"],
+                "textbook_crossref": gram_tier_counts["textbook_crossref"],
+                "curriculum_standard": gram_tier_counts["curriculum_standard"],
+                "textbook_links_total": len(grammar_links),
             },
             "vocabulary": {
                 "origin": "FLTRP-2024-及义务教育主词表.xlsx",
@@ -1952,6 +2203,9 @@ def main() -> None:
             "books_available": books_catalog["summary"]["available_books"],
             "books_total_pages": books_catalog["summary"]["total_pages_indexed"],
             "books_total_sections": books_catalog["summary"]["total_sections_indexed"],
+            "grammar_total": len(grammar_points),
+            "grammar_by_category": dict(gram_cat_counts),
+            "grammar_by_tier": dict(gram_tier_counts),
             "etl_fixes": etl_stats,
         },
     }
@@ -1960,6 +2214,8 @@ def main() -> None:
     (DB_DIR / "exam_blueprint.json").write_text(json.dumps(blueprint, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "question_types.json").write_text(json.dumps(qtypes, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "books.json").write_text(json.dumps(books_catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    (DB_DIR / "grammar_points.json").write_text(json.dumps(grammar_points, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_grammar_csv(grammar_points, DB_DIR / "zhongkao_grammar_60_complete.csv")
     (DB_DIR / "vocab_canonical.json").write_text(
         json.dumps(vocab_canonical, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
@@ -1968,10 +2224,22 @@ def main() -> None:
     )
     (DB_DIR / "qa_issues.json").write_text(json.dumps(qa_issues, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    build_sqlite(blueprint, qtypes, vocab_canonical, vocab_occ, qa_issues, books_catalog, book_sections, book_pages)
+    build_sqlite(
+        blueprint,
+        qtypes,
+        vocab_canonical,
+        vocab_occ,
+        qa_issues,
+        books_catalog,
+        book_sections,
+        book_pages,
+        grammar_points,
+        grammar_links,
+    )
     print(
-        f"ETL v2.1 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
-        f"({len(book_sections)} sections, {len(book_pages)} pages) | {len(vocab_canonical)} canonical words."
+        f"ETL v2.2 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
+        f"| {len(grammar_points)} grammar points ({gram_tier_counts['textbook_extracted']} 8-A extracted, {len(grammar_links)} book links) "
+        f"| {len(vocab_canonical)} canonical words."
     )
 
 

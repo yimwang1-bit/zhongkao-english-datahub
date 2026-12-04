@@ -30,6 +30,9 @@
         <button id="navBooks" class="nav-pill" data-view="books">
           📖 书库 <span id="pillBookCount" class="pill-num">1</span>
         </button>
+        <button id="navGrammar" class="nav-pill" data-view="grammar">
+          📐 语法库 <span id="pillGrammarCount" class="pill-num">60</span>
+        </button>
         <button id="navVocab" class="nav-pill" data-view="vocab">
           📚 中考规范词库 <span id="pillVocabCount" class="pill-num">1349</span>
         </button>
@@ -67,7 +70,21 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: 中考规范词库 (单屏左树右表工作台) ==================== -->
+    <!-- ==================== VIEW 3: 中考语法库 (60条课标骨架 + 8-A精提取 + 备课精修) ==================== -->
+    <section id="view-grammar" class="view-panel">
+      <div class="studio-frame">
+        <aside id="grammarDirSidebar" class="dir-sidebar" aria-label="语法分类目录"></aside>
+        <div class="grammar-list-col">
+          <div class="grammar-list-head">
+            <input id="grammarSearch" class="input" type="search" placeholder="搜索知识点、标志词、8-A..." style="width:100%;" />
+          </div>
+          <div id="grammarListBody" class="grammar-list-body"></div>
+        </div>
+        <div id="grammarDetailStage" class="grammar-detail-stage"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 中考规范词库 (单屏左树右表工作台) ==================== -->
     <section id="view-vocab" class="view-panel">
       <div class="studio-frame">
         <!-- Left Directory Tree (范围 / 册次 / 清洗队列) -->
