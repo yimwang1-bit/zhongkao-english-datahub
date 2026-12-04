@@ -1,0 +1,703 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-04T09:48:39.077408+00:00",
+  "summary": {
+    "total_books": 6,
+    "available_books": 1,
+    "planned_books": 5,
+    "total_pages_indexed": 163,
+    "total_sections_indexed": 58,
+    "publishers": [
+      "外语教学与研究出版社（FLTRP）"
+    ]
+  },
+  "books": [
+    {
+      "book_id": "fltrp-7a",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "7-A",
+      "grade": "七年级 上册",
+      "short_label": "七上 · 7A",
+      "stage": "三级（小初衔接 Starter + 6 Units）",
+      "edition": null,
+      "status": "planned",
+      "accent": "#0d9488",
+      "total_pages": 0,
+      "linked_vocab_volume": "7-A",
+      "linked_vocab_count": 288,
+      "summary": "含 Starter 衔接单元与 6 个核心主题单元，待上传书页后自动上架。",
+      "page_numbering": null,
+      "assets": null,
+      "toc": []
+    },
+    {
+      "book_id": "fltrp-7b",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "7-B",
+      "grade": "七年级 下册",
+      "short_label": "七下 · 7B",
+      "stage": "三级（6 Units）",
+      "edition": null,
+      "status": "planned",
+      "accent": "#0284c7",
+      "total_pages": 0,
+      "linked_vocab_volume": "7-B",
+      "linked_vocab_count": 380,
+      "summary": "外研社七年级下册新版教材，待上传书页后自动上架。",
+      "page_numbering": null,
+      "assets": null,
+      "toc": []
+    },
+    {
+      "book_id": "fltrp-8a",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "8-A",
+      "grade": "八年级 上册",
+      "short_label": "八上 · 8A",
+      "stage": "三级+（6 Units + 9 Appendices）",
+      "edition": "2024 国家教材委员会审核通过",
+      "status": "available",
+      "accent": "#d94826",
+      "total_pages": 163,
+      "linked_vocab_volume": "8-A",
+      "linked_vocab_count": 255,
+      "summary": "已按原书目录完整还原全册 163 页：封面/前言/总目录、Unit 1–6 正课、9 大 Appendices 附录与后记封底，支持双页仿真对开与考纲联动。",
+      "page_numbering": {
+        "printed_page_offset": 5,
+        "printed_page_min_file": 7,
+        "printed_page_max_file": 161,
+        "front_single_pages": [
+          1,
+          2
+        ],
+        "back_single_pages": [
+          163
+        ],
+        "special_labels": {
+          "1": "封面",
+          "2": "扉页",
+          "3": "扉页背面",
+          "4": "前言",
+          "5": "目录（左）",
+          "6": "目录（右）",
+          "103": "Appendices 扉页",
+          "162": "后记",
+          "163": "封底"
+        }
+      },
+      "assets": {
+        "cover_image": "./assets/books/fltrp-8a/thumbs/p001.webp",
+        "page_url_pattern": "./assets/books/fltrp-8a/pages/p{NNN}.webp",
+        "thumb_url_pattern": "./assets/books/fltrp-8a/thumbs/p{NNN}.webp"
+      },
+      "toc": [
+        {
+          "group": "front",
+          "group_label": "前页与总目录",
+          "items": [
+            {
+              "section_id": "8a-cover",
+              "code": null,
+              "title": "封面 · 英语 八年级 上册",
+              "subtitle": null,
+              "start_file": 1,
+              "end_file": 1,
+              "page_label": "封面",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-title",
+              "code": null,
+              "title": "扉页与编者信息",
+              "subtitle": null,
+              "start_file": 2,
+              "end_file": 3,
+              "page_label": "扉页",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-preface",
+              "code": null,
+              "title": "前言",
+              "subtitle": null,
+              "start_file": 4,
+              "end_file": 4,
+              "page_label": "前言",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-scope",
+              "code": null,
+              "title": "Scope and sequence（全书总目录）",
+              "subtitle": null,
+              "start_file": 5,
+              "end_file": 6,
+              "page_label": "目录跨页",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            }
+          ]
+        },
+        {
+          "group": "units",
+          "group_label": "正课单元（Unit 1 – Unit 6）",
+          "items": [
+            {
+              "section_id": "8a-u1",
+              "code": "Unit 1",
+              "title": "This is me",
+              "subtitle": "自我认知 · 现在完成时 (1)",
+              "start_file": 7,
+              "end_file": 22,
+              "page_label": "p.2–17",
+              "vocab_unit_key": "8-A Unit 1",
+              "linked_vocab_count": 50,
+              "children": [
+                {
+                  "section_id": "8a-u1-so",
+                  "title": "Starting out",
+                  "start_file": 7,
+                  "end_file": 8,
+                  "page_label": "p.2–3"
+                },
+                {
+                  "section_id": "8a-u1-ur",
+                  "title": "Understanding ideas · A red, red rose",
+                  "start_file": 9,
+                  "end_file": 11,
+                  "page_label": "p.4–6"
+                },
+                {
+                  "section_id": "8a-u1-ug",
+                  "title": "Grammar · Present perfect tense (1)",
+                  "start_file": 12,
+                  "end_file": 13,
+                  "page_label": "p.7–8"
+                },
+                {
+                  "section_id": "8a-u1-dl",
+                  "title": "Developing ideas · Listening & speaking",
+                  "start_file": 14,
+                  "end_file": 16,
+                  "page_label": "p.9–11"
+                },
+                {
+                  "section_id": "8a-u1-dr",
+                  "title": "Reading for writing · Impossible → I'm possible",
+                  "start_file": 17,
+                  "end_file": 20,
+                  "page_label": "p.12–15"
+                },
+                {
+                  "section_id": "8a-u1-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 21,
+                  "end_file": 22,
+                  "page_label": "p.16–17"
+                }
+              ]
+            },
+            {
+              "section_id": "8a-u2",
+              "code": "Unit 2",
+              "title": "Getting along",
+              "subtitle": "人际和谐 · 现在完成时 (2)",
+              "start_file": 23,
+              "end_file": 38,
+              "page_label": "p.18–33",
+              "vocab_unit_key": "8-A Unit 2",
+              "linked_vocab_count": 46,
+              "children": [
+                {
+                  "section_id": "8a-u2-so",
+                  "title": "Starting out",
+                  "start_file": 23,
+                  "end_file": 24,
+                  "page_label": "p.18–19"
+                },
+                {
+                  "section_id": "8a-u2-ur",
+                  "title": "Understanding ideas · The selfish giant",
+                  "start_file": 25,
+                  "end_file": 27,
+                  "page_label": "p.20–22"
+                },
+                {
+                  "section_id": "8a-u2-ug",
+                  "title": "Grammar · Present perfect tense (2)",
+                  "start_file": 28,
+                  "end_file": 29,
+                  "page_label": "p.23–24"
+                },
+                {
+                  "section_id": "8a-u2-dl",
+                  "title": "Developing ideas · Expressing yourself",
+                  "start_file": 30,
+                  "end_file": 32,
+                  "page_label": "p.25–27"
+                },
+                {
+                  "section_id": "8a-u2-dr",
+                  "title": "Reading for writing · Six chi away, but closer together",
+                  "start_file": 33,
+                  "end_file": 36,
+                  "page_label": "p.28–31"
+                },
+                {
+                  "section_id": "8a-u2-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 37,
+                  "end_file": 38,
+                  "page_label": "p.32–33"
+                }
+              ]
+            },
+            {
+              "section_id": "8a-u3",
+              "code": "Unit 3",
+              "title": "Make it happen!",
+              "subtitle": "发明创造 · 不定式与 -ing 作宾语",
+              "start_file": 39,
+              "end_file": 54,
+              "page_label": "p.34–49",
+              "vocab_unit_key": "8-A Unit 3",
+              "linked_vocab_count": 45,
+              "children": [
+                {
+                  "section_id": "8a-u3-so",
+                  "title": "Starting out",
+                  "start_file": 39,
+                  "end_file": 40,
+                  "page_label": "p.34–35"
+                },
+                {
+                  "section_id": "8a-u3-ur",
+                  "title": "Understanding ideas · A helping hand",
+                  "start_file": 41,
+                  "end_file": 43,
+                  "page_label": "p.36–38"
+                },
+                {
+                  "section_id": "8a-u3-ug",
+                  "title": "Grammar · Infinitive and -ing as object",
+                  "start_file": 44,
+                  "end_file": 45,
+                  "page_label": "p.39–40"
+                },
+                {
+                  "section_id": "8a-u3-dl",
+                  "title": "Developing ideas · Qualities of an inventor",
+                  "start_file": 46,
+                  "end_file": 48,
+                  "page_label": "p.41–43"
+                },
+                {
+                  "section_id": "8a-u3-dr",
+                  "title": "Reading for writing · The power of curiosity",
+                  "start_file": 49,
+                  "end_file": 52,
+                  "page_label": "p.44–47"
+                },
+                {
+                  "section_id": "8a-u3-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 53,
+                  "end_file": 54,
+                  "page_label": "p.48–49"
+                }
+              ]
+            },
+            {
+              "section_id": "8a-u4",
+              "code": "Unit 4",
+              "title": "Digital life",
+              "subtitle": "数字生活 · 不定式作宾补",
+              "start_file": 55,
+              "end_file": 70,
+              "page_label": "p.50–65",
+              "vocab_unit_key": "8-A Unit 4",
+              "linked_vocab_count": 31,
+              "children": [
+                {
+                  "section_id": "8a-u4-so",
+                  "title": "Starting out",
+                  "start_file": 55,
+                  "end_file": 56,
+                  "page_label": "p.50–51"
+                },
+                {
+                  "section_id": "8a-u4-ur",
+                  "title": "Understanding ideas · Digital shock",
+                  "start_file": 57,
+                  "end_file": 59,
+                  "page_label": "p.52–54"
+                },
+                {
+                  "section_id": "8a-u4-ug",
+                  "title": "Grammar · Infinitive as object complement",
+                  "start_file": 60,
+                  "end_file": 61,
+                  "page_label": "p.55–56"
+                },
+                {
+                  "section_id": "8a-u4-dl",
+                  "title": "Developing ideas · Digital detox",
+                  "start_file": 62,
+                  "end_file": 64,
+                  "page_label": "p.57–59"
+                },
+                {
+                  "section_id": "8a-u4-dr",
+                  "title": "Reading for writing · The fun they had",
+                  "start_file": 65,
+                  "end_file": 68,
+                  "page_label": "p.60–63"
+                },
+                {
+                  "section_id": "8a-u4-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 69,
+                  "end_file": 70,
+                  "page_label": "p.64–65"
+                }
+              ]
+            },
+            {
+              "section_id": "8a-u5",
+              "code": "Unit 5",
+              "title": "Play by the rules?",
+              "subtitle": "规则意识 · 不定式作目的状语",
+              "start_file": 71,
+              "end_file": 86,
+              "page_label": "p.66–81",
+              "vocab_unit_key": "8-A Unit 5",
+              "linked_vocab_count": 44,
+              "children": [
+                {
+                  "section_id": "8a-u5-so",
+                  "title": "Starting out",
+                  "start_file": 71,
+                  "end_file": 72,
+                  "page_label": "p.66–67"
+                },
+                {
+                  "section_id": "8a-u5-ur",
+                  "title": "Understanding ideas · Rules",
+                  "start_file": 73,
+                  "end_file": 75,
+                  "page_label": "p.68–70"
+                },
+                {
+                  "section_id": "8a-u5-ug",
+                  "title": "Grammar · Infinitive of purpose",
+                  "start_file": 76,
+                  "end_file": 77,
+                  "page_label": "p.71–72"
+                },
+                {
+                  "section_id": "8a-u5-dl",
+                  "title": "Developing ideas · Should rules be broken?",
+                  "start_file": 78,
+                  "end_file": 80,
+                  "page_label": "p.73–75"
+                },
+                {
+                  "section_id": "8a-u5-dr",
+                  "title": "Reading for writing · Are you safe online?",
+                  "start_file": 81,
+                  "end_file": 84,
+                  "page_label": "p.76–79"
+                },
+                {
+                  "section_id": "8a-u5-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 85,
+                  "end_file": 86,
+                  "page_label": "p.80–81"
+                }
+              ]
+            },
+            {
+              "section_id": "8a-u6",
+              "code": "Unit 6",
+              "title": "When disaster strikes",
+              "subtitle": "自然灾害 · 过去进行时",
+              "start_file": 87,
+              "end_file": 102,
+              "page_label": "p.82–97",
+              "vocab_unit_key": "8-A Unit 6",
+              "linked_vocab_count": 39,
+              "children": [
+                {
+                  "section_id": "8a-u6-so",
+                  "title": "Starting out",
+                  "start_file": 87,
+                  "end_file": 88,
+                  "page_label": "p.82–83"
+                },
+                {
+                  "section_id": "8a-u6-ur",
+                  "title": "Understanding ideas · A lost city",
+                  "start_file": 89,
+                  "end_file": 91,
+                  "page_label": "p.84–86"
+                },
+                {
+                  "section_id": "8a-u6-ug",
+                  "title": "Grammar · Past continuous tense",
+                  "start_file": 92,
+                  "end_file": 93,
+                  "page_label": "p.87–88"
+                },
+                {
+                  "section_id": "8a-u6-dl",
+                  "title": "Developing ideas · Disaster warning",
+                  "start_file": 94,
+                  "end_file": 96,
+                  "page_label": "p.89–91"
+                },
+                {
+                  "section_id": "8a-u6-dr",
+                  "title": "Reading for writing · Iron girl",
+                  "start_file": 97,
+                  "end_file": 100,
+                  "page_label": "p.92–95"
+                },
+                {
+                  "section_id": "8a-u6-pr",
+                  "title": "Presenting ideas & Reflection",
+                  "start_file": 101,
+                  "end_file": 102,
+                  "page_label": "p.96–97"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "group": "appendices",
+          "group_label": "Appendices 附录（按原书顺序）",
+          "items": [
+            {
+              "section_id": "8a-app-cover",
+              "code": null,
+              "title": "Appendices 附录总目",
+              "subtitle": null,
+              "start_file": 103,
+              "end_file": 103,
+              "page_label": "p.98",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-phonetics",
+              "code": null,
+              "title": "Phonetics in use（语音练习）",
+              "subtitle": null,
+              "start_file": 104,
+              "end_file": 105,
+              "page_label": "p.99–100",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-comm",
+              "code": null,
+              "title": "Communication bank（交际表达库）",
+              "subtitle": null,
+              "start_file": 106,
+              "end_file": 109,
+              "page_label": "p.101–104",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-notes",
+              "code": null,
+              "title": "Language notes（课文语言注释）",
+              "subtitle": null,
+              "start_file": 110,
+              "end_file": 129,
+              "page_label": "p.105–124",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-grammar",
+              "code": null,
+              "title": "Guide to the language use（语法指南）",
+              "subtitle": null,
+              "start_file": 130,
+              "end_file": 140,
+              "page_label": "p.125–135",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-words",
+              "code": null,
+              "title": "Words and expressions（单元词汇表）",
+              "subtitle": null,
+              "start_file": 141,
+              "end_file": 145,
+              "page_label": "p.136–140",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-proper",
+              "code": null,
+              "title": "Proper nouns（专有名词表）",
+              "subtitle": null,
+              "start_file": 146,
+              "end_file": 147,
+              "page_label": "p.141–142",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-vocab",
+              "code": null,
+              "title": "Vocabulary（A–Z 总词汇表）",
+              "subtitle": null,
+              "start_file": 148,
+              "end_file": 153,
+              "page_label": "p.143–148",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-pron",
+              "code": null,
+              "title": "Pronunciation guide（国际音标指南）",
+              "subtitle": null,
+              "start_file": 154,
+              "end_file": 156,
+              "page_label": "p.149–151",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-app-verbs",
+              "code": null,
+              "title": "Irregular verbs（不规则动词表）",
+              "subtitle": null,
+              "start_file": 157,
+              "end_file": 161,
+              "page_label": "p.152–156",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            }
+          ]
+        },
+        {
+          "group": "back",
+          "group_label": "尾页",
+          "items": [
+            {
+              "section_id": "8a-postscript",
+              "code": null,
+              "title": "后记",
+              "subtitle": null,
+              "start_file": 162,
+              "end_file": 162,
+              "page_label": "后记",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            },
+            {
+              "section_id": "8a-backcover",
+              "code": null,
+              "title": "封底",
+              "subtitle": null,
+              "start_file": 163,
+              "end_file": 163,
+              "page_label": "封底",
+              "vocab_unit_key": null,
+              "linked_vocab_count": 0,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "book_id": "fltrp-8b",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "8-B",
+      "grade": "八年级 下册",
+      "short_label": "八下 · 8B",
+      "stage": "三级+ → 中考过渡枢纽",
+      "edition": null,
+      "status": "planned",
+      "accent": "#7c3aed",
+      "total_pages": 0,
+      "linked_vocab_volume": null,
+      "linked_vocab_count": 0,
+      "summary": "外研社八年级下册新版教材，待上传书页后自动上架。",
+      "page_numbering": null,
+      "assets": null,
+      "toc": []
+    },
+    {
+      "book_id": "fltrp-9a",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "9-A",
+      "grade": "九年级 上册",
+      "short_label": "九上 · 9A",
+      "stage": "四级 · 中考冲刺上册",
+      "edition": null,
+      "status": "planned",
+      "accent": "#d97706",
+      "total_pages": 0,
+      "linked_vocab_volume": null,
+      "linked_vocab_count": 0,
+      "summary": "外研社九年级上册新版教材，待上传书页后自动上架。",
+      "page_numbering": null,
+      "assets": null,
+      "toc": []
+    },
+    {
+      "book_id": "fltrp-9b",
+      "publisher": "外语教学与研究出版社（FLTRP）",
+      "series": "2024新版 义务教育教科书 · 初中英语",
+      "code": "9-B",
+      "grade": "九年级 下册",
+      "short_label": "九下 · 9B",
+      "stage": "四级 · 中考总复习",
+      "edition": null,
+      "status": "planned",
+      "accent": "#dc2626",
+      "total_pages": 0,
+      "linked_vocab_volume": null,
+      "linked_vocab_count": 0,
+      "summary": "外研社九年级下册新版教材，待上传书页后自动上架。",
+      "page_numbering": null,
+      "assets": null,
+      "toc": []
+    }
+  ]
+}

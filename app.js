@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'zk_datahub_v1_state';
+  const BOOK_PROGRESS_KEY = 'zk_datahub_book_progress';
   const THEME_KEY = 'zk_datahub_theme';
   const PAGE_SIZE = 50;
 
@@ -43,6 +44,7 @@
     meta: null,
     blueprint: null,
     qtypesBase: [],
+    booksCatalog: null,
     vocabBase: [],
     qaIssues: null,
     occMap: null,
@@ -58,7 +60,24 @@
     qtypeViewMode: 'rendered', // 'rendered' | 'original'
     qtypeShowPoints: false,
 
-    // View 2: Vocab
+    // View 2: Books Library (书库)
+    bookFilterPublisher: 'all',
+    bookFilterStatus: 'all', // 'all' | 'available' | 'planned'
+    bookActiveId: null,
+    bookSpreads: [],
+    bookSpreadIndex: 0,
+    bookSinglePage: 1,
+    bookTargetFilePage: null,
+    bookViewMode: 'dual', // 'dual' | 'single'
+    bookZoom: 100,
+    bookShowToc: true,
+    bookShowThumbs: false,
+    bookTocSearch: '',
+    bookExpandedSections: {},
+    bookThumbsBuiltFor: null,
+    bookPreloadCache: new Set(),
+
+    // View 3: Vocab
     vocabNode: 'junior_core', // junior_core | all | vol:7-A | vol:7-B | vol:8-A | vol:义务教育主词表 | flag:ocr_unit_anomaly | ...
     vocabUnit: 'all',
     vocabSearch: '',
@@ -66,7 +85,7 @@
     vocabPage: 1,
     vocabSelected: new Set(),
 
-    // View 3: Ops
+    // View 4: Ops
     opsNode: 'audit_summary',
     activeSchema: 'vocab-canonical.schema.json',
   };
@@ -162,6 +181,10 @@
     }
     if (state.qtypesBase.length) {
       document.getElementById('pillQtypeCount').textContent = state.qtypesBase.length;
+    }
+    if (state.booksCatalog && state.booksCatalog.summary) {
+      const el = document.getElementById('pillBookCount');
+      if (el) el.textContent = state.booksCatalog.summary.available_books;
     }
   }
 
@@ -828,7 +851,667 @@
     }
   }
 
-  // ==================== VIEW 2: 中考规范词库 ====================
+  // ==================== VIEW 2: 书库 (可扩展教材数据库 & 单屏仿真阅读) ====================
+  function getBookProgressMap() {
+    try {
+      return JSON.parse(localStorage.getItem(BOOK_PROGRESS_KEY) || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveBookProgress(bookId, filePage) {
+    try {
+      const map = getBookProgressMap();
+      map[bookId] = { filePage, updatedAt: Date.now() };
+      localStorage.setItem(BOOK_PROGRESS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function formatBookFileNum(n) {
+    return String(n).padStart(3, '0');
+  }
+
+  function getBookPageUrl(book, filePage, isThumb = false) {
+    if (!book || !book.assets) return '';
+    const pat = isThumb ? book.assets.thumb_url_pattern : book.assets.page_url_pattern;
+    return pat.replace('{NNN}', formatBookFileNum(filePage));
+  }
+
+  function getBookPageLabel(book, filePage) {
+    if (!book || !filePage) return '';
+    const pn = book.page_numbering || {};
+    if (pn.special_labels && pn.special_labels[String(filePage)]) {
+      return pn.special_labels[String(filePage)];
+    }
+    if (
+      typeof pn.printed_page_offset === 'number' &&
+      filePage >= (pn.printed_page_min_file || 1) &&
+      filePage <= (pn.printed_page_max_file || book.total_pages)
+    ) {
+      return `p.${filePage - pn.printed_page_offset}`;
+    }
+    return `第 ${filePage} 页`;
+  }
+
+  function buildBookSpreads(book) {
+    const spreads = [];
+    const pn = book.page_numbering || {};
+    const frontSingles = new Set(pn.front_single_pages || [1]);
+    const backSingles = new Set(pn.back_single_pages || [book.total_pages]);
+    let p = 1;
+    while (p <= book.total_pages) {
+      if (frontSingles.has(p) || backSingles.has(p)) {
+        spreads.push([p]);
+        p += 1;
+      } else if (p + 1 <= book.total_pages && !backSingles.has(p + 1)) {
+        spreads.push([p, p + 1]);
+        p += 2;
+      } else {
+        spreads.push([p]);
+        p += 1;
+      }
+    }
+    return spreads;
+  }
+
+  function findBookTocContext(book, filePage) {
+    if (!book || !book.toc) return { group: null, item: null, child: null };
+    for (const grp of book.toc) {
+      for (const item of grp.items || []) {
+        const end = item.end_file || item.start_file;
+        if (filePage >= item.start_file && filePage <= end) {
+          let activeChild = null;
+          for (const c of item.children || []) {
+            if (filePage >= c.start_file && filePage <= (c.end_file || c.start_file)) {
+              activeChild = c;
+              break;
+            }
+          }
+          return { group: grp, item, child: activeChild };
+        }
+      }
+    }
+    return { group: null, item: null, child: null };
+  }
+
+  function getActiveBook() {
+    if (!state.booksCatalog || !state.bookActiveId) return null;
+    return (state.booksCatalog.books || []).find((b) => b.book_id === state.bookActiveId) || null;
+  }
+
+  function jumpToVocabFromBook(volumeCode, unitKey = 'all') {
+    if (!volumeCode) return;
+    state.vocabNode = `vol:${volumeCode}`;
+    state.vocabUnit = unitKey || 'all';
+    state.vocabSearch = '';
+    const sEl = document.getElementById('vocabSearch');
+    if (sEl) sEl.value = '';
+    state.vocabPage = 1;
+    state.vocabSelected.clear();
+    switchView('vocab');
+  }
+
+  function parseBookPageJumpInput(book, rawVal) {
+    const val = String(rawVal || '').trim();
+    if (!val || !book) return null;
+    const pn = book.page_numbering || {};
+    const special = pn.special_labels || {};
+    for (const [fp, lbl] of Object.entries(special)) {
+      if (lbl === val || lbl.includes(val)) return Number(fp);
+    }
+    if (val.startsWith('#')) {
+      const n = Number(val.slice(1));
+      if (Number.isFinite(n) && n >= 1 && n <= book.total_pages) return Math.round(n);
+    }
+    const cleanNum = Number(val.replace(/^p\.?\s*/i, ''));
+    if (Number.isFinite(cleanNum)) {
+      if (typeof pn.printed_page_offset === 'number') {
+        const mapped = Math.round(cleanNum) + pn.printed_page_offset;
+        if (mapped >= (pn.printed_page_min_file || 1) && mapped <= (pn.printed_page_max_file || book.total_pages)) {
+          return mapped;
+        }
+      }
+      if (cleanNum >= 1 && cleanNum <= book.total_pages) return Math.round(cleanNum);
+    }
+    return null;
+  }
+
+  function preloadBookNeighbors(book, currentPages) {
+    const minP = Math.min(...currentPages);
+    const maxP = Math.max(...currentPages);
+    const candidates = [maxP + 1, maxP + 2, maxP + 3, maxP + 4, minP - 1, minP - 2];
+    candidates.forEach((p) => {
+      if (p < 1 || p > book.total_pages) return;
+      const url = getBookPageUrl(book, p, false);
+      if (!url || state.bookPreloadCache.has(url)) return;
+      state.bookPreloadCache.add(url);
+      const im = new Image();
+      im.src = url;
+    });
+  }
+
+  function renderBooksView() {
+    const shelfEl = document.getElementById('bookShelfView');
+    const readerEl = document.getElementById('bookReaderView');
+    if (!shelfEl || !readerEl) return;
+
+    if (state.bookActiveId && getActiveBook()) {
+      shelfEl.classList.add('hidden');
+      readerEl.classList.remove('hidden');
+      renderBookReader();
+    } else {
+      state.bookActiveId = null;
+      readerEl.classList.add('hidden');
+      shelfEl.classList.remove('hidden');
+      renderBookShelf();
+    }
+  }
+
+  function renderBookShelf() {
+    const shelfEl = document.getElementById('bookShelfView');
+    const catalog = state.booksCatalog;
+    if (!shelfEl || !catalog) return;
+
+    const books = catalog.books || [];
+    const sum = catalog.summary || {};
+    const publishers = sum.publishers || [];
+    const progMap = getBookProgressMap();
+
+    const filtered = books.filter((b) => {
+      if (state.bookFilterPublisher !== 'all' && b.publisher !== state.bookFilterPublisher) return false;
+      if (state.bookFilterStatus !== 'all' && b.status !== state.bookFilterStatus) return false;
+      return true;
+    });
+
+    const pubPills = publishers.length > 1
+      ? [
+          `<button class="unit-pill ${state.bookFilterPublisher === 'all' ? 'active' : ''}" data-bpub="all">全部出版社 (${books.length})</button>`,
+          ...publishers.map((p) => `<button class="unit-pill ${state.bookFilterPublisher === p ? 'active' : ''}" data-bpub="${esc(p)}">${esc(p)}</button>`),
+        ].join('')
+      : '';
+
+    const cardsHtml = filtered.map((book) => {
+      const isAvail = book.status === 'available';
+      const saved = progMap[book.book_id];
+      const savedLabel = saved && isAvail ? getBookPageLabel(book, saved.filePage) : '';
+      const unitsGrp = (book.toc || []).find((g) => g.group === 'units');
+      const unitChips = unitsGrp ? unitsGrp.items || [] : [];
+      const scopeItem = ((book.toc || []).find((g) => g.group === 'front')?.items || []).find((i) => i.section_id.includes('scope'));
+      const appItem = ((book.toc || []).find((g) => g.group === 'appendices')?.items || [])[0];
+
+      if (isAvail) {
+        return `
+          <article class="book-card available">
+            <div class="book-card-body">
+              <button class="book-cover-btn" data-open-book="${esc(book.book_id)}" data-start-page="${saved ? saved.filePage : 1}" title="打开 ${esc(book.grade)}">
+                <img src="${esc(book.assets.cover_image)}" alt="${esc(book.grade)} 封面" />
+              </button>
+              <div class="book-info">
+                <div class="book-badges">
+                  <span class="book-code-pill" style="background:${esc(book.accent || 'var(--primary)')};">${esc(book.code)}</span>
+                  <span class="tag-chip ok">已上架 · ${book.total_pages}页</span>
+                  ${book.linked_vocab_count ? `<button class="tag-chip info" style="cursor:pointer;" data-book-vocab-vol="${esc(book.linked_vocab_volume)}" title="查看本册规范词库">关联 ${book.linked_vocab_count} 词</button>` : ''}
+                </div>
+                <div>
+                  <h3 class="book-card-title">${esc(book.publisher.includes('外语教学与研究') ? '外研社' : book.publisher)} · ${esc(book.grade)}</h3>
+                  <div class="book-card-stage">${esc(book.stage || '')}</div>
+                </div>
+                <p class="book-card-summary">${esc(book.summary || '')}</p>
+              </div>
+            </div>
+
+            ${unitChips.length ? `
+              <div class="book-quick-units">
+                <div class="book-quick-label">快速直达单元 / 目录：</div>
+                <div class="book-quick-chips">
+                  ${scopeItem ? `<button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${scopeItem.start_file}">目录</button>` : ''}
+                  ${unitChips.map((u) => `
+                    <button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${u.start_file}" title="${esc(u.title)} (${esc(u.page_label || '')}) · ${u.linked_vocab_count} 词">${esc(u.code || u.title)}</button>
+                  `).join('')}
+                  ${appItem ? `<button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${appItem.start_file}">附录</button>` : ''}
+                </div>
+              </div>` : ''}
+
+            <div class="book-card-foot">
+              <button class="book-link-muted" data-open-book="${esc(book.book_id)}" data-start-page="1">从封面开始</button>
+              <button class="btn btn-primary btn-sm" data-open-book="${esc(book.book_id)}" data-start-page="${saved ? saved.filePage : 1}">
+                ${savedLabel ? `继续阅读 (${esc(savedLabel)}) →` : '📖 打开电子课本 →'}
+              </button>
+            </div>
+          </article>`;
+      }
+
+      return `
+        <article class="book-card planned">
+          <div class="book-card-body">
+            <div class="book-spine-placeholder" style="background:linear-gradient(155deg, ${esc(book.accent || '#64748b')}cc 0%, ${esc(book.accent || '#64748b')}88 100%);">
+              <div class="mono" style="font-size:9.5px;opacity:0.9;">FLTRP 2024</div>
+              <div>
+                <div style="font-size:15px;font-weight:800;letter-spacing:0.06em;">英 语</div>
+                <div style="font-size:11px;font-weight:600;opacity:0.95;margin-top:2px;">${esc(book.grade)}</div>
+              </div>
+              <div class="mono" style="font-size:10px;background:rgba(0,0,0,0.2);border-radius:4px;padding:2px 0;">${esc(book.code)}</div>
+            </div>
+            <div class="book-info">
+              <div class="book-badges">
+                <span class="tag-chip muted mono">${esc(book.code)}</span>
+                <span class="tag-chip muted">待上架</span>
+                ${book.linked_vocab_count ? `<button class="tag-chip info" style="cursor:pointer;" data-book-vocab-vol="${esc(book.linked_vocab_volume)}" title="词库已就绪，点击查看">词库 ${book.linked_vocab_count} 词 →</button>` : ''}
+              </div>
+              <div>
+                <h3 class="book-card-title">${esc(book.publisher.includes('外语教学与研究') ? '外研社' : book.publisher)} · ${esc(book.grade)}</h3>
+                <div class="book-card-stage">${esc(book.stage || '')}</div>
+              </div>
+              <p class="book-card-summary">${esc(book.summary || '')}</p>
+            </div>
+          </div>
+          <div class="book-card-foot">
+            <span style="font-size:11.5px;color:var(--muted-foreground);">新增书目后接入 registry.json 自动上架</span>
+            <span class="mono" style="font-size:11px;color:var(--muted-foreground);">规划书目</span>
+          </div>
+        </article>`;
+    }).join('');
+
+    shelfEl.innerHTML = `
+      <div class="books-shelf-head">
+        <div>
+          <div class="books-shelf-title-wrap">
+            <h2 class="books-shelf-title">📖 教材与读本书库</h2>
+            <span class="tag-chip ok">已上架 ${sum.available_books || 0} / ${sum.total_books || 0} 册</span>
+            <span class="tag-chip muted mono">${sum.total_pages_indexed || 0} 页 · ${sum.total_sections_indexed || 0} 章节已入库</span>
+          </div>
+          <div class="books-shelf-sub">统一书库数据库底座（books / book_sections / book_pages）· 已自动关联规范词库，后续新书目按标准契约接入即可平滑扩展</div>
+        </div>
+        <div class="books-filter-bar">
+          ${pubPills}
+          <button class="unit-pill ${state.bookFilterStatus === 'all' ? 'active' : ''}" data-bstat="all">全部 (${books.length})</button>
+          <button class="unit-pill ${state.bookFilterStatus === 'available' ? 'active' : ''}" data-bstat="available">已上架 (${sum.available_books || 0})</button>
+          <button class="unit-pill ${state.bookFilterStatus === 'planned' ? 'active' : ''}" data-bstat="planned">待上架 (${sum.planned_books || 0})</button>
+          <button class="btn btn-sm" id="btnOpenBookSchema">书库 Schema / 导出 →</button>
+        </div>
+      </div>
+
+      <div class="books-grid">${cardsHtml || '<div style="padding:32px;color:var(--muted-foreground);">当前筛选下暂无书目</div>'}</div>
+    `;
+
+    const schemaBtn = document.getElementById('btnOpenBookSchema');
+    if (schemaBtn) {
+      schemaBtn.addEventListener('click', () => {
+        state.opsNode = 'sqlite_schema';
+        state.activeSchema = 'book.schema.json';
+        switchView('ops');
+      });
+    }
+  }
+
+  function openBookReader(bookId, startFilePage = null) {
+    if (!state.booksCatalog) return;
+    const book = (state.booksCatalog.books || []).find((b) => b.book_id === bookId && b.status === 'available');
+    if (!book) return;
+
+    state.bookActiveId = book.book_id;
+    state.bookSpreads = buildBookSpreads(book);
+    state.bookZoom = 100;
+    state.bookTocSearch = '';
+    state.bookThumbsBuiltFor = null;
+
+    const saved = getBookProgressMap()[book.book_id];
+    const targetPage = Math.max(1, Math.min(book.total_pages, Number(startFilePage || (saved && saved.filePage) || 1)));
+    state.bookSinglePage = targetPage;
+    state.bookSpreadIndex = Math.max(0, state.bookSpreads.findIndex((sp) => sp.includes(targetPage)));
+    state.bookTargetFilePage = targetPage;
+
+    const ctx = findBookTocContext(book, targetPage);
+    if (ctx.item && ctx.item.children && ctx.item.children.length) {
+      state.bookExpandedSections[ctx.item.section_id] = true;
+    }
+
+    renderBooksView();
+  }
+
+  function jumpToBookFilePage(filePage, highlight = true) {
+    const book = getActiveBook();
+    if (!book) return;
+    const p = Math.max(1, Math.min(book.total_pages, Number(filePage) || 1));
+    state.bookSinglePage = p;
+    const idx = state.bookSpreads.findIndex((sp) => sp.includes(p));
+    if (idx >= 0) state.bookSpreadIndex = idx;
+    state.bookTargetFilePage = highlight ? p : null;
+
+    const ctx = findBookTocContext(book, p);
+    if (ctx.item && ctx.item.children && ctx.item.children.length) {
+      state.bookExpandedSections[ctx.item.section_id] = true;
+    }
+    renderBookReader();
+  }
+
+  function stepBookPage(delta) {
+    const book = getActiveBook();
+    if (!book) return;
+    if (state.bookViewMode === 'dual') {
+      const nextIdx = state.bookSpreadIndex + delta;
+      if (nextIdx < 0 || nextIdx >= state.bookSpreads.length) return;
+      state.bookSpreadIndex = nextIdx;
+      state.bookSinglePage = state.bookSpreads[nextIdx][0];
+    } else {
+      const nextPage = state.bookSinglePage + delta;
+      if (nextPage < 1 || nextPage > book.total_pages) return;
+      state.bookSinglePage = nextPage;
+      const idx = state.bookSpreads.findIndex((sp) => sp.includes(nextPage));
+      if (idx >= 0) state.bookSpreadIndex = idx;
+    }
+    state.bookTargetFilePage = null;
+
+    const ctx = findBookTocContext(book, state.bookSinglePage);
+    if (ctx.item && ctx.item.children && ctx.item.children.length) {
+      state.bookExpandedSections[ctx.item.section_id] = true;
+    }
+    renderBookReader();
+  }
+
+  function renderBookTocTree(book, activePages) {
+    const q = (state.bookTocSearch || '').trim().toLowerCase();
+    return (book.toc || []).map((grp) => {
+      const itemsHtml = (grp.items || []).map((item) => {
+        const end = item.end_file || item.start_file;
+        const isCurrent = activePages.some((p) => p >= item.start_file && p <= end);
+        const children = item.children || [];
+        const matchParent = !q || `${item.code || ''} ${item.title || ''} ${item.subtitle || ''} ${item.page_label || ''}`.toLowerCase().includes(q);
+        const matchingChildren = children.filter((c) => !q || `${c.title || ''} ${c.page_label || ''}`.toLowerCase().includes(q));
+        if (!matchParent && !matchingChildren.length) return '';
+
+        const isExpanded = !!q || !!state.bookExpandedSections[item.section_id] || isCurrent;
+        const displayChildren = q && !matchParent ? matchingChildren : children;
+
+        return `
+          <div class="book-toc-item ${isCurrent ? 'active' : ''}">
+            <div class="book-toc-row">
+              ${children.length
+                ? `<button class="book-toc-toggle" data-btoc-toggle="${esc(item.section_id)}" title="展开/收起小节">${isExpanded ? '▾' : '▸'}</button>`
+                : `<span class="book-toc-toggle" style="pointer-events:none;">•</span>`}
+              <button class="book-toc-jump" data-btoc-jump="${item.start_file}">
+                <div class="book-toc-jump-top">
+                  <span class="book-toc-label">${item.code ? `<span class="mono" style="margin-right:4px;">${esc(item.code)}</span>` : ''}${esc(item.title)}</span>
+                  <span class="book-toc-pg">${esc(item.page_label || '')}</span>
+                </div>
+                ${item.subtitle ? `<div class="book-toc-sub">${esc(item.subtitle)}</div>` : ''}
+              </button>
+              ${item.vocab_unit_key && item.linked_vocab_count
+                ? `<button class="book-toc-vocab-btn" data-book-vocab-vol="${esc(book.code)}" data-book-vocab-unit="${esc(item.vocab_unit_key)}" title="查看 ${esc(item.vocab_unit_key)} 关联词库">${item.linked_vocab_count}词</button>`
+                : ''}
+            </div>
+            ${children.length && isExpanded ? `
+              <div class="book-toc-children">
+                ${displayChildren.map((c) => {
+                  const cActive = activePages.some((p) => p >= c.start_file && p <= (c.end_file || c.start_file));
+                  return `
+                    <button class="book-toc-child-btn ${cActive ? 'active' : ''}" data-btoc-jump="${c.start_file}">
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.title)}</span>
+                      <span class="book-toc-pg">${esc(c.page_label || '')}</span>
+                    </button>`;
+                }).join('')}
+              </div>` : ''}
+          </div>`;
+      }).filter(Boolean).join('');
+
+      if (!itemsHtml) return '';
+      return `
+        <div>
+          <div class="book-toc-grp-title">${esc(grp.group_label)}</div>
+          <div style="display:flex;flex-direction:column;gap:2px;">${itemsHtml}</div>
+        </div>`;
+    }).filter(Boolean).join('') || `<div style="padding:24px;text-align:center;color:var(--muted-foreground);font-size:12px;">未找到匹配章节</div>`;
+  }
+
+  function renderBookReader() {
+    const book = getActiveBook();
+    const shell = document.getElementById('bookReaderView');
+    if (!book || !shell) return;
+
+    const pagesToShow = state.bookViewMode === 'dual'
+      ? (state.bookSpreads[state.bookSpreadIndex] || [1])
+      : [state.bookSinglePage];
+    const primaryPage = pagesToShow[0];
+    saveBookProgress(book.book_id, primaryPage);
+
+    const ctx = findBookTocContext(book, primaryPage);
+    const chapText = ctx.item
+      ? (ctx.item.code ? `${ctx.item.code} ${ctx.item.title}` : ctx.item.title) + (ctx.child ? ` · ${ctx.child.title}` : '')
+      : getBookPageLabel(book, primaryPage);
+
+    const labelRange = pagesToShow.length === 2
+      ? `${getBookPageLabel(book, pagesToShow[0])} – ${getBookPageLabel(book, pagesToShow[1])}`
+      : getBookPageLabel(book, pagesToShow[0]);
+    const fileRange = pagesToShow.length === 2
+      ? `第 ${pagesToShow[0]}–${pagesToShow[1]} / ${book.total_pages} 页`
+      : `第 ${pagesToShow[0]} / ${book.total_pages} 页`;
+
+    const pct = Math.round((primaryPage / book.total_pages) * 100);
+    const atStart = state.bookViewMode === 'dual' ? state.bookSpreadIndex <= 0 : state.bookSinglePage <= 1;
+    const atEnd = state.bookViewMode === 'dual' ? state.bookSpreadIndex >= state.bookSpreads.length - 1 : state.bookSinglePage >= book.total_pages;
+
+    const unitVocabBtn = ctx.item && ctx.item.vocab_unit_key && ctx.item.linked_vocab_count
+      ? `<button class="btn btn-ok btn-sm" data-book-vocab-vol="${esc(book.code)}" data-book-vocab-unit="${esc(ctx.item.vocab_unit_key)}">📚 ${esc(ctx.item.code)} 词库 (${ctx.item.linked_vocab_count}词)</button>`
+      : (book.linked_vocab_count
+        ? `<button class="btn btn-sm" data-book-vocab-vol="${esc(book.code)}">📚 本册词库 (${book.linked_vocab_count}词)</button>`
+        : '');
+
+    // Build shell structure once per open, or update cleanly
+    const needsShellInit = shell.dataset.bookId !== book.book_id;
+    if (needsShellInit) {
+      shell.dataset.bookId = book.book_id;
+      shell.innerHTML = `
+        <aside id="bookTocSidebar" class="book-toc-sidebar">
+          <div class="book-toc-head">
+            <div class="book-toc-head-top">
+              <button id="btnBookBackShelf" class="btn btn-sm">← 返回书库</button>
+              <span id="bookTocProgress" class="mono" style="font-size:11px;color:var(--muted-foreground);"></span>
+            </div>
+            <input id="bookTocSearch" class="input" type="search" placeholder="筛选目录 / Unit / 附录..." style="width:100%;padding:5px 8px;font-size:12px;" />
+          </div>
+          <div id="bookTocTree" class="book-toc-tree"></div>
+        </aside>
+
+        <div class="book-reader-main">
+          <div class="book-reader-toolbar">
+            <div class="book-reader-tb-left">
+              <button id="btnBookToggleToc" class="btn btn-sm" title="显示/隐藏目录">目录</button>
+              <strong id="bookReaderTitle" style="font-size:13px;"></strong>
+              <span id="bookReaderChapter" class="book-chapter-pill"></span>
+            </div>
+            <div class="book-reader-tb-right">
+              <span id="bookUnitVocabMount"></span>
+              <div class="seg-2" style="width:128px;padding:2px;">
+                <button id="btnBookDual" style="padding:3px 6px;font-size:11.5px;">双页对开</button>
+                <button id="btnBookSingle" style="padding:3px 6px;font-size:11.5px;">单页</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button id="btnBookZoomOut" class="btn btn-sm" title="缩小">−</button>
+                <button id="btnBookZoomReset" class="btn btn-sm mono" title="重置适配">适配</button>
+                <button id="btnBookZoomIn" class="btn btn-sm" title="放大">+</button>
+              </div>
+              <input id="bookPageJumpInput" class="input book-page-jump" type="text" title="输入印刷页码(如 12 或 p.12)或文件页(#18)回车跳转" />
+              <button id="btnBookToggleThumbs" class="btn btn-sm">缩略图</button>
+            </div>
+          </div>
+
+          <div class="book-stage-wrap">
+            <button id="btnStagePrev" class="book-stage-nav-btn prev" title="上一页 (←)">‹</button>
+            <button id="btnStageNext" class="book-stage-nav-btn next" title="下一页 (→)">›</button>
+            <div id="bookStageViewport" class="book-stage-viewport"></div>
+          </div>
+
+          <div id="bookThumbStripWrap" class="book-thumb-strip-wrap hidden">
+            <div id="bookThumbStrip" class="book-thumb-strip"></div>
+          </div>
+
+          <div class="book-reader-foot">
+            <span id="bookFootLeft"></span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="btnBookPrev" class="btn btn-sm">← 上一页</button>
+              <span id="bookFootCounter" class="mono"></span>
+              <button id="btnBookNext" class="btn btn-sm">下一页 →</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnBookBackShelf').addEventListener('click', () => {
+        state.bookActiveId = null;
+        shell.dataset.bookId = '';
+        renderBooksView();
+      });
+      document.getElementById('btnBookToggleToc').addEventListener('click', () => {
+        state.bookShowToc = !state.bookShowToc;
+        renderBookReader();
+      });
+      document.getElementById('btnBookDual').addEventListener('click', () => {
+        state.bookViewMode = 'dual';
+        const idx = state.bookSpreads.findIndex((sp) => sp.includes(state.bookSinglePage));
+        if (idx >= 0) state.bookSpreadIndex = idx;
+        renderBookReader();
+      });
+      document.getElementById('btnBookSingle').addEventListener('click', () => {
+        state.bookViewMode = 'single';
+        state.bookSinglePage = (state.bookSpreads[state.bookSpreadIndex] || [1])[0];
+        renderBookReader();
+      });
+      document.getElementById('btnBookZoomOut').addEventListener('click', () => {
+        state.bookZoom = Math.max(70, state.bookZoom - 20);
+        renderBookReader();
+      });
+      document.getElementById('btnBookZoomReset').addEventListener('click', () => {
+        state.bookZoom = 100;
+        renderBookReader();
+      });
+      document.getElementById('btnBookZoomIn').addEventListener('click', () => {
+        state.bookZoom = Math.min(200, state.bookZoom + 20);
+        renderBookReader();
+      });
+      document.getElementById('btnBookToggleThumbs').addEventListener('click', () => {
+        state.bookShowThumbs = !state.bookShowThumbs;
+        renderBookReader();
+      });
+      document.getElementById('btnBookPrev').addEventListener('click', () => stepBookPage(-1));
+      document.getElementById('btnBookNext').addEventListener('click', () => stepBookPage(1));
+      document.getElementById('btnStagePrev').addEventListener('click', () => stepBookPage(-1));
+      document.getElementById('btnStageNext').addEventListener('click', () => stepBookPage(1));
+
+      document.getElementById('bookTocSearch').addEventListener('input', (e) => {
+        state.bookTocSearch = e.target.value;
+        const activeBook = getActiveBook();
+        if (!activeBook) return;
+        const curPages = state.bookViewMode === 'dual' ? (state.bookSpreads[state.bookSpreadIndex] || [1]) : [state.bookSinglePage];
+        document.getElementById('bookTocTree').innerHTML = renderBookTocTree(activeBook, curPages);
+      });
+
+      document.getElementById('bookPageJumpInput').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const activeBook = getActiveBook();
+        const fp = parseBookPageJumpInput(activeBook, e.target.value);
+        if (fp) {
+          jumpToBookFilePage(fp, true);
+          e.target.blur();
+        } else {
+          showToast('未识别页码，请输入如 12、p.12、#18 或 封面/目录');
+        }
+      });
+    }
+
+    // Update dynamic parts
+    document.getElementById('bookTocSidebar').classList.toggle('hidden', !state.bookShowToc);
+    document.getElementById('btnBookToggleToc').classList.toggle('btn-primary', state.bookShowToc);
+    document.getElementById('btnBookToggleThumbs').classList.toggle('btn-primary', state.bookShowThumbs);
+    document.getElementById('btnBookDual').classList.toggle('active', state.bookViewMode === 'dual');
+    document.getElementById('btnBookSingle').classList.toggle('active', state.bookViewMode === 'single');
+    document.getElementById('btnBookZoomReset').textContent = state.bookZoom === 100 ? '适配' : `${state.bookZoom}%`;
+
+    document.getElementById('bookReaderTitle').textContent = `${book.code} · ${book.grade}`;
+    document.getElementById('bookReaderChapter').textContent = chapText;
+    document.getElementById('bookUnitVocabMount').innerHTML = unitVocabBtn;
+    document.getElementById('bookTocProgress').textContent = `${primaryPage}/${book.total_pages} (${pct}%)`;
+    document.getElementById('bookFootLeft').textContent = `${chapText} · 支持键盘 ← / → 翻页 · 点击书页放大`;
+    document.getElementById('bookFootCounter').textContent = `${labelRange} · ${fileRange}`;
+
+    const jumpEl = document.getElementById('bookPageJumpInput');
+    if (document.activeElement !== jumpEl) {
+      jumpEl.value = getBookPageLabel(book, primaryPage);
+    }
+
+    ['btnBookPrev', 'btnStagePrev'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = atStart; });
+    ['btnBookNext', 'btnStageNext'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = atEnd; });
+
+    document.getElementById('bookTocTree').innerHTML = renderBookTocTree(book, pagesToShow);
+
+    // Thumbnail strip
+    const thumbWrap = document.getElementById('bookThumbStripWrap');
+    const thumbStrip = document.getElementById('bookThumbStrip');
+    thumbWrap.classList.toggle('hidden', !state.bookShowThumbs);
+    if (state.bookShowThumbs) {
+      if (state.bookThumbsBuiltFor !== book.book_id) {
+        const parts = [];
+        for (let p = 1; p <= book.total_pages; p++) {
+          const lbl = getBookPageLabel(book, p);
+          parts.push(`
+            <button class="book-thumb-btn" data-bthumb="${p}" title="第 ${p} 页 (${esc(lbl)})">
+              <img src="${esc(getBookPageUrl(book, p, true))}" alt="${esc(lbl)}" loading="lazy" />
+              <div class="book-thumb-lbl">${esc(lbl)}</div>
+            </button>`);
+        }
+        thumbStrip.innerHTML = parts.join('');
+        state.bookThumbsBuiltFor = book.book_id;
+      }
+      const activeSet = new Set(pagesToShow);
+      let firstActive = null;
+      thumbStrip.querySelectorAll('[data-bthumb]').forEach((btn) => {
+        const on = activeSet.has(Number(btn.dataset.bthumb));
+        btn.classList.toggle('active', on);
+        if (on && !firstActive) firstActive = btn;
+      });
+      if (firstActive) firstActive.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    // Render pages with crisp aspect-ratio fit inside viewport
+    const paintSpread = () => {
+      const viewport = document.getElementById('bookStageViewport');
+      if (!viewport) return;
+      const availH = Math.max(260, viewport.clientHeight - 52);
+      const availW = Math.max(260, viewport.clientWidth - 96);
+      const ratio = 1093 / 1536;
+      const isDual = pagesToShow.length === 2;
+      const maxHByW = (isDual ? availW / 2 : availW) / ratio;
+      const baseH = Math.floor(Math.min(availH, maxHByW));
+      const finalH = Math.round(baseH * (state.bookZoom / 100));
+      const finalW = Math.round(finalH * ratio);
+
+      viewport.classList.toggle('zoomed', state.bookZoom > 105);
+      viewport.innerHTML = `
+        <div class="book-spread-frame ${isDual ? 'dual' : ''}">
+          ${pagesToShow.map((fp) => {
+            const isTarget = state.bookTargetFilePage === fp && isDual;
+            const sideTitle = getBookPageLabel(book, fp);
+            return `
+              <div class="book-page-slot ${isTarget ? 'is-target' : ''}" style="width:${finalW}px;height:${finalH}px;" title="${esc(sideTitle)} · 点击放大">
+                <img data-book-lightbox="${esc(getBookPageUrl(book, fp, false))}" src="${esc(getBookPageUrl(book, fp, false))}" alt="${esc(book.grade)} ${esc(sideTitle)}" />
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="book-page-captions">
+          ${pagesToShow.map((fp, idx) => `
+            <span>${isDual ? (idx === 0 ? '左页 · ' : '右页 · ') : ''}<strong style="color:var(--foreground);">${esc(getBookPageLabel(book, fp))}</strong> <span style="opacity:0.65;">(#${fp})</span></span>
+          `).join('')}
+        </div>`;
+    };
+
+    paintSpread();
+    if (needsShellInit) {
+      requestAnimationFrame(paintSpread);
+    }
+    preloadBookNeighbors(book, pagesToShow);
+  }
+
+  // ==================== VIEW 3: 中考规范词库 ====================
   function getVocabBaseByNode(all, node) {
     if (node === 'junior_core') return all.filter((w) => w.in_junior_core && w.qa_status !== 'excluded');
     if (node === 'all') return all;
@@ -1194,14 +1877,15 @@
       const coreCnt = vocab.filter((w) => w.in_junior_core && w.qa_status !== 'excluded').length;
       const verifiedCnt = vocab.filter((w) => w.qa_status === 'verified' || w.qa_status === 'clean').length;
       const reviewCnt = vocab.filter((w) => w.qa_status === 'needs_review').length;
+      const bSum = (state.booksCatalog && state.booksCatalog.summary) || { available_books: 0, total_books: 0, total_pages_indexed: 0, total_sections_indexed: 0 };
 
       stage.innerHTML = `
         <div class="ops-inner">
           <div class="kpi-strip">
             <div class="kpi-mini"><div class="kpi-mini-label">规范词库主键</div><div class="kpi-mini-val">${vocab.length}</div><div class="kpi-mini-sub">原 2,674 行归并 · 初中核心 ${coreCnt}</div></div>
-            <div class="kpi-mini"><div class="kpi-mini-label">已核验 / 待复核</div><div class="kpi-mini-val">${verifiedCnt} / ${reviewCnt}</div><div class="kpi-mini-sub">支持工作台一键批量清洗</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">书库资源（可扩展）</div><div class="kpi-mini-val">${bSum.available_books} <span style="font-size:12px;font-weight:500;">/ ${bSum.total_books} 册</span></div><div class="kpi-mini-sub">${bSum.total_pages_indexed} 页 · ${bSum.total_sections_indexed} 章节已入库</div></div>
             <div class="kpi-mini"><div class="kpi-mini-label">中考全卷题型（120分）</div><div class="kpi-mini-val">${qtypes.length} <span style="font-size:12px;font-weight:500;">题型</span></div><div class="kpi-mini-sub">佛山听说 3（30分）· 广东笔试 7（90分）</div></div>
-            <div class="kpi-mini"><div class="kpi-mini-label">ETL 自动修复</div><div class="kpi-mini-val">${(state.meta.summary.etl_fixes.rows_pos_normalized + state.meta.summary.etl_fixes.rows_phonetic_fixed).toLocaleString()}</div><div class="kpi-mini-sub">词性 36→16 · 音标空格 188</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">词库已核验 / 待复核</div><div class="kpi-mini-val">${verifiedCnt} / ${reviewCnt}</div><div class="kpi-mini-sub">支持工作台一键批量清洗</div></div>
           </div>
 
           <div class="ops-card">
@@ -1263,6 +1947,7 @@
             </div>`).join('')}
         </div>`;
     } else if (state.opsNode === 'export_data') {
+      const bSum = (state.booksCatalog && state.booksCatalog.summary) || { available_books: 0, total_books: 0, total_pages_indexed: 0, total_sections_indexed: 0 };
       stage.innerHTML = `
         <div class="ops-inner">
           <div class="ops-card">
@@ -1291,6 +1976,15 @@
               <a class="btn" href="./data/db/exam_blueprint.json" download>下载 120 分蓝图 JSON</a>
             </div>
           </div>
+
+          <div class="ops-card">
+            <h3>3. 导出书库结构化目录与页码索引（books.json）</h3>
+            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节与 ${bSum.total_pages_indexed} 页索引，关联规范词库），后续新书目按 <code>book.schema.json</code> 注册即可无缝扩展。</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <a class="btn btn-primary" href="./data/db/books.json" download>下载书库 JSON (books.json)</a>
+              <a class="btn" href="./schema/book.schema.json" download>下载书库 Schema 契约</a>
+            </div>
+          </div>
         </div>`;
 
       document.getElementById('btnExpVocabJson').addEventListener('click', () => exportVocab('json'));
@@ -1301,15 +1995,16 @@
         <div class="ops-inner">
           <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h3>SQLite 单文件关系数据库（含二期历年真题预留表）</h3>
-              <p>含 5 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules）+ 3 张二期预留表（exam_papers / exam_items / item_vocab_links）</p>
+              <h3>SQLite 单文件关系数据库（含书库 + 题型 + 词库 + 二期真题预留表）</h3>
+              <p>含 8 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / <strong>books / book_sections / book_pages</strong>）+ 3 张二期预留表（exam_papers / exam_items / item_vocab_links）</p>
             </div>
             <a class="btn btn-primary" href="./data/db/zhongkao_resources.sqlite" download>下载 zhongkao_resources.sqlite</a>
           </div>
           <div class="ops-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <h3>JSON Schema 契约协议</h3>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="unit-pill ${state.activeSchema === 'book.schema.json' ? 'active' : ''}" data-schema="book.schema.json">book (书库)</button>
                 <button class="unit-pill ${state.activeSchema === 'vocab-canonical.schema.json' ? 'active' : ''}" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
                 <button class="unit-pill ${state.activeSchema === 'question-type.schema.json' ? 'active' : ''}" data-schema="question-type.schema.json">question-type</button>
                 <button class="unit-pill ${state.activeSchema === 'exam-paper.schema.json' ? 'active' : ''}" data-schema="exam-paper.schema.json">exam-paper (二期真题)</button>
@@ -1469,6 +2164,7 @@
     document.querySelectorAll('.nav-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${v}`));
     if (v === 'qtypes') renderQtypesView();
+    if (v === 'books') renderBooksView();
     if (v === 'vocab') renderVocabView();
     if (v === 'ops') renderOpsView();
   }
@@ -1496,6 +2192,54 @@
         renderQtypesView();
         return;
       }
+      // Books Shelf & Reader delegated clicks
+      const ob = e.target.closest('[data-open-book]');
+      if (ob) {
+        openBookReader(ob.dataset.openBook, Number(ob.dataset.startPage || 1));
+        return;
+      }
+      const bpub = e.target.closest('[data-bpub]');
+      if (bpub) {
+        state.bookFilterPublisher = bpub.dataset.bpub;
+        renderBookShelf();
+        return;
+      }
+      const bstat = e.target.closest('[data-bstat]');
+      if (bstat) {
+        state.bookFilterStatus = bstat.dataset.bstat;
+        renderBookShelf();
+        return;
+      }
+      const bvv = e.target.closest('[data-book-vocab-vol]');
+      if (bvv) {
+        e.stopPropagation();
+        jumpToVocabFromBook(bvv.dataset.bookVocabVol, bvv.dataset.bookVocabUnit || 'all');
+        return;
+      }
+      const btog = e.target.closest('[data-btoc-toggle]');
+      if (btog) {
+        e.stopPropagation();
+        const sid = btog.dataset.btocToggle;
+        state.bookExpandedSections[sid] = !state.bookExpandedSections[sid];
+        renderBookReader();
+        return;
+      }
+      const bjump = e.target.closest('[data-btoc-jump]');
+      if (bjump) {
+        jumpToBookFilePage(Number(bjump.dataset.btocJump), true);
+        return;
+      }
+      const bth = e.target.closest('[data-bthumb]');
+      if (bth) {
+        jumpToBookFilePage(Number(bth.dataset.bthumb), true);
+        return;
+      }
+      const blb = e.target.closest('[data-book-lightbox]');
+      if (blb) {
+        openLightbox(blb.dataset.bookLightbox);
+        return;
+      }
+
       const vn = e.target.closest('[data-vnode]');
       if (vn) {
         state.vocabNode = vn.dataset.vnode;
@@ -1555,22 +2299,35 @@
       }
     });
 
-    // Keyboard ← / → switching across ALL 10 exam types in sequence
+    // Keyboard ← / → switching in Qtypes & Book Reader
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDrawer();
         document.getElementById('imageLightbox').classList.remove('open');
         return;
       }
-      if (state.activeView !== 'qtypes') return;
       if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+      if (state.activeView === 'qtypes') {
         const items = getAllQtypes();
         if (!items.length) return;
         const idx = items.findIndex((x) => x.id === state.qtypeSelectedId);
         const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
         state.qtypeSelectedId = items[nextIdx].id;
         renderQtypesView();
+      } else if (state.activeView === 'books' && state.bookActiveId) {
+        e.preventDefault();
+        stepBookPage(e.key === 'ArrowRight' ? 1 : -1);
+      }
+    });
+
+    // Refit book spread smoothly on viewport resize
+    let resizeTmr = null;
+    window.addEventListener('resize', () => {
+      if (state.activeView === 'books' && state.bookActiveId) {
+        clearTimeout(resizeTmr);
+        resizeTmr = setTimeout(() => renderBookReader(), 100);
       }
     });
 
@@ -1639,16 +2396,18 @@
     bindEvents();
 
     try {
-      const [meta, blueprint, qtypes, vocab, qaIssues] = await Promise.all([
+      const [meta, blueprint, qtypes, booksCatalog, vocab, qaIssues] = await Promise.all([
         fetch('./data/db/meta.json').then((r) => r.json()),
         fetch('./data/db/exam_blueprint.json').then((r) => r.json()),
         fetch('./data/db/question_types.json').then((r) => r.json()),
+        fetch('./data/db/books.json').then((r) => r.json()),
         fetch('./data/db/vocab_canonical.json').then((r) => r.json()),
         fetch('./data/db/qa_issues.json').then((r) => r.json()),
       ]);
       state.meta = meta;
       state.blueprint = blueprint;
       state.qtypesBase = qtypes;
+      state.booksCatalog = booksCatalog;
       state.vocabBase = vocab;
       state.qaIssues = qaIssues;
 

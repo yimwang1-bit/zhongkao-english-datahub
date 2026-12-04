@@ -27,6 +27,9 @@
         <button id="navQtypes" class="nav-pill active" data-view="qtypes">
           🧩 中考全卷题型 <span id="pillQtypeCount" class="pill-num">10</span>
         </button>
+        <button id="navBooks" class="nav-pill" data-view="books">
+          📖 书库 <span id="pillBookCount" class="pill-num">1</span>
+        </button>
         <button id="navVocab" class="nav-pill" data-view="vocab">
           📚 中考规范词库 <span id="pillVocabCount" class="pill-num">1349</span>
         </button>
@@ -56,7 +59,15 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: 中考规范词库 (单屏左树右表工作台) ==================== -->
+    <!-- ==================== VIEW 2: 书库 (可扩展教材数据库 · 书架 / 单屏仿真阅读) ==================== -->
+    <section id="view-books" class="view-panel">
+      <div class="studio-frame">
+        <div id="bookShelfView" class="books-shelf-wrap"></div>
+        <div id="bookReaderView" class="books-reader-shell hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 中考规范词库 (单屏左树右表工作台) ==================== -->
     <section id="view-vocab" class="view-panel">
       <div class="studio-frame">
         <!-- Left Directory Tree (范围 / 册次 / 清洗队列) -->

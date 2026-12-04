@@ -35,6 +35,7 @@ REPO_ROOT = Path("/home/antigravity/yimwang1-bit/zhongkao-english-datahub")
 SOURCE_HUB = Path("/home/antigravity/yimwang1-bit/zhongkao-english-hub")
 SOURCE_QTYPES = SOURCE_HUB / "data/taxonomy/question-types.json"
 SOURCE_XLSX = Path("/home/antigravity/upload/FLTRP-2024-及义务教育主词表.xlsx")
+SOURCE_BOOK_REGISTRY = REPO_ROOT / "data/books/registry.json"
 
 DB_DIR = REPO_ROOT / "data/db"
 SCHEMA_DIR = REPO_ROOT / "schema"
@@ -1278,12 +1279,234 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
     return {"generated_at": datetime.now(timezone.utc).isoformat(), "rules": rules}
 
 
+def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dict]]:
+    """
+    Build normalized, extensible Textbook Library (书库) database from data/books/registry.json.
+    Supports multiple publishers/series/grades and automatically computes relational vocab counts
+    at both book (volume) and unit levels.
+    """
+    raw = json.loads(SOURCE_BOOK_REGISTRY.read_text(encoding="utf-8"))
+    default_publisher = raw.get("publisher", "外语教学与研究出版社（FLTRP）")
+    default_series = raw.get("series", "2024新版 义务教育教科书 · 初中英语")
+
+    # Pre-index canonical vocab counts by volume and by clean unit key (e.g., "8-A Unit 1")
+    vol_counts: Counter[str] = Counter()
+    unit_counts: Counter[str] = Counter()
+    for w in vocab_canonical:
+        for vol in w.get("volumes") or []:
+            vol_counts[vol] += 1
+        for u in w.get("units_clean") or []:
+            unit_counts[u] += 1
+
+    normalized_books: list[dict] = []
+    flat_sections: list[dict] = []
+    flat_pages: list[dict] = []
+    publishers_seen: list[str] = []
+
+    for rb in raw.get("books", []):
+        book_id = rb["id"]
+        publisher = rb.get("publisher") or default_publisher
+        series = rb.get("series") or default_series
+        if publisher not in publishers_seen:
+            publishers_seen.append(publisher)
+
+        code = rb["code"]
+        status = rb.get("status", "planned")
+        total_pages = int(rb.get("totalPages") or 0)
+        linked_vocab_volume = code if vol_counts.get(code, 0) > 0 else None
+        linked_vocab_count = vol_counts.get(code, 0)
+
+        page_numbering = None
+        assets = None
+        if status == "available" and total_pages > 0:
+            page_numbering = {
+                "printed_page_offset": int(rb.get("printedPageOffset", 0)),
+                "printed_page_min_file": int(rb.get("printedPageMinFile", 1)),
+                "printed_page_max_file": int(rb.get("printedPageMaxFile", total_pages)),
+                "front_single_pages": list(rb.get("frontSinglePages") or [1]),
+                "back_single_pages": list(rb.get("backSinglePages") or [total_pages]),
+                "special_labels": dict(rb.get("specialLabels") or {}),
+            }
+            assets = {
+                "cover_image": rb.get("coverImage", f"./assets/books/{book_id}/thumbs/p001.webp"),
+                "page_url_pattern": rb.get("pageUrlPattern", f"./assets/books/{book_id}/pages/p{{NNN}}.webp"),
+                "thumb_url_pattern": rb.get("thumbUrlPattern", f"./assets/books/{book_id}/thumbs/p{{NNN}}.webp"),
+            }
+
+        toc_out: list[dict] = []
+        sort_order = 0
+        # Map file_index -> most specific section_id (prefer child over parent)
+        page_to_section: dict[int, str] = {}
+
+        for grp in rb.get("toc") or []:
+            g_key = grp["group"]
+            g_label = grp["groupLabel"]
+            items_out: list[dict] = []
+
+            for item in grp.get("items") or []:
+                sort_order += 1
+                sec_id = item["id"]
+                start_f = int(item["startFile"])
+                end_f = int(item.get("endFile") or start_f)
+                item_code = item.get("code")
+                vocab_unit_key = f"{code} {item_code}" if (g_key == "units" and item_code) else None
+                item_vocab_cnt = unit_counts.get(vocab_unit_key, 0) if vocab_unit_key else 0
+
+                flat_sections.append(
+                    {
+                        "section_id": sec_id,
+                        "book_id": book_id,
+                        "parent_section_id": None,
+                        "group_key": g_key,
+                        "group_label": g_label,
+                        "code": item_code,
+                        "title": item["title"],
+                        "subtitle": item.get("subtitle"),
+                        "start_file": start_f,
+                        "end_file": end_f,
+                        "page_label": item.get("pageLabel"),
+                        "vocab_unit_key": vocab_unit_key,
+                        "linked_vocab_count": item_vocab_cnt,
+                        "sort_order": sort_order,
+                    }
+                )
+                for fp in range(start_f, end_f + 1):
+                    page_to_section[fp] = sec_id
+
+                children_raw = item.get("children") or []
+                children_out: list[dict] = []
+                for idx, ch in enumerate(children_raw):
+                    sort_order += 1
+                    c_start = int(ch["startFile"])
+                    c_end = (
+                        int(children_raw[idx + 1]["startFile"]) - 1
+                        if idx + 1 < len(children_raw)
+                        else end_f
+                    )
+                    c_end = max(c_start, c_end)
+                    children_out.append(
+                        {
+                            "section_id": ch["id"],
+                            "title": ch["title"],
+                            "start_file": c_start,
+                            "end_file": c_end,
+                            "page_label": ch.get("pageLabel"),
+                        }
+                    )
+                    flat_sections.append(
+                        {
+                            "section_id": ch["id"],
+                            "book_id": book_id,
+                            "parent_section_id": sec_id,
+                            "group_key": g_key,
+                            "group_label": g_label,
+                            "code": None,
+                            "title": ch["title"],
+                            "subtitle": None,
+                            "start_file": c_start,
+                            "end_file": c_end,
+                            "page_label": ch.get("pageLabel"),
+                            "vocab_unit_key": vocab_unit_key,
+                            "linked_vocab_count": 0,
+                            "sort_order": sort_order,
+                        }
+                    )
+                    for fp in range(c_start, c_end + 1):
+                        page_to_section[fp] = ch["id"]
+
+                items_out.append(
+                    {
+                        "section_id": sec_id,
+                        "code": item_code,
+                        "title": item["title"],
+                        "subtitle": item.get("subtitle"),
+                        "start_file": start_f,
+                        "end_file": end_f,
+                        "page_label": item.get("pageLabel"),
+                        "vocab_unit_key": vocab_unit_key,
+                        "linked_vocab_count": item_vocab_cnt,
+                        "children": children_out,
+                    }
+                )
+
+            toc_out.append(
+                {
+                    "group": g_key,
+                    "group_label": g_label,
+                    "items": items_out,
+                }
+            )
+
+        # Build flat page rows for available books
+        if status == "available" and total_pages > 0 and page_numbering and assets:
+            offset = page_numbering["printed_page_offset"]
+            min_f = page_numbering["printed_page_min_file"]
+            max_f = page_numbering["printed_page_max_file"]
+            special = page_numbering["special_labels"]
+            for fp in range(1, total_pages + 1):
+                nnn = f"{fp:03d}"
+                printed_p = (fp - offset) if (min_f <= fp <= max_f) else None
+                flat_pages.append(
+                    {
+                        "page_id": f"{book_id}_p{nnn}",
+                        "book_id": book_id,
+                        "file_index": fp,
+                        "printed_page": printed_p,
+                        "special_label": special.get(str(fp)),
+                        "section_id": page_to_section.get(fp),
+                        "image_url": assets["page_url_pattern"].replace("{NNN}", nnn),
+                        "thumb_url": assets["thumb_url_pattern"].replace("{NNN}", nnn),
+                    }
+                )
+
+        normalized_books.append(
+            {
+                "book_id": book_id,
+                "publisher": publisher,
+                "series": series,
+                "code": code,
+                "grade": rb["grade"],
+                "short_label": rb.get("shortLabel", code),
+                "stage": rb.get("stage", ""),
+                "edition": rb.get("edition"),
+                "status": status,
+                "accent": rb.get("accent", "#2563eb"),
+                "total_pages": total_pages,
+                "linked_vocab_volume": linked_vocab_volume,
+                "linked_vocab_count": linked_vocab_count,
+                "summary": rb.get("summary", ""),
+                "page_numbering": page_numbering,
+                "assets": assets,
+                "toc": toc_out,
+            }
+        )
+
+    avail_books = sum(1 for b in normalized_books if b["status"] == "available")
+    catalog = {
+        "schema_version": "1.0.0",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "summary": {
+            "total_books": len(normalized_books),
+            "available_books": avail_books,
+            "planned_books": len(normalized_books) - avail_books,
+            "total_pages_indexed": len(flat_pages),
+            "total_sections_indexed": len(flat_sections),
+            "publishers": publishers_seen,
+        },
+        "books": normalized_books,
+    }
+    return catalog, flat_sections, flat_pages
+
+
 def build_sqlite(
     blueprint: dict,
     qtypes: list[dict],
     vocab_canonical: list[dict],
     vocab_occ: list[dict],
     qa_issues: dict,
+    books_catalog: dict,
+    book_sections: list[dict],
+    book_pages: list[dict],
 ) -> None:
     db_path = DB_DIR / "zhongkao_resources.sqlite"
     if db_path.exists():
@@ -1394,6 +1617,59 @@ def build_sqlite(
             sample_ids_json TEXT NOT NULL
         );
 
+        -- Textbook Library Tables (书库：支持多出版社/多册次平滑扩展)
+        CREATE TABLE books (
+            book_id TEXT PRIMARY KEY,
+            publisher TEXT NOT NULL,
+            series TEXT NOT NULL,
+            code TEXT NOT NULL,
+            grade TEXT NOT NULL,
+            short_label TEXT NOT NULL,
+            stage TEXT NOT NULL,
+            edition TEXT,
+            status TEXT NOT NULL,
+            accent TEXT,
+            total_pages INTEGER NOT NULL,
+            linked_vocab_volume TEXT,
+            linked_vocab_count INTEGER NOT NULL DEFAULT 0,
+            summary TEXT,
+            page_numbering_json TEXT,
+            assets_json TEXT
+        );
+
+        CREATE TABLE book_sections (
+            section_id TEXT PRIMARY KEY,
+            book_id TEXT NOT NULL,
+            parent_section_id TEXT,
+            group_key TEXT NOT NULL,
+            group_label TEXT NOT NULL,
+            code TEXT,
+            title TEXT NOT NULL,
+            subtitle TEXT,
+            start_file INTEGER NOT NULL,
+            end_file INTEGER NOT NULL,
+            page_label TEXT,
+            vocab_unit_key TEXT,
+            linked_vocab_count INTEGER NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL,
+            FOREIGN KEY (book_id) REFERENCES books(book_id),
+            FOREIGN KEY (parent_section_id) REFERENCES book_sections(section_id)
+        );
+
+        CREATE TABLE book_pages (
+            page_id TEXT PRIMARY KEY,
+            book_id TEXT NOT NULL,
+            file_index INTEGER NOT NULL,
+            printed_page INTEGER,
+            special_label TEXT,
+            section_id TEXT,
+            image_url TEXT NOT NULL,
+            thumb_url TEXT NOT NULL,
+            UNIQUE (book_id, file_index),
+            FOREIGN KEY (book_id) REFERENCES books(book_id),
+            FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
+        );
+
         -- Phase 2 Extension Tables (Real Past Papers & Word-Item Links)
         CREATE TABLE exam_papers (
             paper_id TEXT PRIMARY KEY,
@@ -1435,6 +1711,9 @@ def build_sqlite(
         CREATE INDEX idx_vocab_qa_status ON vocab_canonical(qa_status);
         CREATE INDEX idx_occ_word_id ON vocab_occurrences(word_id);
         CREATE INDEX idx_occ_volume ON vocab_occurrences(volume);
+        CREATE INDEX idx_books_status ON books(status);
+        CREATE INDEX idx_book_sections_book ON book_sections(book_id);
+        CREATE INDEX idx_book_pages_book ON book_pages(book_id, file_index);
         """
     )
 
@@ -1555,6 +1834,65 @@ def build_sqlite(
             ),
         )
 
+    for b in books_catalog["books"]:
+        cur.execute(
+            "INSERT INTO books VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                b["book_id"],
+                b["publisher"],
+                b["series"],
+                b["code"],
+                b["grade"],
+                b["short_label"],
+                b["stage"],
+                b["edition"],
+                b["status"],
+                b["accent"],
+                b["total_pages"],
+                b["linked_vocab_volume"],
+                b["linked_vocab_count"],
+                b["summary"],
+                json.dumps(b["page_numbering"], ensure_ascii=False) if b["page_numbering"] else None,
+                json.dumps(b["assets"], ensure_ascii=False) if b["assets"] else None,
+            ),
+        )
+
+    for s in book_sections:
+        cur.execute(
+            "INSERT INTO book_sections VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                s["section_id"],
+                s["book_id"],
+                s["parent_section_id"],
+                s["group_key"],
+                s["group_label"],
+                s["code"],
+                s["title"],
+                s["subtitle"],
+                s["start_file"],
+                s["end_file"],
+                s["page_label"],
+                s["vocab_unit_key"],
+                s["linked_vocab_count"],
+                s["sort_order"],
+            ),
+        )
+
+    for p in book_pages:
+        cur.execute(
+            "INSERT INTO book_pages VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                p["page_id"],
+                p["book_id"],
+                p["file_index"],
+                p["printed_page"],
+                p["special_label"],
+                p["section_id"],
+                p["image_url"],
+                p["thumb_url"],
+            ),
+        )
+
     conn.commit()
     conn.close()
 
@@ -1568,6 +1906,7 @@ def main() -> None:
     vocab_raw, notes_raw = read_excel_rows()
     vocab_canonical, vocab_occ, etl_stats = clean_vocab(vocab_raw)
     qa_issues = build_qa_issues(qtypes, vocab_canonical, vocab_occ, etl_stats)
+    books_catalog, book_sections, book_pages = build_books(vocab_canonical)
 
     stage_counts = Counter(w["stage"] for w in vocab_canonical)
     qa_counts = Counter(w["qa_status"] for w in vocab_canonical)
@@ -1575,7 +1914,7 @@ def main() -> None:
 
     meta = {
         "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
             "question_types": {
@@ -1583,6 +1922,13 @@ def main() -> None:
                 "raw_total": total_source_qtypes,
                 "final_total": len(qtypes),
                 "total_score": 120,
+            },
+            "books": {
+                "origin": "data/books/registry.json（支持多出版社/多册次扩展注册）",
+                "total_books": books_catalog["summary"]["total_books"],
+                "available_books": books_catalog["summary"]["available_books"],
+                "total_pages_indexed": books_catalog["summary"]["total_pages_indexed"],
+                "total_sections_indexed": books_catalog["summary"]["total_sections_indexed"],
             },
             "vocabulary": {
                 "origin": "FLTRP-2024-及义务教育主词表.xlsx",
@@ -1602,6 +1948,10 @@ def main() -> None:
             "qtypes_total": len(qtypes),
             "qtypes_ls_count": sum(1 for q in qtypes if q["exam_part"] == "listening_speaking"),
             "qtypes_written_count": sum(1 for q in qtypes if q["exam_part"] == "written"),
+            "books_total": books_catalog["summary"]["total_books"],
+            "books_available": books_catalog["summary"]["available_books"],
+            "books_total_pages": books_catalog["summary"]["total_pages_indexed"],
+            "books_total_sections": books_catalog["summary"]["total_sections_indexed"],
             "etl_fixes": etl_stats,
         },
     }
@@ -1609,6 +1959,7 @@ def main() -> None:
     (DB_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "exam_blueprint.json").write_text(json.dumps(blueprint, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "question_types.json").write_text(json.dumps(qtypes, ensure_ascii=False, indent=2), encoding="utf-8")
+    (DB_DIR / "books.json").write_text(json.dumps(books_catalog, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "vocab_canonical.json").write_text(
         json.dumps(vocab_canonical, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
     )
@@ -1617,10 +1968,11 @@ def main() -> None:
     )
     (DB_DIR / "qa_issues.json").write_text(json.dumps(qa_issues, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    build_sqlite(blueprint, qtypes, vocab_canonical, vocab_occ, qa_issues)
-    print("ETL v2.0 complete! 10 verified Zhongkao question types = 120 pts.")
-    for q in qtypes:
-        print(f"  {q['order']:02d}. [{q['section_no']}] {q['display_name']} ({q['score']}分) | img={bool(q['sample_image'])} | hd={bool(q['rendered_sample'])}")
+    build_sqlite(blueprint, qtypes, vocab_canonical, vocab_occ, qa_issues, books_catalog, book_sections, book_pages)
+    print(
+        f"ETL v2.1 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
+        f"({len(book_sections)} sections, {len(book_pages)} pages) | {len(vocab_canonical)} canonical words."
+    )
 
 
 if __name__ == "__main__":
