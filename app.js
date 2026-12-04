@@ -2,90 +2,101 @@
   'use strict';
 
   const STORAGE_KEY = 'zk_datahub_v1_state';
+  const THEME_KEY = 'zk_datahub_theme';
   const PAGE_SIZE = 50;
 
-  const TIER_LABELS = {
-    gd_written_core: { label: '广东笔试核心', cls: 'badge-ok' },
-    fs_listening_speaking_core: { label: '佛山听说核心', cls: 'badge-info' },
-    gd_paper_listening: { label: '广东纸笔听力', cls: 'badge-warn' },
-    extension_or_non_core: { label: '扩展 / 非中考', cls: 'badge-neutral' },
+  const TIER_META = {
+    gd_written_core: { label: '广东笔试核心', chipCls: 'ok' },
+    fs_listening_speaking_core: { label: '佛山听说核心', chipCls: 'info' },
+    gd_paper_listening: { label: '广东纸笔听力', chipCls: 'warn' },
+    extension_or_non_core: { label: '扩展 / 非中考', chipCls: 'muted' },
   };
 
-  const Q_AUDIT_LABELS = {
-    verified: { label: '已核验通过', cls: 'badge-ok', callout: 'ok' },
-    needs_review: { label: '待人工复核', cls: 'badge-warn', callout: 'warn' },
-    mismatch: { label: '口径冲突 / 非中考', cls: 'badge-err', callout: 'err' },
-    missing_sample: { label: '缺口占位 · 待补样题', cls: 'badge-err', callout: 'err' },
+  const AUDIT_META = {
+    verified: { label: '已核验通过', chipCls: 'ok', miniCls: 'ok' },
+    needs_review: { label: '待复核', chipCls: 'warn', miniCls: 'warn' },
+    mismatch: { label: '口径冲突', chipCls: 'err', miniCls: 'err' },
+    missing_sample: { label: '缺样题占位', chipCls: 'err', miniCls: 'err' },
   };
 
-  const STAGE_LABELS = {
-    junior_new: { label: '初中新增', cls: 'badge-ok' },
-    textbook_untagged: { label: '教材实出·待补学段', cls: 'badge-warn' },
-    primary_base: { label: '小学基础', cls: 'badge-neutral' },
+  const STAGE_META = {
+    junior_new: { label: '初中新增', chipCls: 'ok' },
+    textbook_untagged: { label: '待补学段', chipCls: 'warn' },
+    primary_base: { label: '小学基础', chipCls: 'muted' },
   };
 
-  const QA_STATUS_LABELS = {
-    verified: { label: '已人工核验', cls: 'badge-ok' },
-    clean: { label: '无问题', cls: 'badge-ok' },
-    auto_fixed: { label: '已自动清洗', cls: 'badge-info' },
-    needs_review: { label: '待人工复核', cls: 'badge-warn' },
-    excluded: { label: '已排除出库', cls: 'badge-err' },
+  const QA_META = {
+    verified: { label: '已核验', chipCls: 'ok' },
+    clean: { label: '无问题', chipCls: 'ok' },
+    auto_fixed: { label: '已自动清洗', chipCls: 'info' },
+    needs_review: { label: '待复核', chipCls: 'warn' },
+    excluded: { label: '已排除', chipCls: 'err' },
   };
 
-  const FLAG_LABELS = {
-    ocr_unit_anomaly: { label: '单元OCR异常', cls: 'err' },
-    missing_stage: { label: '缺学段', cls: 'warn' },
-    missing_phonetic: { label: '缺音标', cls: 'warn' },
-    missing_unit_in_textbook: { label: '缺单元', cls: 'warn' },
-    phonetic_space_fixed: { label: '音标已修', cls: 'info' },
-    duplicate_merged: { label: '重复已并', cls: 'info' },
-    pos_normalized: { label: '词性已规范', cls: 'info' },
-  };
-
-  const ALL_CANONICAL_POS = [
+  const ALL_POS = [
     'n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'pron.',
     'det.', 'art.', 'num.', 'int.', 'modal', 'title',
     'phrase', 'phrasal_v.', 'prep_phrase'
   ];
 
-  // Runtime state
+  // Directory structure for 中考题型库 (clean, matching reference tree)
+  const QTYPE_TREE = [
+    {
+      group: '广东中考笔试',
+      children: [
+        { id: 'gd_read', label: '阅读语篇', match: (q) => q.zhongkao_tier === 'gd_written_core' && q.id !== 'w_read_answer_questions' && q.id !== 'w_write_mindmap_essay' },
+        { id: 'gd_rw', label: '读写综合', match: (q) => q.zhongkao_tier === 'gd_written_core' && (q.id === 'w_read_answer_questions' || q.id === 'w_write_mindmap_essay') },
+      ],
+    },
+    {
+      group: '佛山中考听说',
+      children: [
+        { id: 'fs_ls', label: '人机听说 (30分)', match: (q) => q.zhongkao_tier === 'fs_listening_speaking_core' },
+      ],
+    },
+    {
+      group: '待核查 / 扩展',
+      children: [
+        { id: 'gd_paper_l', label: '广东纸笔听力', match: (q) => q.zhongkao_tier === 'gd_paper_listening' },
+        { id: 'ext_non', label: '扩展 / 非中考', match: (q) => q.zhongkao_tier === 'extension_or_non_core' },
+      ],
+    },
+  ];
+
   const state = {
     meta: null,
     blueprint: null,
     qtypesBase: [],
     vocabBase: [],
     qaIssues: null,
-    occurrencesByWord: null,
-    occurrencesLoading: false,
-    schemasCache: {},
+    occMap: null,
+    occLoading: false,
+    schemaCache: {},
 
-    // User persisted edits
-    edits: {
-      vocab: {},
-      qtypes: {},
-      log: [],
-    },
+    edits: { vocab: {}, qtypes: {}, log: [] },
 
-    // UI state
-    activeView: 'overview',
-    selectedQtypeId: null,
-    qtypeTierFilter: 'all',
-    qtypeAuditFilter: 'all',
-    qtypePreviewTab: 'rendered',
+    activeView: 'qtypes',
 
-    vocabScope: 'junior_core',
+    // View 1: Qtypes
+    qtypeNodeId: 'gd_read',
+    qtypeSelectedId: 'w_read_grammar_cloze',
+    qtypeViewMode: 'rendered', // 'rendered' | 'original'
+    qtypeShowPoints: false,
+
+    // View 2: Vocab
+    vocabNode: 'junior_core', // junior_core | all | vol:7-A | vol:7-B | vol:8-A | vol:义务教育主词表 | flag:ocr_unit_anomaly | ...
+    vocabUnit: 'all',
     vocabSearch: '',
-    vocabVol: 'all',
     vocabPos: 'all',
-    vocabQaStatus: 'all',
-    vocabFlag: 'all',
     vocabPage: 1,
-    vocabSelectedIds: new Set(),
-    drawerWordId: null,
-    activeSchemaFile: 'vocab-canonical.schema.json',
+    vocabSelected: new Set(),
+
+    // View 3: Ops
+    opsNode: 'audit_summary',
+    activeSchema: 'vocab-canonical.schema.json',
   };
 
-  // Utilities
+  // ==================== HELPERS ====================
   function esc(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -99,35 +110,38 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
-  function loadPersistedEdits() {
+  function formatGradeRange(grades) {
+    if (!grades || !grades.length) return '7–9 年级';
+    const sorted = [...grades].sort((a, b) => a - b);
+    const contiguous = sorted.every((g, i) => i === 0 || g === sorted[i - 1] + 1);
+    if (sorted.length === 1) return sorted[0] + ' 年级';
+    if (contiguous) return sorted[0] + '–' + sorted[sorted.length - 1] + ' 年级';
+    return sorted.join(' / ') + ' 年级';
+  }
+
+  function loadEdits() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        state.edits.vocab = parsed.vocab || {};
-        state.edits.qtypes = parsed.qtypes || {};
-        state.edits.log = Array.isArray(parsed.log) ? parsed.log : [];
-      }
-    } catch (err) {
-      console.warn('Failed to parse persisted edits:', err);
-    }
+      state.edits.vocab = parsed.vocab || {};
+      state.edits.qtypes = parsed.qtypes || {};
+      state.edits.log = Array.isArray(parsed.log) ? parsed.log : [];
+    } catch (_) {}
   }
 
-  function savePersistedEdits() {
+  function saveEdits() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.edits));
-    } catch (err) {
-      console.warn('Failed to save edits:', err);
-    }
-    updateEditIndicator();
+    } catch (_) {}
+    updateTopIndicators();
   }
 
-  function pushAuditLog(action, count, detail) {
+  function pushLog(action, count, detail) {
     state.edits.log.unshift({
       ts: new Date().toLocaleString('zh-CN', { hour12: false }),
       action,
@@ -137,40 +151,43 @@
     if (state.edits.log.length > 80) state.edits.log.length = 80;
   }
 
-  function updateEditIndicator() {
-    const vCount = Object.keys(state.edits.vocab).length;
-    const qCount = Object.keys(state.edits.qtypes).length;
-    const total = vCount + qCount;
-    const el = document.getElementById('editIndicator');
-    if (total > 0) {
-      el.textContent = `本地修订: ${total} (词 ${vCount} / 题型 ${qCount})`;
-      el.classList.add('visible');
-    } else {
-      el.classList.remove('visible');
-    }
-  }
-
-  // Merged getters (base + user edits)
-  function getMergedQtype(base) {
-    const patch = state.edits.qtypes[base.id];
-    return patch ? { ...base, ...patch, _edited: true } : { ...base, _edited: false };
+  function getMergedQtype(b) {
+    const p = state.edits.qtypes[b.id];
+    return p ? { ...b, ...p, _edited: true } : { ...b, _edited: false };
   }
 
   function getAllQtypes() {
     return state.qtypesBase.map(getMergedQtype);
   }
 
-  function getMergedVocab(base) {
-    const patch = state.edits.vocab[base.word_id];
-    if (!patch) return { ...base, _edited: false };
-    const merged = { ...base, ...patch, _edited: true };
-    merged.stage_label = (STAGE_LABELS[merged.stage] || {}).label || merged.stage;
-    merged.in_junior_core = merged.stage === 'junior_new' || merged.stage === 'textbook_untagged';
-    return merged;
+  function getMergedVocab(b) {
+    const p = state.edits.vocab[b.word_id];
+    if (!p) return { ...b, _edited: false };
+    const m = { ...b, ...p, _edited: true };
+    m.in_junior_core = m.stage === 'junior_new' || m.stage === 'textbook_untagged';
+    return m;
   }
 
   function getAllVocab() {
     return state.vocabBase.map(getMergedVocab);
+  }
+
+  function updateTopIndicators() {
+    const totalEdits = Object.keys(state.edits.vocab).length + Object.keys(state.edits.qtypes).length;
+    const ind = document.getElementById('editIndicator');
+    if (totalEdits > 0) {
+      ind.textContent = `本地修订 ${totalEdits}`;
+      ind.classList.add('visible');
+    } else {
+      ind.classList.remove('visible');
+    }
+    if (state.vocabBase.length) {
+      const coreCnt = getAllVocab().filter((w) => w.in_junior_core && w.qa_status !== 'excluded').length;
+      document.getElementById('pillVocabCount').textContent = coreCnt;
+    }
+    if (state.qtypesBase.length) {
+      document.getElementById('pillQtypeCount').textContent = state.qtypesBase.length;
+    }
   }
 
   function downloadBlob(content, filename, mime) {
@@ -185,530 +202,696 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // View switching
-  function switchView(viewName) {
-    state.activeView = viewName;
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.view === viewName);
-    });
-    document.querySelectorAll('.view-section').forEach((sec) => {
-      sec.classList.toggle('active', sec.id === `view-${viewName}`);
-    });
-    if (viewName === 'overview') renderOverview();
-    if (viewName === 'qtypes') renderQtypesView();
-    if (viewName === 'vocab') renderVocabView();
-    if (viewName === 'cleaning') renderCleaningQueue();
-    if (viewName === 'export') renderExportView();
+  // ==================== HD EXAM PAPER RENDERER (VANILLA CSS PORT) ====================
+  function formatHdExamText(str) {
+    return esc(str)
+      .replace(/___(\d+)___/g, (_, n) => `<span class="hd-blank-num">${n}</span>`)
+      .replace(/_{4,}/g, () => `<span class="hd-blank-line">&nbsp;</span>`)
+      .replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1<sup style="font-size:9px;">$2</sup>');
   }
 
-  // ==================== VIEW 1: OVERVIEW ====================
-  function renderOverview() {
-    const vocab = getAllVocab();
-    const qtypes = getAllQtypes();
+  function renderHdClockSvg(hour, minute) {
+    const cx = 60, cy = 38, r = 30;
+    const ticks = Array.from({ length: 12 }, (_, i) => {
+      const rad = (i * 30 * Math.PI) / 180;
+      const inner = i % 3 === 0 ? r - 5 : r - 2.8;
+      return `<line x1="${(cx + inner * Math.sin(rad)).toFixed(1)}" y1="${(cy - inner * Math.cos(rad)).toFixed(1)}" x2="${(cx + (r - 1) * Math.sin(rad)).toFixed(1)}" y2="${(cy - (r - 1) * Math.cos(rad)).toFixed(1)}" stroke="currentColor" stroke-width="${i % 3 === 0 ? 1.5 : 0.9}" />`;
+    }).join('');
+    const hRad = ((((hour % 12) + minute / 60) * 30) * Math.PI) / 180;
+    const mRad = ((minute * 6) * Math.PI) / 180;
+    const hx = (cx + 11.5 * Math.sin(hRad)).toFixed(1);
+    const hy = (cy - 11.5 * Math.cos(hRad)).toFixed(1);
+    const mx = (cx + 17.5 * Math.sin(mRad)).toFixed(1);
+    const my = (cy - 17.5 * Math.cos(mRad)).toFixed(1);
+    return `
+      <svg viewBox="0 0 120 76" style="width:100%; height:70px; color:var(--foreground);" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="24" y="4" width="72" height="68" rx="6" stroke="currentColor" stroke-width="1.4" opacity="0.28"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" stroke="currentColor" stroke-width="1.8"/>
+        ${ticks}
+        <text x="60" y="17.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="sans-serif">12</text>
+        <text x="82.5" y="40.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="sans-serif">3</text>
+        <text x="60" y="63" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="sans-serif">6</text>
+        <text x="37.5" y="40.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="currentColor" font-family="sans-serif">9</text>
+        <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="currentColor" stroke-width="2.6"/>
+        <line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="${cx}" cy="${cy}" r="2.2" fill="currentColor"/>
+      </svg>`;
+  }
 
-    const juniorCore = vocab.filter((w) => w.in_junior_core && w.qa_status !== 'excluded').length;
-    const verifiedCount = vocab.filter((w) => w.qa_status === 'verified' || w.qa_status === 'clean').length;
-    const needsReviewVocab = vocab.filter((w) => w.qa_status === 'needs_review').length;
-
-    const gdWrittenReady = qtypes.filter((q) => q.zhongkao_tier === 'gd_written_core' && q.rendered_sample).length;
-    const gdWrittenTotal = qtypes.filter((q) => q.zhongkao_tier === 'gd_written_core').length;
-    const missingPlaceholders = qtypes.filter((q) => q.audit_status === 'missing_sample').length;
-
-    const kpiHtml = `
-      <div class="kpi-card">
-        <div class="kpi-label">规范词库主键（原始 2,674 行归并）</div>
-        <div class="kpi-value">${vocab.length.toLocaleString()}</div>
-        <div class="kpi-meta">初中核心 <strong>${juniorCore.toLocaleString()}</strong> · 小学基础 ${vocab.filter(w => w.stage === 'primary_base').length}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">词库质检进度</div>
-        <div class="kpi-value">${needsReviewVocab} <span style="font-size:13px; font-weight:500; color:var(--ink-muted);">待复核</span></div>
-        <div class="kpi-meta">已核验/无问题 <strong>${verifiedCount}</strong> · 自动清洗 ${vocab.filter(w => w.qa_status === 'auto_fixed').length}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">中考题型双检（原 41 题型过滤）</div>
-        <div class="kpi-value">${gdWrittenReady}/${gdWrittenTotal} <span style="font-size:13px; font-weight:500; color:var(--ink-muted);">广东笔试有样题</span></div>
-        <div class="kpi-meta">缺口占位 <strong>${missingPlaceholders}</strong>（回答问题 + 佛山听说3大题）</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">ETL 自动修复条目累计</div>
-        <div class="kpi-value">${(
-          (state.meta.summary.etl_fixes.rows_pos_normalized || 0) +
-          (state.meta.summary.etl_fixes.rows_phonetic_fixed || 0) +
-          (state.meta.summary.etl_fixes.rows_empty_unit_shadow_dup || 0) +
-          (state.meta.summary.etl_fixes.rows_same_unit_dup || 0)
-        ).toLocaleString()}</div>
-        <div class="kpi-meta">词性规范 + 音标修空格 + 重复行归并</div>
-      </div>
-    `;
-    document.getElementById('overviewKpis').innerHTML = kpiHtml;
-
-    // Rules summary list
-    const rulesHtml = state.qaIssues.rules
-      .map((r) => {
-        const sevMap = {
-          auto_fixed: { label: '已自动清洗', cls: 'badge-info' },
-          needs_review: { label: '待人工复核', cls: 'badge-warn' },
-          critical: { label: '核心缺口', cls: 'badge-err' },
-        };
-        const sev = sevMap[r.severity] || { label: r.severity, cls: 'badge-neutral' };
-        return `
-          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--border);">
-            <div style="min-width:0;">
-              <div style="font-weight:600; font-size:13px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="badge ${sev.cls}">${sev.label}</span>
-                <span>${esc(r.title)}</span>
-              </div>
-              <div style="font-size:12px; color:var(--ink-muted); margin-top:3px;">
-                涉及 <strong class="mono">${r.affected_words}</strong> 个条目 / <span class="mono">${r.affected_rows}</span> 条原始记录
-              </div>
-            </div>
-            <button class="btn btn-sm" data-overview-jump="${esc(r.domain)}" data-overview-flag="${esc(r.filter_flag)}">查看 →</button>
-          </div>
-        `;
-      })
-      .join('');
-    document.getElementById('overviewRulesSummary').innerHTML = rulesHtml;
-
-    // Distributions
-    const stageCounts = {
-      junior_new: vocab.filter((w) => w.stage === 'junior_new').length,
-      textbook_untagged: vocab.filter((w) => w.stage === 'textbook_untagged').length,
-      primary_base: vocab.filter((w) => w.stage === 'primary_base').length,
+  function renderListeningPicSvg(icon) {
+    if (icon === 'clock_530') return renderHdClockSvg(5, 30);
+    if (icon === 'clock_715') return renderHdClockSvg(7, 15);
+    if (icon === 'clock_645') return renderHdClockSvg(6, 45);
+    const body = {
+      sport_basketball: `<circle cx="54" cy="18" r="7.5" stroke="currentColor" stroke-width="1.8"/><path d="M47 18h14M54 10.5v15M49 13c2.5 2 2.5 8 0 10M59 13c-2.5 2-2.5 8 0 10" stroke="currentColor" stroke-width="1"/><circle cx="62" cy="31" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M55 28l-6-6M67 28l6-7M56 38l12 0 3 15-16 0z" stroke="currentColor" stroke-width="1.7"/><path d="M56 53l-6 13M66 53l7 12" stroke="currentColor" stroke-width="1.9"/><path d="M42 66h38" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>`,
+      sport_swimming: `<circle cx="67" cy="28" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M64 27h.1M70 27h.1M64 31c1.8 1.6 4.2 1.6 6 0" stroke="currentColor" stroke-width="1.5"/><path d="M34 45c8-11 18-13 26-7l14 7c5 2 10-2 15-6" stroke="currentColor" stroke-width="1.8"/><path d="M18 51c7-4 13-4 20 0s13 4 20 0 13-4 20 0 13 4 24 0" stroke="currentColor" stroke-width="1.6"/><path d="M22 60c7-3.5 13-3.5 20 0s13 3.5 20 0 13-3.5 20 0 13 3.5 18 0" stroke="currentColor" stroke-width="1.3" opacity="0.6"/>`,
+      sport_cycling: `<circle cx="38" cy="54" r="13" stroke="currentColor" stroke-width="1.8"/><circle cx="84" cy="54" r="13" stroke="currentColor" stroke-width="1.8"/><path d="M38 54l18-20h20l8 20M56 34l6 20H38M76 34l4-8h6" stroke="currentColor" stroke-width="1.7"/><circle cx="59" cy="18" r="5.5" stroke="currentColor" stroke-width="1.7"/><path d="M58 24l10 7 9-4M57 25l-5 12 9 8" stroke="currentColor" stroke-width="1.8"/><path d="M18 68h84" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>`,
+      landmark_eiffel: `<path d="M60 7v6M57 13h6l2 14h-10zM55 27l-5 18h20l-5-18M50 45l-12 22h11c2-8 6-12 11-12s9 4 11 12h11L70 45" stroke="currentColor" stroke-width="1.7"/><path d="M52 27h16M47 45h26M54 36h12M30 67h60" stroke="currentColor" stroke-width="1.5"/>`,
+      landmark_opera: `<path d="M22 54c4-14 14-24 22-27-1 10 1 19 6 27z" stroke="currentColor" stroke-width="1.7"/><path d="M40 54c5-20 17-33 28-37-1 13 2 25 8 37z" stroke="currentColor" stroke-width="1.7"/><path d="M66 54c4-15 13-25 22-28-1 10 2 19 6 28z" stroke="currentColor" stroke-width="1.7"/><path d="M16 54h88M18 61c8-2.5 14-2.5 22 0s14 2.5 22 0 14-2.5 22 0 12 2.5 18 0" stroke="currentColor" stroke-width="1.5"/>`,
+      landmark_bigben: `<path d="M74 66V26h14v40M72 26h18l-9-16zM81 10V6" stroke="currentColor" stroke-width="1.7"/><circle cx="81" cy="36" r="5" stroke="currentColor" stroke-width="1.4"/><path d="M81 36v-3M81 36h2.5" stroke="currentColor" stroke-width="1.2"/><path d="M26 66V44h48M32 44v-7l4 7M44 44v-9l4 9M58 44v-7l4 7M34 52v7M44 52v7M54 52v7M64 52v7M20 66h80" stroke="currentColor" stroke-width="1.5"/>`,
+      food_noodles: `<path d="M36 42h48c0 16-10 24-24 24S36 58 36 42zM48 66h24" stroke="currentColor" stroke-width="1.8"/><path d="M44 42c4-6 10-6 16-2s12 2 16-2" stroke="currentColor" stroke-width="1.5"/><path d="M42 20l44-5M42 26l44-2" stroke="currentColor" stroke-width="1.7"/><path d="M53 26v14M58 25v15M63 25v15M68 24v16" stroke="currentColor" stroke-width="1.3"/><path d="M34 15c-2-3 2-5 0-8M48 12c-2-3 2-5 0-8" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>`,
+      food_dumplings: `<ellipse cx="60" cy="44" rx="40" ry="22" stroke="currentColor" stroke-width="1.7"/><ellipse cx="60" cy="44" rx="32" ry="16" stroke="currentColor" stroke-width="1.1" opacity="0.45"/><path d="M36 42c3-8 14-8 18 0-6 3-12 3-18 0zM53 36c3-8 14-8 18 0-6 3-12 3-18 0zM66 44c3-8 14-8 18 0-6 3-12 3-18 0zM43 51c3-8 14-8 18 0-6 3-12 3-18 0zM59 52c3-8 14-8 18 0-6 3-12 3-18 0z" stroke="currentColor" stroke-width="1.5"/>`,
+      food_fish: `<ellipse cx="60" cy="44" rx="42" ry="21" stroke="currentColor" stroke-width="1.6"/><path d="M34 36c10-6 24-6 34 0-10 6-24 6-34 0zm34 0l9-5v10z" stroke="currentColor" stroke-width="1.5"/><circle cx="41" cy="35" r="1.2" fill="currentColor"/><path d="M40 48c10-6 24-6 34 0-10 6-24 6-34 0zm34 0l9-5v10z" stroke="currentColor" stroke-width="1.5"/><circle cx="47" cy="47" r="1.2" fill="currentColor"/><path d="M48 31v10M56 31v10M54 43v10M62 43v10" stroke="currentColor" stroke-width="1" opacity="0.55"/>`,
+      family_3: `<circle cx="38" cy="24" r="7.5" stroke="currentColor" stroke-width="1.7"/><path d="M26 62c0-13 5-21 12-21s12 8 12 21" stroke="currentColor" stroke-width="1.7"/><circle cx="82" cy="22" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M69 62c0-14 5-22 13-22s13 8 13 22" stroke="currentColor" stroke-width="1.7"/><circle cx="60" cy="38" r="6.5" stroke="currentColor" stroke-width="1.8" fill="var(--card)"/><path d="M49 64c0-10 4.5-16 11-16s11 6 11 16" stroke="currentColor" stroke-width="1.8" fill="var(--card)"/>`,
+      family_4: `<circle cx="37" cy="21" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M26 56c0-11 4.5-19 11-19s11 8 11 19" stroke="currentColor" stroke-width="1.6"/><circle cx="83" cy="21" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M72 56c0-11 4.5-19 11-19s11 8 11 19" stroke="currentColor" stroke-width="1.6"/><circle cx="49" cy="39" r="6" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/><path d="M39 64c0-9 4-15 10-15s10 6 10 15" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/><circle cx="71" cy="39" r="6" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/><path d="M61 64c0-9 4-15 10-15s10 6 10 15" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/>`,
+      family_5: `<circle cx="46" cy="20" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M36 52c0-10 4-17 10-17s10 7 10 17" stroke="currentColor" stroke-width="1.6"/><circle cx="74" cy="20" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M64 52c0-10 4-17 10-17s10 7 10 17" stroke="currentColor" stroke-width="1.6"/><circle cx="26" cy="37" r="5.5" stroke="currentColor" stroke-width="1.6" fill="var(--card)"/><path d="M18 64c0-9 3.5-15 8-15s8 6 8 15" stroke="currentColor" stroke-width="1.6" fill="var(--card)"/><circle cx="60" cy="40" r="5.5" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/><path d="M52 64c0-8 3.5-13 8-13s8 5 8 13" stroke="currentColor" stroke-width="1.7" fill="var(--card)"/><circle cx="94" cy="37" r="5.5" stroke="currentColor" stroke-width="1.6" fill="var(--card)"/><path d="M86 64c0-9 3.5-15 8-15s8 6 8 15" stroke="currentColor" stroke-width="1.6" fill="var(--card)"/>`,
     };
-    const posEntries = Object.entries(state.meta.summary.vocab_pos_distribution).slice(0, 10);
-    document.getElementById('overviewDistributions').innerHTML = `
-      <div style="margin-bottom:14px;">
-        <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-bottom:8px;">按学段分布（1,873 唯一主键）</div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <span class="badge badge-ok">初中新增：${stageCounts.junior_new}</span>
-          <span class="badge badge-warn">教材实出·待补学段：${stageCounts.textbook_untagged}</span>
-          <span class="badge badge-neutral">小学基础（义务教育底词）：${stageCounts.primary_base}</span>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-bottom:8px;">Top 10 规范词性（已从 36 种混写统一）</div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          ${posEntries.map(([pos, cnt]) => `<span class="pos-tag">${esc(pos)} <strong>${cnt}</strong></span>`).join('')}
-        </div>
-      </div>
-    `;
+    return `<svg viewBox="0 0 120 76" style="width:100%; height:70px; color:var(--foreground);" fill="none" stroke-linecap="round" stroke-linejoin="round">${body[icon] || ''}</svg>`;
   }
 
-  // ==================== VIEW 2: QUESTION TYPES AUDIT ====================
-  function renderBlueprintStrip() {
-    const qtypes = getAllQtypes();
-    const qById = new Map(qtypes.map((q) => [q.id, q]));
+  function renderSugarInfographic(info) {
+    const flagSvg = (code) => {
+      if (code === 'cn') {
+        return `<svg viewBox="0 0 36 24" style="width:30px;height:20px;flex-shrink:0;border:1px solid var(--border);border-radius:2px;color:var(--foreground);"><rect width="36" height="24" fill="currentColor" opacity="0.88"/><polygon points="7,4 8,7 11,7 8.5,8.8 9.4,11.8 7,10 4.6,11.8 5.5,8.8 3,7 6,7" fill="var(--card)"/><circle cx="13.5" cy="4.5" r="1" fill="var(--card)"/><circle cx="15" cy="7" r="1" fill="var(--card)"/><circle cx="15" cy="10" r="1" fill="var(--card)"/><circle cx="13.5" cy="12.5" r="1" fill="var(--card)"/></svg>`;
+      }
+      if (code === 'us') {
+        return `<svg viewBox="0 0 36 24" style="width:30px;height:20px;flex-shrink:0;border:1px solid var(--border);border-radius:2px;color:var(--foreground);"><rect width="36" height="24" fill="var(--card)"/><path d="M0 2h36M0 6h36M0 10h36M0 14h36M0 18h36M0 22h36" stroke="currentColor" stroke-width="2" opacity="0.85"/><rect width="16" height="12" fill="currentColor" opacity="0.9"/><circle cx="4" cy="3.5" r="0.9" fill="var(--card)"/><circle cx="8" cy="3.5" r="0.9" fill="var(--card)"/><circle cx="12" cy="3.5" r="0.9" fill="var(--card)"/><circle cx="6" cy="6.5" r="0.9" fill="var(--card)"/><circle cx="10" cy="6.5" r="0.9" fill="var(--card)"/></svg>`;
+      }
+      return `<svg viewBox="0 0 36 24" style="width:30px;height:20px;flex-shrink:0;border:1px solid var(--border);border-radius:2px;color:var(--foreground);"><rect width="36" height="24" fill="var(--card)"/><path d="M0 0l36 24M36 0L0 24" stroke="currentColor" stroke-width="2.2" opacity="0.75"/><path d="M18 0v24M0 12h36" stroke="var(--card)" stroke-width="5.5"/><path d="M18 0v24M0 12h36" stroke="currentColor" stroke-width="3.2"/></svg>`;
+    };
+    const personSvg = (kind) => {
+      const inner = kind === 'man'
+        ? `<circle cx="14" cy="12" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M7 10c2-4 12-4 14 0M11 12h.1M17 12h.1M11 16c2 1.2 4 1.2 6 0M6 25c1-4 4-6 8-6s7 2 8 6" stroke="currentColor" stroke-width="1.5"/>`
+        : kind === 'woman'
+          ? `<circle cx="14" cy="12" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M7 14c-1-7 3-11 7-11s8 4 7 11M6 21c1-3 2-5 2-7M22 21c-1-3-2-5-2-7M11.5 12h.1M16.5 12h.1M12 15.5c1.5 1 2.5 1 4 0" stroke="currentColor" stroke-width="1.5"/>`
+          : `<circle cx="14" cy="14" r="7.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10c3-3 9-3 12 0M11.5 13.5h.1M16.5 13.5h.1M11 17c2 1.6 4 1.6 6 0" stroke="currentColor" stroke-width="1.5"/>`;
+      return `<svg viewBox="0 0 28 28" style="width:24px;height:24px;flex-shrink:0;color:var(--foreground);" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    };
+    const foodSvg = (kind) => {
+      const inner = kind === 'ice_cream'
+        ? `<path d="M9 14l5 12 5-12z" stroke="currentColor" stroke-width="1.5"/><path d="M8 14c-1-3 1-6 4-6 1-2.5 5-2.5 6 0 3 0 4 3 3 6z" stroke="currentColor" stroke-width="1.5"/>`
+        : kind === 'cheese_cake'
+          ? `<path d="M5 18l16-8 2 5v7H5zM5 18h18M5 21h18" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/>`
+          : kind === 'cola'
+            ? `<rect x="8" y="6" width="12" height="18" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h12M8 20h12" stroke="currentColor" stroke-width="1.2"/>`
+            : `<path d="M8 11h12l-1.5 13h-9zM7 11c1-3.5 13-3.5 14 0M14 8V4l4-1" stroke="currentColor" stroke-width="1.5"/><circle cx="11.5" cy="20" r="1.1" fill="currentColor"/><circle cx="14.5" cy="21" r="1.1" fill="currentColor"/><circle cx="16.5" cy="19" r="1.1" fill="currentColor"/>`;
+      return `<svg viewBox="0 0 28 28" style="width:24px;height:24px;flex-shrink:0;color:var(--foreground);" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    };
+    const spoonMini = `<svg viewBox="0 0 24 14" style="width:18px;height:11px;color:var(--foreground);" fill="none"><ellipse cx="6" cy="9.5" rx="3.4" ry="2.2" fill="currentColor"/><path d="M9 8.5L21 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    const renderSpoons = (count) => {
+      const perRow = count >= 10 ? 4 : count >= 7 ? 3 : count === 5 ? 3 : 2;
+      const rows = [];
+      for (let i = 0; i < count; i += perRow) {
+        rows.push(`<div style="display:flex;align-items:center;gap:2px;">${spoonMini.repeat(Math.min(perRow, count - i))}</div>`);
+      }
+      return `<div style="display:flex;flex-direction:column;gap:2px;">${rows.join('')}</div>`;
+    };
 
-    const html = state.blueprint.parts
-      .map((part) => {
-        const chips = part.slots
-          .map((slot) => {
-            const linked = slot.question_type_ids.map((id) => qById.get(id)).filter(Boolean);
-            const firstId = slot.question_type_ids[0];
-            const isSelected = state.selectedQtypeId && slot.question_type_ids.includes(state.selectedQtypeId);
-
-            let dotCls = 'dot-ready';
-            let statusText = '已就绪';
-            if (slot.coverage_status === 'missing_in_source_taxonomy') {
-              dotCls = 'dot-missing';
-              statusText = '缺样题占位';
-            } else if (slot.coverage_status.includes('partial') || slot.coverage_status.includes('easy')) {
-              dotCls = 'dot-partial';
-              statusText = slot.coverage_status.includes('partial') ? '仅含A篇' : '样题偏易';
-            }
-
-            return `
-              <button class="slot-chip ${isSelected ? 'active' : ''}" data-select-qtype="${esc(firstId)}">
-                <div class="slot-chip-top">
-                  <span class="slot-dot ${dotCls}"></span>
-                  <span>${esc(slot.section_no)}. ${esc(slot.name)}</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--ink-muted);">
-                  <span class="mono">${slot.score}分</span>
-                  <span>${statusText} (${linked.length})</span>
-                </div>
-              </button>
-            `;
-          })
-          .join('');
-
-        return `
-          <div class="blueprint-part">
-            <div class="blueprint-part-head">
-              <div class="blueprint-part-title">${esc(part.title)}</div>
-              <div class="blueprint-score">${part.score} 分（${part.weight_pct}%）</div>
+    return `
+      <div class="hd-serif" style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+        <div class="hd-box">
+          <div class="hd-box-head">${esc(info.title)}</div>
+          <div class="hd-grid-2" style="gap:0;">
+            <div style="border-right:1px solid var(--border);">
+              <div style="text-align:center;font-weight:700;padding:5px;border-bottom:1px solid var(--border);">How much sugar <u>do</u> we have a day?</div>
+              <div style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+                ${info.dailyActual.map((i) => `<div style="display:flex;align-items:center;gap:8px;">${flagSvg(i.flag)}<span><strong>${esc(i.label)}:</strong> ${esc(i.value)}</span></div>`).join('')}
+              </div>
             </div>
-            <div class="slot-chips">${chips}</div>
+            <div>
+              <div style="text-align:center;font-weight:700;padding:5px;border-bottom:1px solid var(--border);">How much sugar <u>can</u> we have a day?</div>
+              <div style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+                ${info.dailyLimit.map((i) => `<div style="display:flex;align-items:center;gap:8px;">${personSvg(i.icon)}<span><strong>${esc(i.label)}:</strong> ${esc(i.value)}</span></div>`).join('')}
+              </div>
+            </div>
           </div>
-        `;
-      })
-      .join('');
+        </div>
 
-    document.getElementById('blueprintStrip').innerHTML = html;
+        <div class="hd-box">
+          <div class="hd-grid-2" style="gap:0;">
+            <div style="border-right:1px solid var(--border);display:flex;flex-direction:column;">
+              <div style="text-align:center;font-weight:700;padding:6px;border-bottom:1px solid var(--border);"><span style="display:inline-block;width:150px;border-bottom:1.5px solid var(--foreground);">&nbsp;</span></div>
+              <div style="padding:8px;flex:1;display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 265 186" style="width:100%;max-width:265px;color:var(--foreground);" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="132" cy="34" r="13" stroke="currentColor" stroke-width="1.6" fill="var(--content)"/>
+                  <path d="M110 56c3-7 10-9 22-9s19 2 22 9l10 46-7 2-7-34v62h-36V70l-7 34-7-2z" stroke="currentColor" stroke-width="1.6" fill="var(--content)"/>
+                  <path d="M124 72c0-5 8-5 8 0s8-5 8 0c0 6-8 10-8 10s-8-4-8-10z" fill="currentColor" opacity="0.75"/>
+                  <ellipse cx="132" cy="102" rx="11" ry="9" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+                  <path d="M123 28H74M124 41H86v24H74M120 105H84M142 32h44M141 76h44M146 118h36M132 135v10" stroke="currentColor" stroke-width="1.2"/>
+                  <text x="6" y="25" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">remembering</text>
+                  <text x="6" y="36" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">less well</text>
+                  <text x="16" y="69" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">bad teeth</text>
+                  <text x="4" y="106" font-size="9" font-weight="700" fill="currentColor" font-family="sans-serif">spending long</text>
+                  <text x="4" y="117" font-size="9" font-weight="700" fill="currentColor" font-family="sans-serif">time in the</text>
+                  <text x="4" y="128" font-size="9" font-weight="700" fill="currentColor" font-family="sans-serif">bathroom</text>
+                  <text x="190" y="35" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">looking older</text>
+                  <text x="188" y="75" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">health</text>
+                  <text x="188" y="86" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">problem</text>
+                  <text x="186" y="117" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">sleeping</text>
+                  <text x="186" y="128" font-size="9.5" font-weight="700" fill="currentColor" font-family="sans-serif">less well</text>
+                  <text x="132" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" font-family="sans-serif">getting fat</text>
+                </svg>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;">
+              <div style="text-align:center;font-weight:700;padding:6px;border-bottom:1px solid var(--border);">How much sugar is there in food and drinks?</div>
+              <div style="padding:10px;display:flex;align-items:center;gap:10px;flex:1;">
+                <div style="width:74px;flex-shrink:0;text-align:center;border-right:1px dashed var(--border);padding-right:8px;">
+                  <svg viewBox="0 0 40 24" style="width:36px;height:22px;color:var(--foreground);" fill="none"><ellipse cx="10" cy="16" rx="6" ry="4" fill="currentColor"/><path d="M15 14L35 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+                  <div style="font-family:var(--font-sans);font-weight:700;font-size:10px;">1 teaspoon</div>
+                  <div style="font-size:16px;font-weight:700;line-height:1.1;">≈</div>
+                  <div style="font-family:var(--font-sans);font-weight:700;font-size:10px;line-height:1.25;">4 grams (克)<br/>of sugar</div>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+                  ${info.foods.map((f) => `<div><div style="font-family:var(--font-sans);font-weight:700;font-size:10.5px;">${esc(f.name)}</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px;">${foodSvg(f.icon)}${renderSpoons(f.spoons)}</div></div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderHdSamplePaper(rs, showPoints) {
+    const tpl = rs.template || 'cloze_options';
+    const headerHtml = `
+      <div class="hd-header">
+        ${rs.superHeading ? `<div style="font-size:12px;font-weight:700;color:var(--muted-foreground);margin-bottom:2px;">${esc(rs.superHeading)}</div>` : ''}
+        <div class="hd-heading-row">
+          <div class="hd-heading">${esc(rs.heading)}</div>
+          ${rs.audioMeta ? `<span class="hd-audio-pill">🔊 ${esc(rs.audioMeta)}</span>` : ''}
+        </div>
+        ${rs.instruction ? `<p class="hd-instruction">${esc(rs.instruction)}</p>` : ''}
+      </div>`;
+
+    let bodyHtml = '';
+
+    if (tpl === 'cloze_options') {
+      const singleCol = rs.optionColumns === 1;
+      bodyHtml = `
+        <div class="hd-serif">${(rs.paragraphs || []).map((p) => `<p class="hd-para">${formatHdExamText(p)}</p>`).join('')}</div>
+        <div class="hd-divider hd-serif ${singleCol ? '' : 'hd-grid-2'}">
+          ${(rs.options || []).map((opt) => singleCol
+            ? `<div style="padding:3px 0;">
+                 <div style="display:flex;align-items:baseline;gap:8px;font-size:12.5px;">
+                   <span class="mono" style="width:24px;flex-shrink:0;color:var(--muted-foreground);font-weight:600;">${opt.num}.</span>
+                   <div class="hd-grid-4" style="flex:1;">${opt.choices.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+                 </div>
+                 ${showPoints && opt.point ? `<div class="hd-point" style="padding-left:32px;">▸ ${esc(opt.point)}</div>` : ''}
+               </div>`
+            : `<div class="hd-opt-line">
+                 <div style="display:flex;align-items:baseline;gap:8px;min-width:0;">
+                   <span class="mono" style="width:22px;flex-shrink:0;color:var(--muted-foreground);font-weight:600;">${opt.num}.</span>
+                   <span>${opt.choices.map((c) => esc(c)).join('&nbsp;&nbsp;&nbsp;')}</span>
+                 </div>
+                 ${showPoints && opt.point ? `<span class="hd-point">${esc(opt.point)}</span>` : ''}
+               </div>`).join('')}
+        </div>`;
+    } else if (tpl === 'reading_mcq') {
+      const secBadge = rs.sectionLabel ? `<div class="hd-serif" style="text-align:center;font-weight:700;font-size:14px;">${esc(rs.sectionLabel)}</div>` : '';
+      const infoHtml = rs.infographic && rs.infographic.type === 'sugar_chart' ? renderSugarInfographic(rs.infographic) : '';
+      const passHtml = (rs.paragraphs || []).length ? `<div class="hd-serif">${rs.paragraphs.map((p) => `<p class="hd-para">${formatHdExamText(p)}</p>`).join('')}</div>` : '';
+      const qHtml = `
+        <div class="hd-divider hd-serif" style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          ${(rs.questions || []).map((q) => {
+            const gCls = q.layout === 'stack' ? '' : q.layout === 'row3' ? 'hd-grid-3' : 'hd-grid-2';
+            return `
+              <div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                  <div><strong class="mono" style="margin-right:4px;">${q.num}.</strong>${formatHdExamText(q.stem)}</div>
+                  ${showPoints && q.point ? `<span class="hd-point">${esc(q.point)}</span>` : ''}
+                </div>
+                <div class="${gCls}" style="padding-left:20px;margin-top:4px;font-size:12.5px;">
+                  ${q.choices.map((c) => `<div>${formatHdExamText(c)}</div>`).join('')}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+      bodyHtml = `${secBadge}${infoHtml}${passHtml}${qHtml}`;
+    } else if (tpl === 'sentence_restore') {
+      bodyHtml = `
+        ${rs.sectionLabel ? `<div class="hd-serif" style="text-align:center;font-weight:700;font-size:14px;">${esc(rs.sectionLabel)}</div>` : ''}
+        <div class="hd-box hd-serif">
+          <div style="padding:16px 18px;">
+            ${rs.intro ? `<p class="hd-para">${formatHdExamText(rs.intro)}</p>` : ''}
+            ${(rs.entries || []).map((e) => `
+              <div style="margin-top:10px;">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:2px;">${esc(e.title)}</div>
+                <p class="hd-para" style="margin-bottom:4px;">${formatHdExamText(e.text)}</p>
+              </div>`).join('')}
+          </div>
+          <div style="border-top:1px solid var(--border-strong);background:var(--content);padding:14px 18px;display:flex;flex-direction:column;gap:6px;font-size:13px;">
+            ${(rs.choices || []).map((ch) => `
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                <div><strong>${esc(ch.label)}.</strong> ${formatHdExamText(ch.text)}</div>
+                ${showPoints && ch.point ? `<span class="tag-chip ${ch.match ? 'info' : 'muted'}">${esc(ch.point)}</span>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else if (tpl === 'word_bank_cloze') {
+      const unusedSet = new Set(rs.unusedWords || []);
+      bodyHtml = `
+        <div class="hd-wordbank hd-serif">
+          ${(rs.wordBank || []).map((w) => {
+            const isUnused = showPoints && unusedSet.has(w);
+            return `<span style="${isUnused ? 'text-decoration:line-through;opacity:0.55;' : 'font-weight:600;'}">${esc(w)}</span>`;
+          }).join('')}
+        </div>
+        <div class="hd-serif">${(rs.paragraphs || []).map((p) => `<p class="hd-para">${formatHdExamText(p)}</p>`).join('')}</div>
+        ${showPoints && rs.points ? `
+          <div class="hd-divider">
+            <div class="hd-point" style="font-weight:700;margin-bottom:6px;">10 空选词与变形考点（划去词为多余项）</div>
+            <div class="hd-grid-2">
+              ${rs.points.map((pt) => `<div style="display:flex;gap:8px;font-size:12px;"><span class="mono" style="width:24px;color:var(--muted-foreground);">${pt.num}.</span><strong class="hd-serif" style="width:72px;">${esc(pt.answer)}</strong><span class="hd-point">${esc(pt.point)}</span></div>`).join('')}
+            </div>
+          </div>` : ''}`;
+    } else if (tpl === 'writing_prompt') {
+      const mm = rs.mindmap ? `
+        <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0;">
+          <div style="padding:6px 18px;border:1.5px solid var(--foreground);border-radius:6px;font-weight:700;background:var(--content);">${esc(rs.mindmap.root)}</div>
+          <svg viewBox="0 0 600 32" style="width:100%;max-width:560px;height:28px;color:var(--foreground);" preserveAspectRatio="none" fill="none"><path d="M300 0V16M96 16H504M96 16V32M300 16V32M504 16V32" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+          <div class="hd-grid-3" style="width:100%;max-width:560px;">
+            ${rs.mindmap.branches.map((br) => `
+              <div style="border:1.5px solid var(--foreground);border-radius:6px;padding:8px 10px;background:var(--card);font-size:12px;">
+                <div style="font-weight:700;text-align:center;white-space:pre-line;">${esc(br.title)}</div>
+                ${(br.items || []).length ? `<div style="margin-top:5px;font-size:11.5px;">${br.items.map((it) => `<div>${esc(it)}</div>`).join('')}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+      const st = rs.starter || {};
+      const lines = Array.from({ length: st.lineCount || 6 }, (_, idx) => {
+        const isLast = idx === (st.lineCount || 6) - 1;
+        return `<div style="height:24px;border-bottom:1px solid var(--border-strong);width:${isLast && st.closing ? '36%' : '100%'};"></div>`;
+      }).join('');
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          ${rs.scenario ? `<p style="margin:0;text-indent:2em;">${esc(rs.scenario)}</p>` : ''}
+          ${(rs.bulletPoints || []).length ? `<div style="font-weight:500;">${rs.bulletPoints.map((b) => `<div style="margin-bottom:3px;">${esc(b)}</div>`).join('')}</div>` : ''}
+          ${mm}
+          ${(rs.requirements || []).length ? `<div style="font-size:12px;color:var(--muted-foreground);"><div style="font-weight:700;color:var(--foreground);margin-bottom:3px;">${esc(rs.requirementsTitle || '写作要求：')}</div>${rs.requirements.map((r) => `<div>${esc(r)}</div>`).join('')}</div>` : ''}
+          <div class="hd-divider hd-serif">
+            ${st.salutation ? `<div>${esc(st.salutation)}</div>` : ''}
+            ${st.opening ? `<p style="margin:4px 0;text-indent:2em;">${esc(st.opening)}</p>` : ''}
+            <div>${lines}</div>
+            ${(st.closing || []).length ? `<div style="text-align:right;margin-top:8px;">${st.closing.map((c) => `<div>${esc(c)}</div>`).join('')}</div>` : ''}
+          </div>
+          ${showPoints && rs.rubricPoints ? `
+            <div class="hd-divider" style="display:flex;flex-direction:column;gap:5px;">
+              <div class="hd-point" style="font-weight:700;">审题立意与中考评分要点</div>
+              ${rs.rubricPoints.map((rp) => `<div style="font-size:12px;padding:6px 10px;border-radius:6px;background:var(--content);border:1px solid var(--border);"><strong style="color:var(--primary);">${esc(rp.tag)}：</strong>${esc(rp.detail)}</div>`).join('')}
+            </div>` : ''}
+        </div>`;
+    } else if (tpl === 'listening_info_form') {
+      bodyHtml = `
+        <div class="hd-box hd-serif">
+          <div class="hd-box-head">${esc(rs.cardTitle)}</div>
+          <div>
+            ${(rs.rows || []).map((row, idx) => `
+              <div style="display:grid;grid-template-columns:130px 1fr;${idx > 0 ? 'border-top:1px solid var(--border-strong);' : ''}">
+                <div style="padding:9px 12px;font-weight:600;background:var(--content);border-right:1px solid var(--border-strong);">${esc(row.label)}</div>
+                <div style="padding:9px 12px;">
+                  <div>${formatHdExamText(row.text)}</div>
+                  ${showPoints && row.point ? `<div class="hd-point" style="margin-top:3px;">▸ ${esc(row.point)}</div>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else if (tpl === 'listening_pic_choice') {
+      bodyHtml = `
+        <div class="hd-serif" style="display:flex;flex-direction:column;gap:14px;font-size:13px;">
+          ${(rs.questions || []).map((q) => `
+            <div>
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <div><strong class="mono" style="margin-right:4px;">${q.num}.</strong>${esc(q.stem)}</div>
+                ${showPoints && q.point ? `<span class="hd-point">${esc(q.point)}</span>` : ''}
+              </div>
+              <div class="hd-grid-3" style="padding-left:10px;">
+                ${(q.pictures || []).map((pic) => `
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="width:100%;border:1px solid var(--border-strong);border-radius:8px;padding:6px;background:var(--card);">${renderListeningPicSvg(pic.icon)}</div>
+                    <div style="font-family:var(--font-sans);font-size:12px;font-weight:600;">${esc(pic.label)} ${showPoints && pic.caption ? `<span style="font-weight:400;color:var(--primary);font-size:11px;">(${esc(pic.caption)})</span>` : ''}</div>
+                  </div>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    } else if (tpl === 'listening_monologue') {
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;">
+          ${(rs.sections || []).map((sec) => `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-weight:600;font-size:12px;background:var(--content);border:1px solid var(--border);border-radius:7px;padding:5px 10px;">${esc(sec.lead)}</div>
+              <div class="hd-serif" style="display:flex;flex-direction:column;gap:8px;">
+                ${(sec.questions || []).map((q) => `
+                  <div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;">
+                      <div><strong class="mono" style="margin-right:4px;">${q.num}.</strong>${formatHdExamText(q.stem)}</div>
+                      ${showPoints && q.point ? `<span class="hd-point">${esc(q.point)}</span>` : ''}
+                    </div>
+                    <div class="hd-grid-3" style="padding-left:20px;margin-top:3px;font-size:12.5px;">${q.choices.map((c) => `<div>${esc(c)}</div>`).join('')}</div>
+                  </div>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    return `<div class="hd-paper">${headerHtml}${bodyHtml}</div>`;
+  }
+
+  // ==================== VIEW 1: 中考题型库 ====================
+  function getQtypeNodeMeta(nodeId) {
+    for (const grp of QTYPE_TREE) {
+      for (const ch of grp.children) {
+        if (ch.id === nodeId) return { group: grp.group, ...ch };
+      }
+    }
+    return { group: QTYPE_TREE[0].group, ...QTYPE_TREE[0].children[0] };
   }
 
   function renderQtypesView() {
-    renderBlueprintStrip();
     const all = getAllQtypes();
 
-    // Update tier counts on segmented buttons
-    document.querySelectorAll('#qtypeTierFilter .seg-btn').forEach((btn) => {
-      const t = btn.dataset.tier;
-      btn.classList.toggle('active', t === state.qtypeTierFilter);
-      const cnt = t === 'all' ? all.length : all.filter((q) => q.zhongkao_tier === t).length;
-      const baseLabel = btn.textContent.replace(/\s*\(\d+\)$/, '');
-      btn.textContent = `${baseLabel} (${cnt})`;
-    });
-    document.getElementById('qtypeAuditFilter').value = state.qtypeAuditFilter;
-
-    const filtered = all.filter((q) => {
-      if (state.qtypeTierFilter !== 'all' && q.zhongkao_tier !== state.qtypeTierFilter) return false;
-      if (state.qtypeAuditFilter !== 'all' && q.audit_status !== state.qtypeAuditFilter) return false;
-      return true;
-    });
-
-    document.getElementById('qtypeFilterMeta').textContent = `显示 ${filtered.length} / ${all.length} 项`;
-
-    if (!state.selectedQtypeId || !filtered.some((q) => q.id === state.selectedQtypeId)) {
-      state.selectedQtypeId = filtered[0] ? filtered[0].id : null;
-    }
-
-    const listHtml = filtered.length
-      ? filtered
-          .map((q) => {
-            const tier = TIER_LABELS[q.zhongkao_tier] || { label: q.zhongkao_tier, cls: 'badge-neutral' };
-            const aud = Q_AUDIT_LABELS[q.audit_status] || { label: q.audit_status, cls: 'badge-neutral' };
-            const activeCls = q.id === state.selectedQtypeId ? 'active' : '';
-            return `
-              <button class="qtype-item ${activeCls}" data-select-qtype="${esc(q.id)}">
-                <div class="qtype-item-title">
-                  <span>${esc(q.display_name)}${q._edited ? ' *' : ''}</span>
-                  <span class="badge ${aud.cls}">${aud.label}</span>
-                </div>
-                <div class="qtype-item-meta">
-                  <span class="badge ${tier.cls}">${tier.label}</span>
-                  <span class="mono">${esc(q.id)}</span>
-                  ${q.format_spec && q.format_spec.itemCount ? `<span>· ${esc(q.format_spec.itemCount)}</span>` : ''}
-                </div>
-                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:5px;">
-                  ${esc(q.audit_verdict)}
-                </div>
-              </button>
-            `;
-          })
-          .join('')
-      : `<div class="card"><div class="card-body" style="color:var(--ink-muted);">当前筛选条件下无题型记录</div></div>`;
-
-    document.getElementById('qtypeList').innerHTML = listHtml;
-    renderQtypeDetail(filtered.find((q) => q.id === state.selectedQtypeId) || null);
-  }
-
-  function renderRenderedSampleHtml(q) {
-    const rs = q.rendered_sample;
-    if (!rs) {
+    // 1. Left directory sidebar
+    document.getElementById('qtypeDirSidebar').innerHTML = QTYPE_TREE.map((grp) => {
+      const grpCount = grp.children.reduce((acc, ch) => acc + all.filter(ch.match).length, 0);
       return `
-        <div class="sample-paper" style="text-align:center; padding:32px 20px; color:var(--ink-muted);">
-          <div style="font-weight:600; color:var(--ink); margin-bottom:6px;">当前无结构化渲染样题</div>
-          <div>${q.source_origin === 'blueprint_gap_placeholder' ? '该条目为按广东/佛山中考 120 分标准自动补建的缺口占位，待后续录入真题语料。' : '原题型库该条目仅附带扫描样图，未构建结构化样题 JSON。'}</div>
-        </div>
-      `;
-    }
-
-    const parts = [];
-    if (rs.heading) parts.push(`<h4 class="sample-heading">${esc(rs.heading)}</h4>`);
-    if (rs.instruction) parts.push(`<p class="sample-instruction">${esc(rs.instruction)}</p>`);
-
-    if (Array.isArray(rs.wordBank) && rs.wordBank.length) {
-      parts.push(`<div class="word-bank-box">${rs.wordBank.map((w) => `<span class="word-bank-item">${esc(w)}</span>`).join('')}</div>`);
-    }
-
-    if (rs.poster && typeof rs.poster === 'object') {
-      parts.push(`
-        <div style="border:1px solid var(--border-strong); border-radius:8px; padding:12px 14px; background:#fff; margin-bottom:12px;">
-          <div style="font-weight:700; margin-bottom:4px;">${esc(rs.poster.title || '应用文图表')}</div>
-          ${rs.poster.subtitle ? `<div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">${esc(rs.poster.subtitle)}</div>` : ''}
-          ${rs.poster.body ? `<div style="font-size:12.5px; white-space:pre-line;">${esc(rs.poster.body)}</div>` : ''}
-        </div>
-      `);
-    }
-
-    if (Array.isArray(rs.paragraphs)) {
-      rs.paragraphs.forEach((p) => {
-        parts.push(`<p class="sample-para">${esc(p)}</p>`);
-      });
-    }
-
-    if (Array.isArray(rs.options) && rs.options.length) {
-      parts.push(
-        `<div class="sample-options-grid">${rs.options
-          .map(
-            (o) => `
-          <div class="sample-opt-row">
-            <strong class="mono">${esc(o.num)}.</strong> ${esc((o.choices || []).join('   '))}
-            ${o.point ? `<div style="font-size:11px; color:var(--accent); margin-top:2px;">考点：${esc(o.point)}</div>` : ''}
-          </div>`
-          )
-          .join('')}</div>`
-      );
-    }
-
-    if (Array.isArray(rs.questions) && rs.questions.length) {
-      parts.push(
-        `<div class="stack-16" style="gap:10px; margin-top:12px;">${rs.questions
-          .map((item) => {
-            const choices = Array.isArray(item.choices)
-              ? `<div style="margin-top:4px; color:var(--ink-secondary); font-size:12.5px;">${item.choices.map((c) => `<div>${esc(c)}</div>`).join('')}</div>`
-              : '';
-            const pics = Array.isArray(item.pictures)
-              ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:5px;">${item.pictures.map((p) => `<span class="pos-tag">${esc(p.label)}. ${esc(p.caption || p.icon)}</span>`).join('')}</div>`
-              : '';
-            return `
-              <div class="sample-opt-row">
-                <div><strong class="mono">${esc(item.num)}.</strong> ${esc(item.stem || '')}</div>
-                ${choices}${pics}
-                ${item.point ? `<div style="font-size:11px; color:var(--accent); margin-top:3px;">考点：${esc(item.point)}</div>` : ''}
-              </div>
-            `;
-          })
-          .join('')}</div>`
-      );
-    }
-
-    if (Array.isArray(rs.sentencePool) && rs.sentencePool.length) {
-      parts.push(
-        `<div style="margin-top:12px; padding:10px 12px; border:1px solid var(--border); border-radius:6px; background:#fff;">
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">备选句子池</div>
-          ${rs.sentencePool.map((s) => `<div style="font-size:12.5px; margin-bottom:4px;"><strong>${esc(s.label || '')}</strong> ${esc(s.text || s)}</div>`).join('')}
-        </div>`
-      );
-    }
-
-    if (Array.isArray(rs.formRows) && rs.formRows.length) {
-      parts.push(
-        `<table class="data-table" style="margin-top:10px; border:1px solid var(--border);"><tbody>${rs.formRows
-          .map((row) => `<tr><th style="width:32%;">${esc(row.label || row.field || '')}</th><td>${esc(row.value || row.blank || '')}</td></tr>`)
-          .join('')}</tbody></table>`
-      );
-    }
-
-    if (rs.mindmap && typeof rs.mindmap === 'object') {
-      const branches = rs.mindmap.branches || [];
-      parts.push(`
-        <div style="margin-top:10px; padding:12px; border:1px solid var(--border); border-radius:8px; background:#fff;">
-          <div style="font-weight:700; margin-bottom:8px;">思维导图中心：${esc(rs.mindmap.center || '')}</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
-            ${branches
-              .map(
-                (b) => `
-              <div style="border:1px solid var(--border); border-radius:6px; padding:8px; background:var(--surface-subtle);">
-                <div style="font-weight:600; font-size:12.5px;">${esc(b.title || b.label || '')}</div>
-                <div style="font-size:12px; color:var(--ink-secondary); margin-top:4px;">${esc((b.points || b.items || []).join(' / '))}</div>
-              </div>`
-              )
-              .join('')}
+        <div class="dir-group">
+          <div class="dir-group-head"><span>${esc(grp.group)}</span><span class="cnt">${grpCount}</span></div>
+          <div class="dir-items">
+            ${grp.children.map((ch) => {
+              const items = all.filter(ch.match);
+              const active = state.qtypeNodeId === ch.id;
+              return `
+                <button class="dir-btn ${active ? 'active' : ''}" data-qnode="${esc(ch.id)}">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.label)}</span>
+                  <span class="cnt">${items.length}</span>
+                </button>`;
+            }).join('')}
           </div>
-        </div>
-      `);
-    }
+        </div>`;
+    }).join('');
 
-    if (Array.isArray(rs.bulletPoints) && rs.bulletPoints.length) {
-      parts.push(
-        `<ul style="margin:8px 0; padding-left:20px; font-size:13px;">${rs.bulletPoints.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`
-      );
-    }
+    // 2. Current node & selected item
+    const nodeMeta = getQtypeNodeMeta(state.qtypeNodeId);
+    const groupItems = all.filter(nodeMeta.match);
+    let current = groupItems.find((q) => q.id === state.qtypeSelectedId) || groupItems[0];
+    if (current) state.qtypeSelectedId = current.id;
 
-    if (Array.isArray(rs.passages) && rs.passages.length) {
-      rs.passages.forEach((p, idx) => {
-        parts.push(`
-          <div style="margin-top:10px; padding:10px 12px; border:1px solid var(--border); border-radius:6px; background:#fff;">
-            <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;">${esc(p.title || `独白/短文 ${idx + 1}`)}</div>
-            ${(p.questions || []).map((qq) => `<div style="font-size:12.5px; margin-bottom:6px;"><strong class="mono">${esc(qq.num)}.</strong> ${esc(qq.stem)}<div style="color:var(--ink-secondary);">${esc((qq.choices || []).join('  '))}</div></div>`).join('')}
-          </div>
-        `);
-      });
-    }
-
-    return `<div class="sample-paper">${parts.join('')}</div>`;
-  }
-
-  function renderQtypeDetail(q) {
-    const container = document.getElementById('qtypeDetail');
-    if (!q) {
-      container.innerHTML = `<div class="card-body" style="color:var(--ink-muted);">请从左侧选择一个题型进行双检与配置</div>`;
+    // 3. Upper stage (Left compact spec + Right HD paper canvas)
+    const upperEl = document.getElementById('qtypeUpperStage');
+    if (!current) {
+      upperEl.innerHTML = `<div style="padding:40px;color:var(--muted-foreground);">该分组下暂无题型</div>`;
+      document.getElementById('qtypeFilmstrip').innerHTML = '';
       return;
     }
 
-    const aud = Q_AUDIT_LABELS[q.audit_status] || { label: q.audit_status, cls: 'badge-neutral', callout: 'warn' };
-    const tier = TIER_LABELS[q.zhongkao_tier] || { label: q.zhongkao_tier, cls: 'badge-neutral' };
+    const curIdx = groupItems.findIndex((q) => q.id === current.id) + 1;
+    const hasRendered = !!current.rendered_sample;
+    const hasImg = !!current.sample_image;
+    const effMode = state.qtypeViewMode === 'rendered' && hasRendered ? 'rendered' : hasImg ? 'original' : 'placeholder';
 
-    let previewContent = '';
-    if (state.qtypePreviewTab === 'rendered') {
-      previewContent = renderRenderedSampleHtml(q);
-    } else if (state.qtypePreviewTab === 'image') {
-      previewContent = q.sample_image
-        ? `<div class="sample-img-wrap"><img id="qtypePreviewImg" src="${esc(q.sample_image)}" alt="${esc(q.display_name)} 样图" /><div style="font-size:12px; color:var(--ink-muted); margin-top:6px;">点击图片放大查看原图</div></div>`
-        : `<div class="sample-paper" style="text-align:center; color:var(--ink-muted); padding:28px;">该缺口占位条目暂无样图</div>`;
-    } else {
-      previewContent = `<pre class="code-block">${esc(JSON.stringify(q, null, 2))}</pre>`;
-    }
+    const tierInfo = TIER_META[current.zhongkao_tier] || { label: current.zhongkao_tier, chipCls: 'muted' };
+    const auditInfo = AUDIT_META[current.audit_status] || { label: current.audit_status, chipCls: 'muted', miniCls: 'warn' };
+    const pointBtnLabel = (hasRendered && current.rendered_sample.pointToggleLabel) || '显示考点标注';
 
-    container.innerHTML = `
-      <div class="card-header">
+    const rightStageHtml = effMode === 'rendered'
+      ? renderHdSamplePaper(current.rendered_sample, state.qtypeShowPoints)
+      : effMode === 'original'
+        ? `<img id="qtypeOrigImg" class="hd-orig-img" src="${esc(current.sample_image)}" alt="${esc(current.display_name)}" />`
+        : `<div class="placeholder-stage-card">
+             <div style="margin-bottom:8px;"><span class="tag-chip err">${esc(auditInfo.label)}</span></div>
+             <h3 style="margin:0 0 8px;font-size:16px;">${esc(current.display_name)}</h3>
+             <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted-foreground);line-height:1.65;">${esc(current.audit_notes)}</p>
+             <div style="font-size:12px;color:var(--primary);font-weight:600;">${esc(current.recommended_action || '')}</div>
+           </div>`;
+
+    upperEl.innerHTML = `
+      <div class="spec-col">
         <div>
-          <h2 class="card-title">${esc(q.display_name)}</h2>
-          <p class="card-subtitle mono">${esc(q.id)} · ${esc(q.modality)} / ${esc(q.skill)} · 原标年级: [${(q.grades || []).join(', ')}]</p>
+          <div class="spec-breadcrumb">
+            <span>${esc(nodeMeta.group)} · ${esc(nodeMeta.label)}</span>
+            <span class="mono">${curIdx}/${groupItems.length}</span>
+          </div>
+          <h2 class="spec-title">${esc(current.display_name)}${current._edited ? ' *' : ''}</h2>
+          <div class="spec-tags">
+            <span class="tag-chip">${esc(formatGradeRange(current.grades))}</span>
+            <span class="tag-chip ${tierInfo.chipCls}">${esc(tierInfo.label)}</span>
+            <span class="tag-chip ${auditInfo.chipCls}">${esc(auditInfo.label)}</span>
+          </div>
+
+          <p class="spec-summary">${esc(current.summary || '')}</p>
+
+          <dl class="spec-dl">
+            ${current.excel_name ? `<div class="spec-dl-row"><dt>原表</dt><dd title="${esc(current.excel_name)}">${esc(current.excel_name)}</dd></div>` : ''}
+            ${current.format_spec ? `
+              <div class="spec-dl-row"><dt>分值</dt><dd>${esc(current.format_spec.itemCount)}</dd></div>
+              <div class="spec-dl-row"><dt>作答</dt><dd>${esc(current.format_spec.response)}</dd></div>
+              <div class="spec-dl-row"><dt>定位</dt><dd class="primary">${esc(current.format_spec.examRole)}</dd></div>` : ''}
+            <div class="spec-dl-row"><dt>编号</dt><dd class="mono" style="color:var(--muted-foreground);" title="${esc(current.id)}">${esc(current.id)}</dd></div>
+          </dl>
+
+          <div class="audit-mini ${auditInfo.miniCls}">
+            <div class="audit-mini-head">双检：${esc(current.audit_verdict)}</div>
+            <div>${esc(current.audit_notes)}</div>
+          </div>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <span class="badge ${tier.cls}">${tier.label}</span>
-          <span class="badge ${aud.cls}">${aud.label}</span>
+
+        <div class="spec-controls">
+          ${hasRendered && hasImg ? `
+            <div class="seg-2">
+              <button data-qview="rendered" class="${effMode === 'rendered' ? 'active' : ''}">高清渲染</button>
+              <button data-qview="original" class="${effMode === 'original' ? 'active' : ''}">真题原图</button>
+            </div>` : ''}
+          ${effMode === 'rendered' ? `
+            <button id="btnTogglePoints" class="ctrl-btn ${state.qtypeShowPoints ? 'active' : ''}">
+              ${state.qtypeShowPoints ? '✓ 已显示考点标注' : esc(pointBtnLabel)}
+            </button>` : effMode === 'original' ? `
+            <button id="btnZoomOrig" class="ctrl-btn">放大查看原图</button>` : ''}
+          <button id="btnEditQtypeDrawer" class="ctrl-btn">✎ 校对定级与备注</button>
         </div>
       </div>
 
-      <div class="card-body">
-        <div class="audit-callout ${aud.callout}">
-          <div class="audit-callout-title">双检结论：${esc(q.audit_verdict)}</div>
-          <div class="audit-callout-body">${esc(q.audit_notes)}</div>
-          ${q.recommended_action ? `<div style="margin-top:8px; font-size:12px; font-weight:600;">建议动作：${esc(q.recommended_action)}</div>` : ''}
-        </div>
+      <div class="paper-stage ${effMode !== 'rendered' ? 'center-v' : ''}">
+        ${rightStageHtml}
+      </div>`;
 
-        <div style="border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:18px; background:var(--surface-subtle);">
-          <div style="font-size:13px; font-weight:700; margin-bottom:10px;">人工定级与口径修订（保存在本地工作台）</div>
-          <div class="field-grid">
-            <div class="field-group" style="margin:0;">
-              <label class="field-label" for="editQtypeTier">中考归属层级</label>
-              <select id="editQtypeTier" class="select">
-                <option value="gd_written_core" ${q.zhongkao_tier === 'gd_written_core' ? 'selected' : ''}>广东中考笔试核心 (90分体系)</option>
-                <option value="fs_listening_speaking_core" ${q.zhongkao_tier === 'fs_listening_speaking_core' ? 'selected' : ''}>佛山中考人机听说核心 (30分体系)</option>
-                <option value="gd_paper_listening" ${q.zhongkao_tier === 'gd_paper_listening' ? 'selected' : ''}>广东统考纸笔听力（非佛山机考）</option>
-                <option value="extension_or_non_core" ${q.zhongkao_tier === 'extension_or_non_core' ? 'selected' : ''}>扩展 / 变体 / 非广东现行中考</option>
-              </select>
-            </div>
-            <div class="field-group" style="margin:0;">
-              <label class="field-label" for="editQtypeAuditStatus">核验状态</label>
-              <select id="editQtypeAuditStatus" class="select">
-                <option value="verified" ${q.audit_status === 'verified' ? 'selected' : ''}>已核验通过</option>
-                <option value="needs_review" ${q.audit_status === 'needs_review' ? 'selected' : ''}>待人工复核</option>
-                <option value="mismatch" ${q.audit_status === 'mismatch' ? 'selected' : ''}>口径冲突 / 非中考</option>
-                <option value="missing_sample" ${q.audit_status === 'missing_sample' ? 'selected' : ''}>缺口占位（待补样题）</option>
-              </select>
-            </div>
-          </div>
-          <div class="field-group" style="margin-top:10px;">
-            <label class="field-label" for="editQtypeName">标准题型名称</label>
-            <input id="editQtypeName" class="input" type="text" value="${esc(q.display_name)}" />
-          </div>
-          <div class="field-group" style="margin-bottom:10px;">
-            <label class="field-label" for="editQtypeNotes">你的双检/清洗备注</label>
-            <textarea id="editQtypeNotes" class="textarea">${esc(q.audit_notes || '')}</textarea>
-          </div>
-          <div style="display:flex; gap:8px; justify-content:flex-end;">
-            ${q._edited ? `<button id="btnRevertQtype" class="btn btn-sm">恢复默认</button>` : ''}
-            <button id="btnSaveQtype" class="btn btn-primary btn-sm">保存本题型定级</button>
-          </div>
-        </div>
-
-        <div class="subtabs">
-          <button class="subtab ${state.qtypePreviewTab === 'rendered' ? 'active' : ''}" data-qtab="rendered">结构化样题渲染</button>
-          <button class="subtab ${state.qtypePreviewTab === 'image' ? 'active' : ''}" data-qtab="image">原始样图${q.sample_image ? '' : '（无）'}</button>
-          <button class="subtab ${state.qtypePreviewTab === 'json' ? 'active' : ''}" data-qtab="json">规范 JSON 数据</button>
-        </div>
-
-        ${previewContent}
-      </div>
-    `;
-
-    // Bind detail events
-    document.querySelectorAll('[data-qtab]').forEach((b) => {
+    // Bind upper stage events
+    upperEl.querySelectorAll('[data-qview]').forEach((b) => {
       b.addEventListener('click', () => {
-        state.qtypePreviewTab = b.dataset.qtab;
-        renderQtypeDetail(q);
+        state.qtypeViewMode = b.dataset.qview;
+        renderQtypesView();
       });
     });
+    const ptBtn = document.getElementById('btnTogglePoints');
+    if (ptBtn) ptBtn.addEventListener('click', () => { state.qtypeShowPoints = !state.qtypeShowPoints; renderQtypesView(); });
+    const origImg = document.getElementById('qtypeOrigImg');
+    if (origImg) origImg.addEventListener('click', () => openLightbox(origImg.src));
+    const zoomBtn = document.getElementById('btnZoomOrig');
+    if (zoomBtn) zoomBtn.addEventListener('click', () => openLightbox(current.sample_image));
+    document.getElementById('btnEditQtypeDrawer').addEventListener('click', () => openQtypeDrawer(current.id));
 
-    const imgEl = document.getElementById('qtypePreviewImg');
-    if (imgEl) {
-      imgEl.addEventListener('click', () => openLightbox(imgEl.src));
-    }
+    // 4. Bottom Filmstrip
+    document.getElementById('qtypeStripLabel').textContent = `${nodeMeta.group} · ${nodeMeta.label}（${groupItems.length} 种）`;
+    document.getElementById('qtypeFilmstrip').innerHTML = groupItems.map((item, idx) => {
+      const active = item.id === current.id;
+      const grades = [...(item.grades || [])].sort((a, b) => a - b);
+      const gradePills = grades.map((g) => `<span class="thumb-grade-pill ${g < 7 ? 'old' : ''}">${g}</span>`).join('');
+      return `
+        <button class="thumb-card ${active ? 'active' : ''}" data-qthumb="${esc(item.id)}" title="${esc(item.display_name)}">
+          <div class="thumb-img-box">
+            ${item.sample_image
+              ? `<img src="${esc(item.sample_image)}" alt="${esc(item.display_name)}" loading="lazy" />`
+              : `<div style="font-size:11px;color:var(--muted-foreground);">缺口占位</div>`}
+            ${item.rendered_sample ? `<span class="thumb-hd-badge">高清</span>` : item.audit_status === 'missing_sample' ? `<span class="thumb-gap-badge">缺口</span>` : ''}
+            <div class="thumb-grades">${gradePills}</div>
+          </div>
+          <div>
+            <div class="thumb-meta">题型 ${idx + 1}</div>
+            <div class="thumb-name">${esc(item.display_name)}</div>
+          </div>
+        </button>`;
+    }).join('');
+  }
 
-    document.getElementById('btnSaveQtype').addEventListener('click', () => {
-      const nextTier = document.getElementById('editQtypeTier').value;
-      const nextStatus = document.getElementById('editQtypeAuditStatus').value;
-      const nextName = document.getElementById('editQtypeName').value.trim() || q.display_name;
-      const nextNotes = document.getElementById('editQtypeNotes').value.trim();
+  function openQtypeDrawer(qtypeId) {
+    const base = state.qtypesBase.find((q) => q.id === qtypeId);
+    if (!base) return;
+    const q = getMergedQtype(base);
 
-      state.edits.qtypes[q.id] = {
-        zhongkao_tier: nextTier,
-        audit_status: nextStatus,
-        display_name: nextName,
-        audit_notes: nextNotes,
-      };
-      pushAuditLog('修订题型定级', 1, `${q.id} → ${TIER_LABELS[nextTier].label} / ${Q_AUDIT_LABELS[nextStatus].label}`);
-      savePersistedEdits();
+    document.getElementById('drawerTitle').textContent = `校对定级 · ${q.display_name}`;
+    document.getElementById('drawerSub').textContent = `${q.id} · 原表：${q.excel_name || '蓝图补建占位'}`;
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="field-2">
+        <div class="field">
+          <label for="dqTier">中考归属层级</label>
+          <select id="dqTier" class="select">
+            <option value="gd_written_core" ${q.zhongkao_tier === 'gd_written_core' ? 'selected' : ''}>广东中考笔试核心</option>
+            <option value="fs_listening_speaking_core" ${q.zhongkao_tier === 'fs_listening_speaking_core' ? 'selected' : ''}>佛山中考听说核心</option>
+            <option value="gd_paper_listening" ${q.zhongkao_tier === 'gd_paper_listening' ? 'selected' : ''}>广东纸笔听力（非佛山机考）</option>
+            <option value="extension_or_non_core" ${q.zhongkao_tier === 'extension_or_non_core' ? 'selected' : ''}>扩展 / 非广东现行中考</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dqAudit">双检核验状态</label>
+          <select id="dqAudit" class="select">
+            <option value="verified" ${q.audit_status === 'verified' ? 'selected' : ''}>已核验通过</option>
+            <option value="needs_review" ${q.audit_status === 'needs_review' ? 'selected' : ''}>待人工复核</option>
+            <option value="mismatch" ${q.audit_status === 'mismatch' ? 'selected' : ''}>口径冲突 / 非中考</option>
+            <option value="missing_sample" ${q.audit_status === 'missing_sample' ? 'selected' : ''}>缺样题占位</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="dqName">标准题型名称</label>
+        <input id="dqName" class="input" type="text" value="${esc(q.display_name)}" />
+      </div>
+      <div class="field">
+        <label for="dqNotes">双检结论与清洗备注</label>
+        <textarea id="dqNotes" class="textarea">${esc(q.audit_notes || '')}</textarea>
+      </div>
+      <div class="field">
+        <label>规范 JSON 预览</label>
+        <pre class="code-viewer" style="max-height:240px;">${esc(JSON.stringify({ id: q.id, display_name: q.display_name, zhongkao_tier: q.zhongkao_tier, blueprint_slot_id: q.blueprint_slot_id, audit_status: q.audit_status, format_spec: q.format_spec }, null, 2))}</pre>
+      </div>
+    `;
+    document.getElementById('drawerFoot').innerHTML = `
+      <div>${q._edited ? `<button id="btnDqRevert" class="btn btn-sm">恢复默认</button>` : ''}</div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnDqSave" class="btn btn-primary btn-sm">保存定级修订</button>
+      </div>
+    `;
+    document.getElementById('drawerBackdrop').classList.add('open');
+
+    document.getElementById('btnDqSave').addEventListener('click', () => {
+      const nextTier = document.getElementById('dqTier').value;
+      const nextAudit = document.getElementById('dqAudit').value;
+      const nextName = document.getElementById('dqName').value.trim() || base.display_name;
+      const nextNotes = document.getElementById('dqNotes').value.trim();
+      state.edits.qtypes[q.id] = { zhongkao_tier: nextTier, audit_status: nextAudit, display_name: nextName, audit_notes: nextNotes };
+      pushLog('修订题型定级', 1, `${q.id} → ${TIER_META[nextTier].label}`);
+      saveEdits();
+      closeDrawer();
       renderQtypesView();
-      showToast(`已保存题型「${nextName}」的核验修订`);
+      showToast(`已保存题型「${nextName}」的定级`);
     });
-
-    const revertBtn = document.getElementById('btnRevertQtype');
-    if (revertBtn) {
-      revertBtn.addEventListener('click', () => {
+    const rev = document.getElementById('btnDqRevert');
+    if (rev) {
+      rev.addEventListener('click', () => {
         delete state.edits.qtypes[q.id];
-        pushAuditLog('恢复题型默认', 1, q.id);
-        savePersistedEdits();
+        pushLog('恢复题型默认', 1, q.id);
+        saveEdits();
+        closeDrawer();
         renderQtypesView();
-        showToast('已恢复本题型默认审计值');
+        showToast('已恢复默认审计值');
       });
     }
   }
 
-  // ==================== VIEW 3: VOCABULARY CLEANING ====================
-  function getFilteredVocab() {
-    const all = getAllVocab();
-    const q = state.vocabSearch.trim().toLowerCase();
-
-    return all.filter((w) => {
-      if (state.vocabScope === 'junior_core' && !w.in_junior_core) return false;
-      if (state.vocabScope === 'junior_new' && w.stage !== 'junior_new') return false;
-      if (state.vocabScope === 'textbook_untagged' && w.stage !== 'textbook_untagged') return false;
-      if (state.vocabScope === 'primary_base' && w.stage !== 'primary_base') return false;
-
-      if (state.vocabVol !== 'all' && !(w.volumes || []).includes(state.vocabVol)) return false;
-      if (state.vocabPos !== 'all' && !(w.pos_canonical || []).includes(state.vocabPos)) return false;
-      if (state.vocabQaStatus !== 'all' && w.qa_status !== state.vocabQaStatus) return false;
-      if (state.vocabFlag !== 'all' && !(w.qa_flags || []).includes(state.vocabFlag)) return false;
-
-      if (q) {
-        const hay = `${w.display_word} ${w.lemma} ${w.word_id} ${w.primary_meaning_zh} ${(w.units_clean || []).join(' ')} ${(w.custom_tags || []).join(' ')}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+  // ==================== VIEW 2: 中考规范词库 ====================
+  function getVocabBaseByNode(all, node) {
+    if (node === 'junior_core') return all.filter((w) => w.in_junior_core && w.qa_status !== 'excluded');
+    if (node === 'all') return all;
+    if (node.startsWith('vol:')) {
+      const v = node.slice(4);
+      return all.filter((w) => (w.volumes || []).includes(v));
+    }
+    if (node.startsWith('flag:')) {
+      const f = node.slice(5);
+      return all.filter((w) => (w.qa_flags || []).includes(f));
+    }
+    if (node.startsWith('qa:')) {
+      const s = node.slice(3);
+      return all.filter((w) => w.qa_status === s);
+    }
+    return all;
   }
 
   function renderVocabView() {
     const all = getAllVocab();
-    // Update scope counts
-    const counts = {
-      junior_core: all.filter((w) => w.in_junior_core).length,
-      all: all.length,
-      junior_new: all.filter((w) => w.stage === 'junior_new').length,
-      textbook_untagged: all.filter((w) => w.stage === 'textbook_untagged').length,
-      primary_base: all.filter((w) => w.stage === 'primary_base').length,
-    };
-    document.querySelectorAll('#vocabScopeGroup .seg-btn').forEach((btn) => {
-      const sc = btn.dataset.scope;
-      btn.classList.toggle('active', sc === state.vocabScope);
-      const baseText = btn.textContent.replace(/\s*\([\d,]+\)$/, '');
-      btn.textContent = `${baseText} (${counts[sc].toLocaleString()})`;
+
+    const treeGroups = [
+      {
+        title: '词库范围',
+        items: [
+          { id: 'junior_core', label: '初中核心词', cnt: getVocabBaseByNode(all, 'junior_core').length },
+          { id: 'all', label: '全部义务教育', cnt: all.length },
+        ],
+      },
+      {
+        title: '按教材册次',
+        items: [
+          { id: 'vol:7-A', label: '7-A 七上', cnt: getVocabBaseByNode(all, 'vol:7-A').length },
+          { id: 'vol:7-B', label: '7-B 七下', cnt: getVocabBaseByNode(all, 'vol:7-B').length },
+          { id: 'vol:8-A', label: '8-A 八上', cnt: getVocabBaseByNode(all, 'vol:8-A').length },
+          { id: 'vol:义务教育主词表', label: '义务教育主词表', cnt: getVocabBaseByNode(all, 'vol:义务教育主词表').length },
+        ],
+      },
+      {
+        title: '数据清洗筛查',
+        items: [
+          { id: 'flag:ocr_unit_anomaly', label: '单元 OCR 异常', dot: 'err', cnt: getVocabBaseByNode(all, 'flag:ocr_unit_anomaly').length },
+          { id: 'flag:missing_stage', label: '待补学段标签', dot: 'warn', cnt: getVocabBaseByNode(all, 'flag:missing_stage').length },
+          { id: 'flag:missing_phonetic', label: '缺少音标', dot: 'warn', cnt: getVocabBaseByNode(all, 'flag:missing_phonetic').length },
+          { id: 'qa:auto_fixed', label: '已自动清洗', cnt: getVocabBaseByNode(all, 'qa:auto_fixed').length },
+          { id: 'qa:verified', label: '已人工核验', cnt: getVocabBaseByNode(all, 'qa:verified').length },
+          { id: 'qa:excluded', label: '已排除出库', cnt: getVocabBaseByNode(all, 'qa:excluded').length },
+        ],
+      },
+    ];
+
+    document.getElementById('vocabDirSidebar').innerHTML = treeGroups.map((g) => `
+      <div class="dir-group">
+        <div class="dir-group-head"><span>${esc(g.title)}</span></div>
+        <div class="dir-items">
+          ${g.items.map((it) => `
+            <button class="dir-btn ${state.vocabNode === it.id ? 'active' : ''}" data-vnode="${esc(it.id)}">
+              <span style="display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                ${it.dot && it.cnt > 0 && state.vocabNode !== it.id ? `<span class="${it.dot}-dot"></span>` : ''}
+                ${esc(it.label)}
+              </span>
+              <span class="cnt">${it.cnt}</span>
+            </button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    // Unit strip when viewing 7-A / 7-B / 8-A
+    const unitStrip = document.getElementById('vocabUnitStrip');
+    const isTextbookVol = ['vol:7-A', 'vol:7-B', 'vol:8-A'].includes(state.vocabNode);
+    let nodeList = getVocabBaseByNode(all, state.vocabNode);
+
+    if (isTextbookVol) {
+      const volName = state.vocabNode.slice(4);
+      const unitsSet = new Set();
+      nodeList.forEach((w) => (w.units_clean || []).forEach((u) => { if (u.startsWith(volName + ' ')) unitsSet.add(u); }));
+      const units = Array.from(unitsSet).sort();
+      unitStrip.classList.remove('hidden');
+      unitStrip.innerHTML = [
+        `<button class="unit-pill ${state.vocabUnit === 'all' ? 'active' : ''}" data-vunit="all">全部单元 (${nodeList.length})</button>`,
+        ...units.map((u) => {
+          const short = u.replace(volName + ' ', '');
+          const c = nodeList.filter((w) => (w.units_clean || []).includes(u)).length;
+          return `<button class="unit-pill ${state.vocabUnit === u ? 'active' : ''}" data-vunit="${esc(u)}">${esc(short)} (${c})</button>`;
+        }),
+      ].join('');
+      if (state.vocabUnit !== 'all') {
+        nodeList = nodeList.filter((w) => (w.units_clean || []).includes(state.vocabUnit));
+      }
+    } else {
+      unitStrip.classList.add('hidden');
+    }
+
+    // Contextual 1-click cleaning button
+    const ctxEl = document.getElementById('vocabContextActions');
+    if (state.vocabNode === 'flag:ocr_unit_anomaly' && nodeList.length > 0) {
+      ctxEl.innerHTML = `<button class="btn btn-ok btn-sm" data-batch-rule="confirm_starter_fix">一键确认 ${nodeList.length} 条归正为 Starter</button>`;
+    } else if (state.vocabNode === 'flag:missing_stage' && nodeList.length > 0) {
+      ctxEl.innerHTML = `<button class="btn btn-ok btn-sm" data-batch-rule="tag_untagged_as_junior">一键归类为「初中新增」(${nodeList.length})</button>`;
+    } else if (state.vocabNode === 'qa:auto_fixed' && nodeList.length > 0) {
+      ctxEl.innerHTML = `<button class="btn btn-ok btn-sm" data-batch-rule="approve_auto_fixed">一键核验全部自动清洗词 (${nodeList.length})</button>`;
+    } else {
+      ctxEl.innerHTML = `<span class="mono" style="font-size:11.5px;color:var(--muted-foreground);">点击词条查看原始 Excel 溯源与编辑</span>`;
+    }
+
+    // Search & POS filter
+    const q = state.vocabSearch.trim().toLowerCase();
+    const filtered = nodeList.filter((w) => {
+      if (state.vocabPos !== 'all' && !(w.pos_canonical || []).includes(state.vocabPos)) return false;
+      if (q) {
+        const hay = `${w.display_word} ${w.lemma} ${w.word_id} ${w.primary_meaning_zh} ${(w.units_clean || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
 
-    document.getElementById('vocabSearch').value = state.vocabSearch;
-    document.getElementById('vocabVolFilter').value = state.vocabVol;
-    document.getElementById('vocabPosFilter').value = state.vocabPos;
-    document.getElementById('vocabQaStatusFilter').value = state.vocabQaStatus;
-    document.getElementById('vocabFlagFilter').value = state.vocabFlag;
-
-    const filtered = getFilteredVocab();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (state.vocabPage > totalPages) state.vocabPage = totalPages;
     const start = (state.vocabPage - 1) * PAGE_SIZE;
@@ -716,81 +899,57 @@
 
     const tbody = document.getElementById('vocabTableBody');
     if (!slice.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--ink-muted);">无匹配词条，可尝试重置筛选条件</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--muted-foreground);">当前分组或搜索条件下无匹配词条</td></tr>`;
     } else {
-      tbody.innerHTML = slice
-        .map((w) => {
-          const checked = state.vocabSelectedIds.has(w.word_id);
-          const stageBadge = STAGE_LABELS[w.stage] || { label: w.stage, cls: 'badge-neutral' };
-          const qaBadge = QA_STATUS_LABELS[w.qa_status] || { label: w.qa_status, cls: 'badge-neutral' };
-          const posHtml = (w.pos_canonical || []).map((p) => `<span class="pos-tag">${esc(p)}</span>`).join('');
-          const unitsDisplay = (w.units_clean || []).length
-            ? w.units_clean.slice(0, 2).join(' / ') + (w.units_clean.length > 2 ? ` +${w.units_clean.length - 2}` : '')
-            : (w.volumes || []).join(', ');
-          const flagsHtml = (w.qa_flags || [])
-            .map((f) => {
-              const info = FLAG_LABELS[f] || { label: f, cls: '' };
-              return `<span class="flag-chip ${info.cls}">${info.label}</span>`;
-            })
-            .join('');
-
-          return `
-            <tr class="${checked ? 'row-selected' : ''}">
-              <td><input type="checkbox" class="vocab-row-check" data-wid="${esc(w.word_id)}" ${checked ? 'checked' : ''} /></td>
-              <td>
-                <div class="word-cell-main" data-open-word="${esc(w.word_id)}">
-                  ${esc(w.display_word)}${w._edited ? ' <span style="color:var(--accent);">●</span>' : ''}
-                </div>
-                <div class="mono" style="font-size:11px; color:var(--ink-muted);">${esc(w.word_id)} · ${w.occurrence_count}行</div>
-              </td>
-              <td>${posHtml}</td>
-              <td class="phonetic-text">${w.phonetic_uk ? esc(w.phonetic_uk) : '<span style="color:var(--warn-ink);">缺失</span>'}</td>
-              <td style="max-width:240px;">${esc(w.primary_meaning_zh)}</td>
-              <td><span class="badge ${stageBadge.cls}">${stageBadge.label}</span></td>
-              <td style="font-size:12px; color:var(--ink-secondary); max-width:170px;">${esc(unitsDisplay)}</td>
-              <td style="min-width:170px;">
-                <div style="margin-bottom:3px;"><span class="badge ${qaBadge.cls}">${qaBadge.label}</span></div>
-                <div>${flagsHtml}</div>
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
+      tbody.innerHTML = slice.map((w) => {
+        const checked = state.vocabSelected.has(w.word_id);
+        const qa = QA_META[w.qa_status] || { label: w.qa_status, chipCls: 'muted' };
+        const st = STAGE_META[w.stage] || { label: w.stage, chipCls: 'muted' };
+        const unitsText = (w.units_clean || []).length ? w.units_clean.slice(0, 2).join(' · ') : (w.volumes || []).join(', ');
+        return `
+          <tr class="${checked ? 'selected' : ''}">
+            <td><input type="checkbox" class="v-check" data-wid="${esc(w.word_id)}" ${checked ? 'checked' : ''} /></td>
+            <td>
+              <div class="word-link" data-open-word="${esc(w.word_id)}">${esc(w.display_word)}${w._edited ? ' <span style="color:var(--primary);">●</span>' : ''}</div>
+              <div class="mono" style="font-size:10.5px;color:var(--muted-foreground);">${esc(w.word_id)} · ${w.occurrence_count}行</div>
+            </td>
+            <td>${(w.pos_canonical || []).map((p) => `<span class="pos-mini">${esc(p)}</span>`).join('')}</td>
+            <td class="mono" style="font-size:12px;color:var(--muted-foreground);">${w.phonetic_uk ? esc(w.phonetic_uk) : '<span style="color:var(--warning);">缺失</span>'}</td>
+            <td style="max-width:250px;">${esc(w.primary_meaning_zh)}</td>
+            <td style="font-size:12px;color:var(--muted-foreground);">${esc(unitsText)}</td>
+            <td>
+              <span class="tag-chip ${qa.chipCls}">${qa.label}</span>
+              <span class="tag-chip ${st.chipCls}" style="margin-left:3px;">${st.label}</span>
+            </td>
+          </tr>`;
+      }).join('');
     }
 
-    // Batch bar state
-    const selCount = state.vocabSelectedIds.size;
-    const batchBar = document.getElementById('vocabBatchBar');
-    batchBar.classList.toggle('visible', selCount > 0);
-    document.getElementById('vocabSelectedCount').textContent = selCount;
-
-    const allPageChecked = slice.length > 0 && slice.every((w) => state.vocabSelectedIds.has(w.word_id));
-    document.getElementById('vocabCheckAll').checked = allPageChecked;
-
-    document.getElementById('vocabPageSummary').textContent =
-      `共匹配 ${filtered.length.toLocaleString()} 个唯一词条 · 当前显示第 ${filtered.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, filtered.length)} 条`;
+    document.getElementById('vocabCheckAll').checked = slice.length > 0 && slice.every((w) => state.vocabSelected.has(w.word_id));
+    document.getElementById('vocabFooterLeft').textContent = `共 ${filtered.length.toLocaleString()} 个唯一主键（第 ${filtered.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, filtered.length)} 条）`;
     document.getElementById('vocabPageNum').textContent = `${state.vocabPage} / ${totalPages}`;
     document.getElementById('btnVocabPrev').disabled = state.vocabPage <= 1;
     document.getElementById('btnVocabNext').disabled = state.vocabPage >= totalPages;
+
+    const selBox = document.getElementById('vocabSelectionActions');
+    selBox.classList.toggle('hidden', state.vocabSelected.size === 0);
   }
 
-  // Lazy load raw occurrences for drawer provenance
-  async function ensureOccurrencesLoaded() {
-    if (state.occurrencesByWord) return state.occurrencesByWord;
-    if (state.occurrencesLoading) return null;
-    state.occurrencesLoading = true;
+  async function ensureOccLoaded() {
+    if (state.occMap) return state.occMap;
+    if (state.occLoading) return null;
+    state.occLoading = true;
     try {
-      const resp = await fetch('./data/db/vocab_occurrences.json');
-      const arr = await resp.json();
+      const arr = await fetch('./data/db/vocab_occurrences.json').then((r) => r.json());
       const map = new Map();
       for (const row of arr) {
         if (!map.has(row.word_id)) map.set(row.word_id, []);
         map.get(row.word_id).push(row);
       }
-      state.occurrencesByWord = map;
+      state.occMap = map;
       return map;
     } finally {
-      state.occurrencesLoading = false;
+      state.occLoading = false;
     }
   }
 
@@ -798,756 +957,650 @@
     const base = state.vocabBase.find((w) => w.word_id === wordId);
     if (!base) return;
     const w = getMergedVocab(base);
-    state.drawerWordId = wordId;
+    state._drawerWordId = wordId;
 
-    document.getElementById('drawerWordTitle').textContent = w.display_word;
-    document.getElementById('drawerWordSub').textContent = `${w.word_id} · lemma: ${w.lemma} · 原始出现 ${w.occurrence_count} 行`;
-    document.getElementById('vocabDrawerBackdrop').classList.add('open');
+    document.getElementById('drawerTitle').textContent = w.display_word;
+    document.getElementById('drawerSub').textContent = `${w.word_id} · 原始 Excel 出现 ${w.occurrence_count} 行`;
+    document.getElementById('drawerBackdrop').classList.add('open');
 
-    renderDrawerContent(w, null);
-    const map = await ensureOccurrencesLoaded();
-    if (state.drawerWordId === wordId && map) {
-      renderDrawerContent(getMergedVocab(base), map.get(wordId) || []);
+    renderWordDrawerInner(w, null);
+    const map = await ensureOccLoaded();
+    if (state._drawerWordId === wordId && map) {
+      renderWordDrawerInner(getMergedVocab(base), map.get(wordId) || []);
     }
   }
 
-  function renderDrawerContent(w, occs) {
-    const diffRows = [];
+  function renderWordDrawerInner(w, occs) {
+    const diffs = [];
     if ((w.pos_raw_list || []).join(', ') !== (w.pos_canonical || []).join(', ')) {
-      diffRows.push(`
-        <div class="diff-row">
-          <span style="font-weight:600;">词性规范化：</span>
-          <span class="diff-old">${esc((w.pos_raw_list || []).join(' / '))}</span>
-          <span>→</span>
-          <span class="diff-new">${esc((w.pos_canonical || []).join(', '))}</span>
-        </div>
-      `);
+      diffs.push(`<div><strong>词性规范化：</strong><span class="diff-old">${esc((w.pos_raw_list || []).join(' / '))}</span> → <span class="diff-new">${esc((w.pos_canonical || []).join(', '))}</span></div>`);
     }
     if ((w.qa_flags || []).includes('phonetic_space_fixed')) {
-      diffRows.push(`
-        <div class="diff-row">
-          <span style="font-weight:600;">音标空格修复：</span>
-          <span class="diff-old">${esc((w.phonetic_raw_list || []).join(' / '))}</span>
-          <span>→</span>
-          <span class="diff-new">${esc(w.phonetic_uk)}</span>
-        </div>
-      `);
+      diffs.push(`<div><strong>音标修复：</strong><span class="diff-old">${esc((w.phonetic_raw_list || []).join(' / '))}</span> → <span class="diff-new">${esc(w.phonetic_uk)}</span></div>`);
     }
-    if ((w.unit_anomalies || []).length) {
-      w.unit_anomalies.forEach((an) => {
-        diffRows.push(`
-          <div class="diff-row">
-            <span style="font-weight:600; color:var(--err-ink);">单元OCR异常：</span>
-            <span class="diff-old">${esc(an.volume)} ${esc(an.unit_raw)} (p.${esc(an.page)})</span>
-            <span>→ 建议</span>
-            <span class="diff-new">${esc(an.volume)} ${esc(an.unit_suggested)}</span>
-          </div>
-        `);
-      });
-    }
+    (w.unit_anomalies || []).forEach((a) => {
+      diffs.push(`<div><strong>OCR 单元异常：</strong><span class="diff-old">${esc(a.volume)} ${esc(a.unit_raw)} (p.${esc(a.page)})</span> → 建议 <span class="diff-new">${esc(a.volume)} ${esc(a.unit_suggested)}</span></div>`);
+    });
 
-    const posChecks = ALL_CANONICAL_POS.map((p) => {
-      const active = (w.pos_canonical || []).includes(p);
-      return `<label style="display:inline-flex; align-items:center; gap:4px; margin:2px 8px 2px 0; font-size:12px; font-family:var(--font-mono); cursor:pointer;">
-        <input type="checkbox" class="drawer-pos-check" value="${esc(p)}" ${active ? 'checked' : ''} /> ${esc(p)}
-      </label>`;
-    }).join('');
+    const posChecks = ALL_POS.map((p) => `<label style="display:inline-flex;align-items:center;gap:3px;margin:2px 8px 2px 0;font-size:11.5px;font-family:var(--font-mono);cursor:pointer;"><input type="checkbox" class="dw-pos" value="${esc(p)}" ${(w.pos_canonical || []).includes(p) ? 'checked' : ''} /> ${esc(p)}</label>`).join('');
 
-    let occHtml = `<div style="font-size:12.5px; color:var(--ink-muted);">正在加载原始 Excel 溯源行...</div>`;
-    if (Array.isArray(occs)) {
-      const dedupLabel = {
-        primary: { text: '主记录', cls: 'badge-ok' },
-        curriculum_master: { text: '主词表', cls: 'badge-info' },
-        empty_unit_shadow_dup: { text: '空单元影子重复', cls: 'badge-warn' },
-        same_unit_dup_merged: { text: '同单元重复已并', cls: 'badge-warn' },
-      };
-      occHtml = `
-        <div class="table-scroll" style="border:1px solid var(--border); border-radius:8px;">
-          <table class="data-table" style="font-size:12px;">
-            <thead>
-              <tr>
-                <th>行号</th>
-                <th>册次 / 单元(原→清)</th>
-                <th>页码</th>
-                <th>词性(原)</th>
-                <th>归并状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${occs
-                .map((o) => {
-                  const dl = dedupLabel[o.dedup_status] || { text: o.dedup_status, cls: 'badge-neutral' };
-                  const unitStr = o.unit_anomaly
-                    ? `<span style="color:var(--err-ink); text-decoration:line-through;">${esc(o.unit_raw)}</span> → <strong>${esc(o.unit_cleaned)}</strong>`
-                    : esc(o.unit_raw || '（空）');
-                  return `
-                    <tr>
-                      <td class="mono">#${o.row_num}</td>
-                      <td>${esc(o.volume)} · ${unitStr}</td>
-                      <td class="mono">${esc(o.page || '-')}</td>
-                      <td>${esc(o.pos_raw)}</td>
-                      <td><span class="badge ${dl.cls}">${dl.text}</span></td>
-                    </tr>
-                  `;
-                })
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
+    const occHtml = Array.isArray(occs)
+      ? `<div style="border:1px solid var(--border);border-radius:8px;overflow:auto;">
+           <table class="clean-table" style="font-size:11.5px;">
+             <thead><tr><th>行号</th><th>册次 / 单元</th><th>页码</th><th>原词性</th><th>归并说明</th></tr></thead>
+             <tbody>
+               ${occs.map((o) => `
+                 <tr>
+                   <td class="mono">#${o.row_num}</td>
+                   <td>${esc(o.volume)} · ${o.unit_anomaly ? `<span class="diff-old">${esc(o.unit_raw)}</span> → <strong>${esc(o.unit_cleaned)}</strong>` : esc(o.unit_raw || '空')}</td>
+                   <td class="mono">${esc(o.page || '-')}</td>
+                   <td>${esc(o.pos_raw)}</td>
+                   <td>${esc(o.dedup_status)}</td>
+                 </tr>`).join('')}
+             </tbody>
+           </table>
+         </div>`
+      : `<div style="font-size:12px;color:var(--muted-foreground);">加载原始 Excel 溯源明细中...</div>`;
 
     document.getElementById('drawerBody').innerHTML = `
-      ${diffRows.length ? `<div class="diff-box"><div style="font-weight:700; margin-bottom:4px;">ETL 清洗对比（Before → After）</div>${diffRows.join('')}</div>` : ''}
-
-      <div class="field-grid">
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwDisplayWord">规范词形 (display_word)</label>
-          <input id="dwDisplayWord" class="input" type="text" value="${esc(w.display_word)}" />
-        </div>
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwPhonetic">UK 音标 (phonetic_uk)</label>
-          <input id="dwPhonetic" class="input mono" type="text" value="${esc(w.phonetic_uk || '')}" placeholder="如 /ˈred.i/" />
-        </div>
+      ${diffs.length ? `<div class="diff-strip">${diffs.join('')}</div>` : ''}
+      <div class="field-2">
+        <div class="field"><label for="dwWord">规范词形</label><input id="dwWord" class="input" type="text" value="${esc(w.display_word)}" /></div>
+        <div class="field"><label for="dwPhon">UK 音标</label><input id="dwPhon" class="input mono" type="text" value="${esc(w.phonetic_uk || '')}" /></div>
       </div>
-
-      <div class="field-group" style="margin-top:12px;">
-        <label class="field-label">规范词性 (pos_canonical)</label>
-        <div style="border:1px solid var(--border); border-radius:6px; padding:8px 10px; background:var(--surface-subtle);">
-          ${posChecks}
-        </div>
+      <div class="field">
+        <label>规范词性</label>
+        <div style="border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:var(--content);">${posChecks}</div>
       </div>
-
-      <div class="field-group">
-        <label class="field-label" for="dwMeaning">中文释义 (primary_meaning_zh)</label>
-        <input id="dwMeaning" class="input" type="text" value="${esc(w.primary_meaning_zh)}" />
-      </div>
-
-      <div class="field-grid">
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwStage">学段归属 (stage)</label>
+      <div class="field"><label for="dwMean">中文释义</label><input id="dwMean" class="input" type="text" value="${esc(w.primary_meaning_zh)}" /></div>
+      <div class="field-2">
+        <div class="field">
+          <label for="dwStage">学段归属</label>
           <select id="dwStage" class="select">
-            <option value="junior_new" ${w.stage === 'junior_new' ? 'selected' : ''}>初中新增 (junior_new)</option>
-            <option value="textbook_untagged" ${w.stage === 'textbook_untagged' ? 'selected' : ''}>教材实出·待补学段 (textbook_untagged)</option>
-            <option value="primary_base" ${w.stage === 'primary_base' ? 'selected' : ''}>小学基础 (primary_base)</option>
+            <option value="junior_new" ${w.stage === 'junior_new' ? 'selected' : ''}>初中新增</option>
+            <option value="textbook_untagged" ${w.stage === 'textbook_untagged' ? 'selected' : ''}>教材实出·待补学段</option>
+            <option value="primary_base" ${w.stage === 'primary_base' ? 'selected' : ''}>小学基础</option>
           </select>
         </div>
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwQaStatus">质检状态 (qa_status)</label>
-          <select id="dwQaStatus" class="select">
-            <option value="verified" ${w.qa_status === 'verified' ? 'selected' : ''}>已人工核验 (verified)</option>
-            <option value="needs_review" ${w.qa_status === 'needs_review' ? 'selected' : ''}>待人工复核 (needs_review)</option>
-            <option value="auto_fixed" ${w.qa_status === 'auto_fixed' ? 'selected' : ''}>已自动清洗 (auto_fixed)</option>
-            <option value="clean" ${w.qa_status === 'clean' ? 'selected' : ''}>无问题 (clean)</option>
-            <option value="excluded" ${w.qa_status === 'excluded' ? 'selected' : ''}>已排除出库 (excluded)</option>
+        <div class="field">
+          <label for="dwQa">质检状态</label>
+          <select id="dwQa" class="select">
+            <option value="verified" ${w.qa_status === 'verified' ? 'selected' : ''}>已人工核验</option>
+            <option value="needs_review" ${w.qa_status === 'needs_review' ? 'selected' : ''}>待人工复核</option>
+            <option value="auto_fixed" ${w.qa_status === 'auto_fixed' ? 'selected' : ''}>已自动清洗</option>
+            <option value="excluded" ${w.qa_status === 'excluded' ? 'selected' : ''}>已排除出库</option>
           </select>
         </div>
       </div>
-
-      <div class="field-grid" style="margin-top:12px;">
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwUnits">规范单元（逗号分隔）</label>
-          <input id="dwUnits" class="input" type="text" value="${esc((w.units_clean || []).join(', '))}" placeholder="如 7-A Starter, 7-A Unit 1" />
-        </div>
-        <div class="field-group" style="margin:0;">
-          <label class="field-label" for="dwTags">自定义工作流标签（逗号分隔）</label>
-          <input id="dwTags" class="input" type="text" value="${esc((w.custom_tags || []).join(', '))}" placeholder="如 高频核心, 易错拼写" />
-        </div>
+      <div class="field-2">
+        <div class="field"><label for="dwUnits">规范单元（逗号分隔）</label><input id="dwUnits" class="input" type="text" value="${esc((w.units_clean || []).join(', '))}" /></div>
+        <div class="field"><label for="dwTags">自定义标签（逗号分隔）</label><input id="dwTags" class="input" type="text" value="${esc((w.custom_tags || []).join(', '))}" /></div>
       </div>
-
-      <div class="field-group" style="margin-top:12px;">
-        <label class="field-label" for="dwNotes">清洗备注</label>
-        <textarea id="dwNotes" class="textarea" style="min-height:60px;">${esc(w.notes || '')}</textarea>
-      </div>
-
-      <div style="margin-top:16px;">
-        <div style="font-size:12.5px; font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-          <span>原始 Excel 溯源明细（共 ${w.occurrence_count} 行）</span>
-          ${w.cambridge_url ? `<a href="${esc(w.cambridge_url)}" target="_blank" rel="noopener" style="font-size:12px;">Cambridge 词典核音 →</a>` : ''}
+      <div class="field"><label for="dwNotes">备注</label><textarea id="dwNotes" class="textarea" style="min-height:54px;">${esc(w.notes || '')}</textarea></div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label>原始 Excel 溯源明细（共 ${w.occurrence_count} 行）</label>
+          ${w.cambridge_url ? `<a href="${esc(w.cambridge_url)}" target="_blank" rel="noopener" style="font-size:11.5px;">Cambridge 核音 →</a>` : ''}
         </div>
         ${occHtml}
       </div>
     `;
-  }
 
-  function closeWordDrawer() {
-    state.drawerWordId = null;
-    document.getElementById('vocabDrawerBackdrop').classList.remove('open');
-  }
+    document.getElementById('drawerFoot').innerHTML = `
+      <button id="btnDwRevert" class="btn btn-sm">恢复默认</button>
+      <div style="display:flex;gap:8px;">
+        <button id="btnDwVerify" class="btn btn-ok btn-sm">保存并核验</button>
+        <button id="btnDwSave" class="btn btn-primary btn-sm">保存</button>
+      </div>
+    `;
 
-  function saveWordDrawer(forceVerified) {
-    const wordId = state.drawerWordId;
-    if (!wordId) return;
-    const base = state.vocabBase.find((w) => w.word_id === wordId);
-    if (!base) return;
-
-    const posChecked = Array.from(document.querySelectorAll('.drawer-pos-check:checked')).map((el) => el.value);
-    const units = document
-      .getElementById('dwUnits')
-      .value.split(/[,，]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const tags = document
-      .getElementById('dwTags')
-      .value.split(/[,，]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const nextStatus = forceVerified ? 'verified' : document.getElementById('dwQaStatus').value;
-    const nextStage = document.getElementById('dwStage').value;
-    const nextPhonetic = document.getElementById('dwPhonetic').value.trim();
-
-    // Update QA flags dynamically if resolved
-    const nextFlags = (base.qa_flags || []).filter((f) => {
-      if (f === 'missing_phonetic' && nextPhonetic) return false;
-      if (f === 'missing_stage' && nextStage !== 'textbook_untagged') return false;
-      if (f === 'ocr_unit_anomaly' && forceVerified) return false;
-      return true;
-    });
-
-    state.edits.vocab[wordId] = {
-      display_word: document.getElementById('dwDisplayWord').value.trim() || base.display_word,
-      phonetic_uk: nextPhonetic,
-      pos_canonical: posChecked.length ? posChecked : base.pos_canonical,
-      primary_meaning_zh: document.getElementById('dwMeaning').value.trim() || base.primary_meaning_zh,
-      stage: nextStage,
-      qa_status: nextStatus,
-      units_clean: units,
-      custom_tags: tags,
-      notes: document.getElementById('dwNotes').value.trim(),
-      qa_flags: nextFlags,
+    const doSave = (forceVerified) => {
+      const base = state.vocabBase.find((x) => x.word_id === w.word_id);
+      const posChecked = Array.from(document.querySelectorAll('.dw-pos:checked')).map((el) => el.value);
+      const nextStage = document.getElementById('dwStage').value;
+      const nextPhon = document.getElementById('dwPhon').value.trim();
+      const nextFlags = (base.qa_flags || []).filter((f) => {
+        if (f === 'missing_phonetic' && nextPhon) return false;
+        if (f === 'missing_stage' && nextStage !== 'textbook_untagged') return false;
+        if (f === 'ocr_unit_anomaly' && forceVerified) return false;
+        return true;
+      });
+      state.edits.vocab[w.word_id] = {
+        display_word: document.getElementById('dwWord').value.trim() || base.display_word,
+        phonetic_uk: nextPhon,
+        pos_canonical: posChecked.length ? posChecked : base.pos_canonical,
+        primary_meaning_zh: document.getElementById('dwMean').value.trim() || base.primary_meaning_zh,
+        stage: nextStage,
+        qa_status: forceVerified ? 'verified' : document.getElementById('dwQa').value,
+        units_clean: document.getElementById('dwUnits').value.split(/[,，]+/).map((s) => s.trim()).filter(Boolean),
+        custom_tags: document.getElementById('dwTags').value.split(/[,，]+/).map((s) => s.trim()).filter(Boolean),
+        notes: document.getElementById('dwNotes').value.trim(),
+        qa_flags: nextFlags,
+      };
+      pushLog(forceVerified ? '词条核验' : '词条修订', 1, w.display_word);
+      saveEdits();
+      closeDrawer();
+      renderVocabView();
+      showToast(`已保存「${state.edits.vocab[w.word_id].display_word}」`);
     };
 
-    pushAuditLog(forceVerified ? '词条保存并核验' : '修订词条', 1, `${base.display_word} (${wordId})`);
-    savePersistedEdits();
-    closeWordDrawer();
-    renderVocabView();
-    showToast(`已保存词条「${state.edits.vocab[wordId].display_word}」`);
+    document.getElementById('btnDwSave').addEventListener('click', () => doSave(false));
+    document.getElementById('btnDwVerify').addEventListener('click', () => doSave(true));
+    document.getElementById('btnDwRevert').addEventListener('click', () => {
+      delete state.edits.vocab[w.word_id];
+      pushLog('恢复词条默认', 1, w.display_word);
+      saveEdits();
+      closeDrawer();
+      renderVocabView();
+      showToast('已恢复默认 ETL 值');
+    });
   }
 
-  // ==================== VIEW 4: CLEANING QUEUE ====================
-  function renderCleaningQueue() {
+  function closeDrawer() {
+    state._drawerWordId = null;
+    document.getElementById('drawerBackdrop').classList.remove('open');
+  }
+
+  // ==================== VIEW 3: 清洗与工作流导出 ====================
+  function renderOpsView() {
+    const opsTree = [
+      {
+        title: '数据底座',
+        items: [
+          { id: 'audit_summary', label: '清洗诊断总览' },
+          { id: 'blueprint_120', label: '120 分考纲蓝图' },
+        ],
+      },
+      {
+        title: '工作流与导出',
+        items: [
+          { id: 'export_data', label: '导出干净 JSON / CSV' },
+          { id: 'sqlite_schema', label: 'SQLite 与 Schema 契约' },
+          { id: 'snapshot_log', label: '修订快照与审计日志' },
+        ],
+      },
+    ];
+
+    document.getElementById('opsDirSidebar').innerHTML = opsTree.map((g) => `
+      <div class="dir-group">
+        <div class="dir-group-head"><span>${esc(g.title)}</span></div>
+        <div class="dir-items">
+          ${g.items.map((it) => `<button class="dir-btn ${state.opsNode === it.id ? 'active' : ''}" data-onode="${esc(it.id)}">${esc(it.label)}</button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    const stage = document.getElementById('opsStage');
     const vocab = getAllVocab();
     const qtypes = getAllQtypes();
 
-    const listHtml = state.qaIssues.rules
-      .map((r) => {
-        const sevMap = {
-          auto_fixed: { label: 'ETL 已自动清洗', cls: 'badge-info' },
-          needs_review: { label: '需人工复核', cls: 'badge-warn' },
-          critical: { label: '关键缺口', cls: 'badge-err' },
-        };
-        const sev = sevMap[r.severity] || { label: r.severity, cls: 'badge-neutral' };
+    if (state.opsNode === 'audit_summary') {
+      const coreCnt = vocab.filter((w) => w.in_junior_core && w.qa_status !== 'excluded').length;
+      const verifiedCnt = vocab.filter((w) => w.qa_status === 'verified' || w.qa_status === 'clean').length;
+      const reviewCnt = vocab.filter((w) => w.qa_status === 'needs_review').length;
 
-        // Live remaining count
-        let liveCount = r.affected_words;
-        if (r.domain === 'vocab') {
-          liveCount = vocab.filter((w) => (w.qa_flags || []).includes(r.filter_flag) && w.qa_status !== 'verified').length;
-        } else {
-          liveCount = qtypes.filter((q) => q.audit_status === r.filter_flag).length;
-        }
+      stage.innerHTML = `
+        <div class="ops-inner">
+          <div class="kpi-strip">
+            <div class="kpi-mini"><div class="kpi-mini-label">规范词库主键</div><div class="kpi-mini-val">${vocab.length}</div><div class="kpi-mini-sub">原 2,674 行归并 · 初中核心 ${coreCnt}</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">已核验 / 待复核</div><div class="kpi-mini-val">${verifiedCnt} / ${reviewCnt}</div><div class="kpi-mini-sub">支持工作台一键批量清洗</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">中考题型双检</div><div class="kpi-mini-val">${qtypes.filter((q) => q.zhongkao_tier === 'gd_written_core').length} + ${qtypes.filter((q) => q.zhongkao_tier === 'fs_listening_speaking_core').length}</div><div class="kpi-mini-sub">广东笔试 6 · 佛山听说 3</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">ETL 自动修复</div><div class="kpi-mini-val">${(state.meta.summary.etl_fixes.rows_pos_normalized + state.meta.summary.etl_fixes.rows_phonetic_fixed).toLocaleString()}</div><div class="kpi-mini-sub">词性 36→16 · 音标空格 188</div></div>
+          </div>
 
-        let batchBtnHtml = '';
-        if (r.batch_action === 'confirm_starter_fix') {
-          batchBtnHtml = `<button class="btn btn-ok btn-sm" data-batch-rule="confirm_starter_fix">一键确认归正为 Starter (${liveCount})</button>`;
-        } else if (r.batch_action === 'tag_untagged_as_junior') {
-          batchBtnHtml = `<button class="btn btn-ok btn-sm" data-batch-rule="tag_untagged_as_junior">一键归类为「初中新增 + 教材拓展」(${liveCount})</button>`;
-        } else if (r.batch_action === 'approve_auto_fixed') {
-          const autoFixedLeft = vocab.filter((w) => w.qa_status === 'auto_fixed').length;
-          batchBtnHtml = `<button class="btn btn-ok btn-sm" data-batch-rule="approve_auto_fixed">一键核验全部仅自动清洗词 (${autoFixedLeft})</button>`;
-        }
+          <div class="ops-card">
+            <h3>9 项数据清洗与双检队列</h3>
+            <p style="margin-bottom:10px;">点右侧按钮可直接批处理，或一键跳转对应筛查列表</p>
+            ${state.qaIssues.rules.map((r) => {
+              const sevCls = r.severity === 'critical' ? 'err' : r.severity === 'needs_review' ? 'warn' : 'info';
+              const sevTxt = r.severity === 'critical' ? '核心缺口' : r.severity === 'needs_review' ? '待人工复核' : '已自动清洗';
+              let batchBtn = '';
+              if (r.batch_action === 'confirm_starter_fix') batchBtn = `<button class="btn btn-ok btn-sm" data-batch-rule="confirm_starter_fix">一键归正 Starter</button>`;
+              if (r.batch_action === 'tag_untagged_as_junior') batchBtn = `<button class="btn btn-ok btn-sm" data-batch-rule="tag_untagged_as_junior">一键归类初中新增</button>`;
+              if (r.batch_action === 'approve_auto_fixed') batchBtn = `<button class="btn btn-ok btn-sm" data-batch-rule="approve_auto_fixed">一键核验自动清洗词</button>`;
+              return `
+                <div class="rule-row">
+                  <div style="flex:1 1 360px;">
+                    <div style="font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                      <span class="tag-chip ${sevCls}">${sevTxt}</span><span>${esc(r.title)}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted-foreground);">${esc(r.description)}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    ${batchBtn}
+                    <button class="btn btn-sm" data-jump-domain="${esc(r.domain)}" data-jump-flag="${esc(r.filter_flag)}">定位查看 →</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    } else if (state.opsNode === 'blueprint_120') {
+      stage.innerHTML = `
+        <div class="ops-inner">
+          ${state.blueprint.parts.map((part) => `
+            <div class="ops-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>${esc(part.title)}</h3>
+                <span class="tag-chip info">${part.score} 分（${part.weight_pct}%）</span>
+              </div>
+              <p style="margin-bottom:12px;">${esc(part.note)}</p>
+              <table class="clean-table">
+                <thead><tr><th>大题</th><th>题型名称</th><th>分值</th><th>题型库覆盖状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${part.slots.map((s) => {
+                    const covMap = {
+                      ready: { t: '已就绪', c: 'ok' },
+                      ready_sample_easy: { t: '题型对标 · 样题偏基础', c: 'warn' },
+                      partial_missing_bc: { t: '仅含 A 篇（缺 B/C）', c: 'warn' },
+                      missing_in_source_taxonomy: { t: '原库缺失 · 已建占位', c: 'err' },
+                    };
+                    const cov = covMap[s.coverage_status] || { t: s.coverage_status, c: 'muted' };
+                    return `
+                      <tr>
+                        <td class="mono">${esc(s.section_no)}</td>
+                        <td style="font-weight:600;">${esc(s.name)}</td>
+                        <td class="mono">${s.score} 分</td>
+                        <td><span class="tag-chip ${cov.c}">${cov.t}</span></td>
+                        <td><button class="btn btn-sm" data-goto-qtype="${esc(s.question_type_ids[0])}">打开题型 →</button></td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`).join('')}
+        </div>`;
+    } else if (state.opsNode === 'export_data') {
+      stage.innerHTML = `
+        <div class="ops-inner">
+          <div class="ops-card">
+            <h3>1. 导出清洗后的规范词库（自动合并你在工作台的全部修订）</h3>
+            <p style="margin-bottom:12px;">1 词 1 稳定主键（<code>word_id</code>），可直接作为工作流或业务引擎的数据底座。</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <select id="expVocabScope" class="select">
+                <option value="junior_core_active">仅初中核心词（初中新增 + 教材实出，排除已剔除）</option>
+                <option value="all_active">全量义务教育词（含小学基础，排除已剔除）</option>
+                <option value="verified_only">仅「已人工核验」词条</option>
+              </select>
+              <button id="btnExpVocabJson" class="btn btn-primary">下载标准 JSON</button>
+              <button id="btnExpVocabCsv" class="btn">下载 Excel CSV</button>
+            </div>
+          </div>
 
-        return `
-          <div class="rule-card">
-            <div class="rule-info">
-              <h3 class="rule-title">
-                <span class="badge ${sev.cls}">${sev.label}</span>
-                <span>${esc(r.title)}</span>
-              </h3>
-              <p class="rule-desc">${esc(r.description)}</p>
-              <div class="rule-stats">
-                <span>初始涉及: ${r.affected_words} 条</span>
-                <span>当前待处理: <strong style="color:var(--ink);">${liveCount}</strong> 条</span>
-                <span>原始行: ${r.affected_rows}</span>
+          <div class="ops-card">
+            <h3>2. 导出核验后的中考题型库与 120 分蓝图</h3>
+            <p style="margin-bottom:12px;">可按你的考区口径只导出广东笔试 + 佛山听说核心，或导出全部 16 项。</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <select id="expQtypeScope" class="select">
+                <option value="gd_fs_core">仅广东笔试 + 佛山听说核心（9 项）</option>
+                <option value="gd_written_only">仅广东统一笔试核心（6 项）</option>
+                <option value="all">全部 16 项（含纸笔听力与非中考归档）</option>
+              </select>
+              <button id="btnExpQtypesJson" class="btn btn-primary">下载题型 JSON</button>
+              <a class="btn" href="./data/db/exam_blueprint.json" download>下载 120 分蓝图 JSON</a>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById('btnExpVocabJson').addEventListener('click', () => exportVocab('json'));
+      document.getElementById('btnExpVocabCsv').addEventListener('click', () => exportVocab('csv'));
+      document.getElementById('btnExpQtypesJson').addEventListener('click', exportQtypes);
+    } else if (state.opsNode === 'sqlite_schema') {
+      stage.innerHTML = `
+        <div class="ops-inner">
+          <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h3>SQLite 单文件关系数据库（含二期历年真题预留表）</h3>
+              <p>含 5 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules）+ 3 张二期预留表（exam_papers / exam_items / item_vocab_links）</p>
+            </div>
+            <a class="btn btn-primary" href="./data/db/zhongkao_resources.sqlite" download>下载 zhongkao_resources.sqlite</a>
+          </div>
+          <div class="ops-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <h3>JSON Schema 契约协议</h3>
+              <div style="display:flex;gap:6px;">
+                <button class="unit-pill ${state.activeSchema === 'vocab-canonical.schema.json' ? 'active' : ''}" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
+                <button class="unit-pill ${state.activeSchema === 'question-type.schema.json' ? 'active' : ''}" data-schema="question-type.schema.json">question-type</button>
+                <button class="unit-pill ${state.activeSchema === 'exam-paper.schema.json' ? 'active' : ''}" data-schema="exam-paper.schema.json">exam-paper (二期真题)</button>
               </div>
             </div>
-            <div class="rule-actions">
-              ${batchBtnHtml}
-              <button class="btn btn-sm" data-overview-jump="${esc(r.domain)}" data-overview-flag="${esc(r.filter_flag)}">定位到明细列表 →</button>
+            <pre id="schemaPre" class="code-viewer">加载中...</pre>
+          </div>
+        </div>`;
+      loadSchemaIntoPre(state.activeSchema);
+    } else if (state.opsNode === 'snapshot_log') {
+      stage.innerHTML = `
+        <div class="ops-inner">
+          <div class="ops-card">
+            <h3>工作台修订快照（跨设备同步 / 回写仓库）</h3>
+            <p style="margin-bottom:12px;">你在工作台做的全部题型定级与词条清洗修订保存在浏览器本地，可随时导出快照备份或发给我一键回写至仓库 SQLite。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnExpSnap" class="btn btn-primary">导出修订快照 JSON</button>
+              <label class="btn" style="cursor:pointer;">导入快照<input id="inpImpSnap" type="file" accept="application/json" class="hidden" /></label>
+              <button id="btnClearEdits" class="btn btn-danger">清空全部本地修订</button>
             </div>
           </div>
-        `;
-      })
-      .join('');
-
-    document.getElementById('cleaningQueueList').innerHTML = listHtml;
-
-    const logBox = document.getElementById('auditLogBox');
-    if (!state.edits.log.length) {
-      logBox.innerHTML = `<div style="color:var(--ink-muted);">尚无人工修订操作记录。你在词库、题型库或清洗队列中的每一次修改都会自动记在这里。</div>`;
-    } else {
-      logBox.innerHTML = state.edits.log
-        .map(
-          (item) => `
-          <div style="display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
-            <div><strong>${esc(item.action)}</strong>（影响 <span class="mono">${item.count}</span> 条）· ${esc(item.detail)}</div>
-            <div class="mono" style="color:var(--ink-muted); font-size:11.5px;">${esc(item.ts)}</div>
+          <div class="ops-card">
+            <h3 style="margin-bottom:8px;">操作审计日志</h3>
+            ${state.edits.log.length
+              ? state.edits.log.map((l) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><span><strong>${esc(l.action)}</strong>（${l.count} 条）· ${esc(l.detail)}</span><span class="mono" style="color:var(--muted-foreground);">${esc(l.ts)}</span></div>`).join('')
+              : `<p>暂无人工修订记录</p>`}
           </div>
-        `
-        )
-        .join('');
+        </div>`;
+
+      document.getElementById('btnExpSnap').addEventListener('click', () => {
+        downloadBlob(JSON.stringify({ exported_at: new Date().toISOString(), edits: state.edits }, null, 2), 'zhongkao_datahub_snapshot.json', 'application/json;charset=utf-8');
+        showToast('已导出修订快照');
+      });
+      document.getElementById('inpImpSnap').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            const inc = p.edits || p;
+            state.edits.vocab = inc.vocab || {};
+            state.edits.qtypes = inc.qtypes || {};
+            state.edits.log = Array.isArray(inc.log) ? inc.log : [];
+            saveEdits();
+            renderOpsView();
+            showToast('修订快照已导入');
+          } catch (_) {
+            showToast('快照格式无效');
+          }
+        };
+        r.readAsText(f, 'utf-8');
+      });
+      document.getElementById('btnClearEdits').addEventListener('click', () => {
+        if (!window.confirm('确定清空全部本地修订吗？')) return;
+        state.edits = { vocab: {}, qtypes: {}, log: [] };
+        saveEdits();
+        renderOpsView();
+        showToast('已清空本地修订');
+      });
     }
   }
 
-  function runRuleBatchAction(action) {
-    const vocab = getAllVocab();
-    let count = 0;
-
-    if (action === 'confirm_starter_fix') {
-      vocab.forEach((w) => {
-        if ((w.qa_flags || []).includes('ocr_unit_anomaly')) {
-          const nextFlags = (w.qa_flags || []).filter((f) => f !== 'ocr_unit_anomaly');
-          const stillNeeds = nextFlags.some((f) => ['missing_phonetic', 'missing_stage', 'missing_unit_in_textbook'].includes(f));
-          state.edits.vocab[w.word_id] = {
-            ...(state.edits.vocab[w.word_id] || {}),
-            qa_flags: nextFlags,
-            qa_status: stillNeeds ? 'needs_review' : 'verified',
-            notes: ((w.notes ? w.notes + '；' : '') + '已核验：7-A OCR 异常单元归正为 Starter').trim(),
-          };
-          count++;
-        }
-      });
-      pushAuditLog('批量归正 7-A OCR 单元异常', count, '13条 Unit 8/9/10/13 确认归正为 Starter');
-    } else if (action === 'tag_untagged_as_junior') {
-      vocab.forEach((w) => {
-        if (w.stage === 'textbook_untagged') {
-          const nextFlags = (w.qa_flags || []).filter((f) => f !== 'missing_stage');
-          const nextTags = Array.from(new Set([...(w.custom_tags || []), '教材实出拓展']));
-          const stillNeeds = nextFlags.some((f) => ['missing_phonetic', 'ocr_unit_anomaly', 'missing_unit_in_textbook'].includes(f));
-          state.edits.vocab[w.word_id] = {
-            ...(state.edits.vocab[w.word_id] || {}),
-            stage: 'junior_new',
-            custom_tags: nextTags,
-            qa_flags: nextFlags,
-            qa_status: stillNeeds ? 'needs_review' : 'verified',
-          };
-          count++;
-        }
-      });
-      pushAuditLog('批量归类教材未标词', count, '归入 junior_new 并打标签「教材实出拓展」');
-    } else if (action === 'approve_auto_fixed') {
-      vocab.forEach((w) => {
-        if (w.qa_status === 'auto_fixed') {
-          state.edits.vocab[w.word_id] = {
-            ...(state.edits.vocab[w.word_id] || {}),
-            qa_status: 'verified',
-          };
-          count++;
-        }
-      });
-      pushAuditLog('批量核验自动清洗词条', count, '将所有无人工异常的 auto_fixed 词条设为 verified');
-    }
-
-    if (count > 0) {
-      savePersistedEdits();
-      renderCleaningQueue();
-      showToast(`批处理完成：已更新 ${count} 个词条`);
-    } else {
-      showToast('当前没有待处理的对应词条');
-    }
-  }
-
-  // ==================== VIEW 5: EXPORT & SCHEMA ====================
-  async function loadSchemaFile(filename) {
-    state.activeSchemaFile = filename;
-    document.querySelectorAll('#schemaTabGroup .seg-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.schema === filename);
-    });
-    const viewer = document.getElementById('schemaViewer');
-    if (state.schemasCache[filename]) {
-      viewer.textContent = state.schemasCache[filename];
+  async function loadSchemaIntoPre(filename) {
+    state.activeSchema = filename;
+    const pre = document.getElementById('schemaPre');
+    if (!pre) return;
+    if (state.schemaCache[filename]) {
+      pre.textContent = state.schemaCache[filename];
       return;
     }
-    viewer.textContent = '加载中...';
-    const resp = await fetch(`./schema/${filename}`);
-    const text = await resp.text();
-    state.schemasCache[filename] = text;
-    viewer.textContent = text;
+    const text = await fetch(`./schema/${filename}`).then((r) => r.text());
+    state.schemaCache[filename] = text;
+    if (document.getElementById('schemaPre')) document.getElementById('schemaPre').textContent = text;
   }
 
-  function renderExportView() {
-    loadSchemaFile(state.activeSchemaFile);
-  }
-
-  function getExportVocabList() {
-    const scope = document.getElementById('exportVocabScope').value;
-    const all = getAllVocab();
-    return all
+  function exportVocab(fmt) {
+    const scope = document.getElementById('expVocabScope').value;
+    const list = getAllVocab()
       .filter((w) => {
         if (scope === 'junior_core_active') return w.in_junior_core && w.qa_status !== 'excluded';
         if (scope === 'all_active') return w.qa_status !== 'excluded';
-        if (scope === 'verified_only') return w.qa_status === 'verified' || w.qa_status === 'clean';
-        return true;
+        return w.qa_status === 'verified' || w.qa_status === 'clean';
       })
-      .map(({ _edited, ...cleanObj }) => cleanObj);
+      .map(({ _edited, ...rest }) => rest);
+
+    if (fmt === 'json') {
+      downloadBlob(JSON.stringify({ schema_version: '1.0.0', exported_at: new Date().toISOString(), scope, count: list.length, entries: list }, null, 2), `zhongkao_vocab_${list.length}.json`, 'application/json;charset=utf-8');
+    } else {
+      const cols = ['word_id', 'lemma', 'display_word', 'is_phrase', 'pos_canonical', 'phonetic_uk', 'primary_meaning_zh', 'stage', 'volumes', 'units_clean', 'qa_status', 'custom_tags', 'notes'];
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [cols.join(',')];
+      list.forEach((w) => lines.push([w.word_id, w.lemma, w.display_word, w.is_phrase, (w.pos_canonical || []).join(';'), w.phonetic_uk || '', w.primary_meaning_zh || '', w.stage, (w.volumes || []).join(';'), (w.units_clean || []).join(';'), w.qa_status, (w.custom_tags || []).join(';'), w.notes || ''].map(cell).join(',')));
+      downloadBlob('\uFEFF' + lines.join('\n'), `zhongkao_vocab_${list.length}.csv`, 'text/csv;charset=utf-8');
+    }
+    showToast(`已导出 ${list.length} 条规范词库 (${fmt.toUpperCase()})`);
   }
 
-  function exportVocabJson() {
-    const list = getExportVocabList();
-    const payload = {
-      schema_version: '1.0.0',
-      exported_at: new Date().toISOString(),
-      scope: document.getElementById('exportVocabScope').value,
-      count: list.length,
-      entries: list,
-    };
-    downloadBlob(JSON.stringify(payload, null, 2), `zhongkao_vocab_cleaned_${list.length}.json`, 'application/json;charset=utf-8');
-    showToast(`已导出 ${list.length} 条规范词库 JSON`);
-  }
-
-  function exportVocabCsv() {
-    const list = getExportVocabList();
-    const headers = ['word_id', 'lemma', 'display_word', 'is_phrase', 'pos_canonical', 'phonetic_uk', 'primary_meaning_zh', 'stage', 'volumes', 'units_clean', 'qa_status', 'qa_flags', 'custom_tags', 'notes'];
-    const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [headers.join(',')];
-    list.forEach((w) => {
-      rows.push(
-        [
-          w.word_id,
-          w.lemma,
-          w.display_word,
-          w.is_phrase ? 'true' : 'false',
-          (w.pos_canonical || []).join(';'),
-          w.phonetic_uk || '',
-          w.primary_meaning_zh || '',
-          w.stage,
-          (w.volumes || []).join(';'),
-          (w.units_clean || []).join(';'),
-          w.qa_status,
-          (w.qa_flags || []).join(';'),
-          (w.custom_tags || []).join(';'),
-          w.notes || '',
-        ]
-          .map(csvCell)
-          .join(',')
-      );
-    });
-    downloadBlob('\uFEFF' + rows.join('\n'), `zhongkao_vocab_cleaned_${list.length}.csv`, 'text/csv;charset=utf-8');
-    showToast(`已导出 ${list.length} 条规范词库 CSV`);
-  }
-
-  function exportQtypesJson() {
-    const scope = document.getElementById('exportQtypeScope').value;
+  function exportQtypes() {
+    const scope = document.getElementById('expQtypeScope').value;
     const list = getAllQtypes()
       .filter((q) => {
         if (scope === 'gd_fs_core') return q.zhongkao_tier === 'gd_written_core' || q.zhongkao_tier === 'fs_listening_speaking_core';
         if (scope === 'gd_written_only') return q.zhongkao_tier === 'gd_written_core';
         return true;
       })
-      .map(({ _edited, ...cleanObj }) => cleanObj);
-
-    const payload = {
-      schema_version: '1.0.0',
-      exported_at: new Date().toISOString(),
-      scope,
-      count: list.length,
-      blueprint: state.blueprint,
-      question_types: list,
-    };
-    downloadBlob(JSON.stringify(payload, null, 2), `zhongkao_question_types_${scope}.json`, 'application/json;charset=utf-8');
-    showToast(`已导出 ${list.length} 个核验后中考题型 JSON`);
+      .map(({ _edited, ...rest }) => rest);
+    downloadBlob(JSON.stringify({ schema_version: '1.0.0', exported_at: new Date().toISOString(), scope, count: list.length, blueprint: state.blueprint, question_types: list }, null, 2), `zhongkao_qtypes_${scope}.json`, 'application/json;charset=utf-8');
+    showToast(`已导出 ${list.length} 个中考题型 JSON`);
   }
 
-  // Lightbox
+  // ==================== BATCH CLEANING ACTIONS ====================
+  function runBatchRule(action) {
+    const vocab = getAllVocab();
+    let cnt = 0;
+    if (action === 'confirm_starter_fix') {
+      vocab.forEach((w) => {
+        if ((w.qa_flags || []).includes('ocr_unit_anomaly')) {
+          const nf = (w.qa_flags || []).filter((f) => f !== 'ocr_unit_anomaly');
+          const still = nf.some((f) => ['missing_phonetic', 'missing_stage', 'missing_unit_in_textbook'].includes(f));
+          state.edits.vocab[w.word_id] = { ...(state.edits.vocab[w.word_id] || {}), qa_flags: nf, qa_status: still ? 'needs_review' : 'verified', notes: '已核验：7-A OCR 异常归正为 Starter' };
+          cnt++;
+        }
+      });
+      pushLog('批量归正 7-A OCR 单元', cnt, 'Unit 8/9/10/13 → Starter');
+    } else if (action === 'tag_untagged_as_junior') {
+      vocab.forEach((w) => {
+        if (w.stage === 'textbook_untagged') {
+          const nf = (w.qa_flags || []).filter((f) => f !== 'missing_stage');
+          const still = nf.some((f) => ['missing_phonetic', 'ocr_unit_anomaly', 'missing_unit_in_textbook'].includes(f));
+          state.edits.vocab[w.word_id] = { ...(state.edits.vocab[w.word_id] || {}), stage: 'junior_new', custom_tags: Array.from(new Set([...(w.custom_tags || []), '教材实出拓展'])), qa_flags: nf, qa_status: still ? 'needs_review' : 'verified' };
+          cnt++;
+        }
+      });
+      pushLog('批量归类教材未标词', cnt, '归入 junior_new');
+    } else if (action === 'approve_auto_fixed') {
+      vocab.forEach((w) => {
+        if (w.qa_status === 'auto_fixed') {
+          state.edits.vocab[w.word_id] = { ...(state.edits.vocab[w.word_id] || {}), qa_status: 'verified' };
+          cnt++;
+        }
+      });
+      pushLog('批量核验自动清洗词', cnt, 'auto_fixed → verified');
+    }
+    if (cnt > 0) {
+      saveEdits();
+      if (state.activeView === 'vocab') renderVocabView();
+      if (state.activeView === 'ops') renderOpsView();
+      showToast(`批处理完成：已更新 ${cnt} 条`);
+    } else {
+      showToast('没有待处理条目');
+    }
+  }
+
+  function switchView(v) {
+    state.activeView = v;
+    document.querySelectorAll('.nav-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+    document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${v}`));
+    if (v === 'qtypes') renderQtypesView();
+    if (v === 'vocab') renderVocabView();
+    if (v === 'ops') renderOpsView();
+  }
+
   function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('imageLightbox').classList.add('open');
   }
 
-  function closeLightbox() {
-    document.getElementById('imageLightbox').classList.remove('open');
-  }
-
-  // Global Event Wiring
+  // ==================== EVENTS ====================
   function bindEvents() {
-    // Top nav
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => switchView(btn.dataset.view));
-    });
-    document.getElementById('btnQuickExport').addEventListener('click', () => switchView('export'));
-    document.getElementById('btnGoCleaningFromOverview').addEventListener('click', () => switchView('cleaning'));
+    document.querySelectorAll('.nav-pill').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
 
-    // Delegated clicks across dynamic panels
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', cur);
+      localStorage.setItem(THEME_KEY, cur);
+      document.getElementById('btnToggleTheme').textContent = cur === 'dark' ? '☀️' : '🌙';
+    });
+
     document.addEventListener('click', (e) => {
-      const jumpBtn = e.target.closest('[data-overview-jump]');
-      if (jumpBtn) {
-        const domain = jumpBtn.dataset.overviewJump;
-        const flag = jumpBtn.dataset.overviewFlag;
-        if (domain === 'vocab') {
-          state.vocabScope = 'all';
-          state.vocabFlag = flag;
-          state.vocabQaStatus = 'all';
-          state.vocabSearch = '';
+      const qn = e.target.closest('[data-qnode]');
+      if (qn) {
+        state.qtypeNodeId = qn.dataset.qnode;
+        const items = getAllQtypes().filter(getQtypeNodeMeta(state.qtypeNodeId).match);
+        state.qtypeSelectedId = (items.find((x) => x.rendered_sample) || items[0] || {}).id || null;
+        renderQtypesView();
+        return;
+      }
+      const qt = e.target.closest('[data-qthumb]');
+      if (qt) {
+        state.qtypeSelectedId = qt.dataset.qthumb;
+        renderQtypesView();
+        return;
+      }
+      const vn = e.target.closest('[data-vnode]');
+      if (vn) {
+        state.vocabNode = vn.dataset.vnode;
+        state.vocabUnit = 'all';
+        state.vocabPage = 1;
+        state.vocabSelected.clear();
+        renderVocabView();
+        return;
+      }
+      const vu = e.target.closest('[data-vunit]');
+      if (vu) {
+        state.vocabUnit = vu.dataset.vunit;
+        state.vocabPage = 1;
+        renderVocabView();
+        return;
+      }
+      const ow = e.target.closest('[data-open-word]');
+      if (ow) {
+        openWordDrawer(ow.dataset.openWord);
+        return;
+      }
+      const on = e.target.closest('[data-onode]');
+      if (on) {
+        state.opsNode = on.dataset.onode;
+        renderOpsView();
+        return;
+      }
+      const br = e.target.closest('[data-batch-rule]');
+      if (br) {
+        runBatchRule(br.dataset.batchRule);
+        return;
+      }
+      const sc = e.target.closest('[data-schema]');
+      if (sc) {
+        state.activeSchema = sc.dataset.schema;
+        renderOpsView();
+        return;
+      }
+      const jd = e.target.closest('[data-jump-domain]');
+      if (jd) {
+        if (jd.dataset.jumpDomain === 'vocab') {
+          const fl = jd.dataset.jumpFlag;
+          state.vocabNode = ['ocr_unit_anomaly', 'missing_stage', 'missing_phonetic'].includes(fl) ? `flag:${fl}` : 'qa:auto_fixed';
+          state.vocabUnit = 'all';
           state.vocabPage = 1;
           switchView('vocab');
         } else {
-          state.qtypeTierFilter = 'all';
-          state.qtypeAuditFilter = flag;
+          state.qtypeNodeId = jd.dataset.jumpFlag === 'missing_sample' ? 'gd_rw' : 'ext_non';
           switchView('qtypes');
         }
         return;
       }
-
-      const selQ = e.target.closest('[data-select-qtype]');
-      if (selQ) {
-        state.selectedQtypeId = selQ.dataset.selectQtype;
-        if (state.qtypeTierFilter !== 'all' || state.qtypeAuditFilter !== 'all') {
-          const existsInFilter = getAllQtypes().some(
-            (q) =>
-              q.id === state.selectedQtypeId &&
-              (state.qtypeTierFilter === 'all' || q.zhongkao_tier === state.qtypeTierFilter) &&
-              (state.qtypeAuditFilter === 'all' || q.audit_status === state.qtypeAuditFilter)
-          );
-          if (!existsInFilter) {
-            state.qtypeTierFilter = 'all';
-            state.qtypeAuditFilter = 'all';
+      const gq = e.target.closest('[data-goto-qtype]');
+      if (gq) {
+        const targetId = gq.dataset.gotoQtype;
+        const all = getAllQtypes();
+        const found = all.find((x) => x.id === targetId);
+        if (found) {
+          for (const g of QTYPE_TREE) {
+            for (const ch of g.children) {
+              if (ch.match(found)) state.qtypeNodeId = ch.id;
+            }
           }
+          state.qtypeSelectedId = targetId;
+          switchView('qtypes');
         }
-        renderQtypesView();
-        return;
-      }
-
-      const openWord = e.target.closest('[data-open-word]');
-      if (openWord) {
-        openWordDrawer(openWord.dataset.openWord);
-        return;
-      }
-
-      const batchRule = e.target.closest('[data-batch-rule]');
-      if (batchRule) {
-        runRuleBatchAction(batchRule.dataset.batchRule);
         return;
       }
     });
 
-    // Qtypes filters
-    document.querySelectorAll('#qtypeTierFilter .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.qtypeTierFilter = btn.dataset.tier;
-        renderQtypesView();
-      });
-    });
-    document.getElementById('qtypeAuditFilter').addEventListener('change', (e) => {
-      state.qtypeAuditFilter = e.target.value;
-      renderQtypesView();
-    });
-
-    // Vocab filters
-    document.querySelectorAll('#vocabScopeGroup .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.vocabScope = btn.dataset.scope;
-        state.vocabPage = 1;
-        renderVocabView();
-      });
-    });
-
-    let searchTimer = null;
-    document.getElementById('vocabSearch').addEventListener('input', (e) => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        state.vocabSearch = e.target.value;
-        state.vocabPage = 1;
-        renderVocabView();
-      }, 140);
-    });
-
-    document.getElementById('vocabVolFilter').addEventListener('change', (e) => {
-      state.vocabVol = e.target.value;
-      state.vocabPage = 1;
-      renderVocabView();
-    });
-    document.getElementById('vocabPosFilter').addEventListener('change', (e) => {
-      state.vocabPos = e.target.value;
-      state.vocabPage = 1;
-      renderVocabView();
-    });
-    document.getElementById('vocabQaStatusFilter').addEventListener('change', (e) => {
-      state.vocabQaStatus = e.target.value;
-      state.vocabPage = 1;
-      renderVocabView();
-    });
-    document.getElementById('vocabFlagFilter').addEventListener('change', (e) => {
-      state.vocabFlag = e.target.value;
-      state.vocabPage = 1;
-      renderVocabView();
-    });
-    document.getElementById('btnResetVocabFilters').addEventListener('click', () => {
-      state.vocabSearch = '';
-      state.vocabVol = 'all';
-      state.vocabPos = 'all';
-      state.vocabQaStatus = 'all';
-      state.vocabFlag = 'all';
-      state.vocabPage = 1;
-      renderVocabView();
-    });
-
-    // Pagination
-    document.getElementById('btnVocabPrev').addEventListener('click', () => {
-      if (state.vocabPage > 1) {
-        state.vocabPage--;
-        renderVocabView();
-      }
-    });
-    document.getElementById('btnVocabNext').addEventListener('click', () => {
-      state.vocabPage++;
-      renderVocabView();
-    });
-
-    // Checkboxes & batch actions
-    document.getElementById('vocabTableBody').addEventListener('change', (e) => {
-      if (e.target.classList.contains('vocab-row-check')) {
-        const wid = e.target.dataset.wid;
-        if (e.target.checked) state.vocabSelectedIds.add(wid);
-        else state.vocabSelectedIds.delete(wid);
-        renderVocabView();
-      }
-    });
-
-    document.getElementById('vocabCheckAll').addEventListener('change', (e) => {
-      const filtered = getFilteredVocab();
-      const start = (state.vocabPage - 1) * PAGE_SIZE;
-      const slice = filtered.slice(start, start + PAGE_SIZE);
-      slice.forEach((w) => {
-        if (e.target.checked) state.vocabSelectedIds.add(w.word_id);
-        else state.vocabSelectedIds.delete(w.word_id);
-      });
-      renderVocabView();
-    });
-
-    function applyBatchVocab(fn, logLabel) {
-      const ids = Array.from(state.vocabSelectedIds);
-      if (!ids.length) return;
-      ids.forEach((wid) => {
-        const base = state.vocabBase.find((x) => x.word_id === wid);
-        if (!base) return;
-        const cur = getMergedVocab(base);
-        state.edits.vocab[wid] = { ...(state.edits.vocab[wid] || {}), ...fn(cur) };
-      });
-      pushAuditLog(logLabel, ids.length, ids.slice(0, 5).join(', ') + (ids.length > 5 ? '...' : ''));
-      state.vocabSelectedIds.clear();
-      savePersistedEdits();
-      renderVocabView();
-      showToast(`${logLabel}：已更新 ${ids.length} 个词条`);
-    }
-
-    document.getElementById('btnBatchVerify').addEventListener('click', () =>
-      applyBatchVocab(() => ({ qa_status: 'verified' }), '批量标为已核验')
-    );
-    document.getElementById('btnBatchSetJunior').addEventListener('click', () =>
-      applyBatchVocab(
-        (cur) => ({
-          stage: 'junior_new',
-          qa_flags: (cur.qa_flags || []).filter((f) => f !== 'missing_stage'),
-        }),
-        '批量归类为初中新增'
-      )
-    );
-    document.getElementById('btnBatchAddTag').addEventListener('click', () => {
-      const tag = window.prompt('请输入要批量添加的自定义标签（例如：高频动词 / 易错拼写）：');
-      if (!tag || !tag.trim()) return;
-      const cleanTag = tag.trim();
-      applyBatchVocab(
-        (cur) => ({ custom_tags: Array.from(new Set([...(cur.custom_tags || []), cleanTag])) }),
-        `批量打标签「${cleanTag}」`
-      );
-    });
-    document.getElementById('btnBatchExclude').addEventListener('click', () =>
-      applyBatchVocab(() => ({ qa_status: 'excluded' }), '批量排除出库')
-    );
-    document.getElementById('btnBatchClear').addEventListener('click', () => {
-      state.vocabSelectedIds.clear();
-      renderVocabView();
-    });
-
-    // Drawer controls
-    document.getElementById('btnCloseDrawer').addEventListener('click', closeWordDrawer);
-    document.getElementById('vocabDrawerBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'vocabDrawerBackdrop') closeWordDrawer();
-    });
-    document.getElementById('btnDrawerSave').addEventListener('click', () => saveWordDrawer(false));
-    document.getElementById('btnDrawerSaveVerify').addEventListener('click', () => saveWordDrawer(true));
-    document.getElementById('btnDrawerRevert').addEventListener('click', () => {
-      if (!state.drawerWordId) return;
-      delete state.edits.vocab[state.drawerWordId];
-      pushAuditLog('恢复词条默认', 1, state.drawerWordId);
-      savePersistedEdits();
-      closeWordDrawer();
-      renderVocabView();
-      showToast('已恢复该词条的默认 ETL 值');
-    });
-
-    // Reset all edits
-    document.getElementById('btnResetAllEdits').addEventListener('click', () => {
-      if (!window.confirm('确定清空你在本浏览器中保存的全部本地清洗修订吗？（不会影响仓库底层基础库）')) return;
-      state.edits = { vocab: {}, qtypes: {}, log: [] };
-      savePersistedEdits();
-      renderCleaningQueue();
-      showToast('已清空全部本地修订');
-    });
-
-    // Export & Schema
-    document.getElementById('btnExportVocabJson').addEventListener('click', exportVocabJson);
-    document.getElementById('btnExportVocabCsv').addEventListener('click', exportVocabCsv);
-    document.getElementById('btnExportQtypesJson').addEventListener('click', exportQtypesJson);
-    document.getElementById('btnExportSnapshot').addEventListener('click', () => {
-      downloadBlob(
-        JSON.stringify({ exported_at: new Date().toISOString(), edits: state.edits }, null, 2),
-        'zhongkao_datahub_workbench_snapshot.json',
-        'application/json;charset=utf-8'
-      );
-      showToast('已导出工作台修订快照');
-    });
-
-    document.getElementById('inputImportSnapshot').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          const incoming = parsed.edits || parsed;
-          state.edits.vocab = incoming.vocab || {};
-          state.edits.qtypes = incoming.qtypes || {};
-          state.edits.log = Array.isArray(incoming.log) ? incoming.log : [];
-          savePersistedEdits();
-          switchView(state.activeView);
-          showToast('修订快照已导入并生效');
-        } catch (err) {
-          showToast('快照 JSON 格式无效，导入失败');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-      e.target.value = '';
-    });
-
-    document.querySelectorAll('#schemaTabGroup .seg-btn').forEach((b) => {
-      b.addEventListener('click', () => loadSchemaFile(b.dataset.schema));
-    });
-
-    // Lightbox close
-    document.getElementById('imageLightbox').addEventListener('click', closeLightbox);
+    // Keyboard ← / → switching in Qtypes view
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeLightbox();
-        closeWordDrawer();
+        closeDrawer();
+        document.getElementById('imageLightbox').classList.remove('open');
+        return;
+      }
+      if (state.activeView !== 'qtypes') return;
+      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const items = getAllQtypes().filter(getQtypeNodeMeta(state.qtypeNodeId).match);
+        if (!items.length) return;
+        const idx = items.findIndex((x) => x.id === state.qtypeSelectedId);
+        const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+        state.qtypeSelectedId = items[nextIdx].id;
+        renderQtypesView();
       }
     });
+
+    // Vocab search & filters
+    let tmr = null;
+    document.getElementById('vocabSearch').addEventListener('input', (e) => {
+      clearTimeout(tmr);
+      tmr = setTimeout(() => { state.vocabSearch = e.target.value; state.vocabPage = 1; renderVocabView(); }, 120);
+    });
+    document.getElementById('vocabPosFilter').addEventListener('change', (e) => { state.vocabPos = e.target.value; state.vocabPage = 1; renderVocabView(); });
+    document.getElementById('btnVocabPrev').addEventListener('click', () => { if (state.vocabPage > 1) { state.vocabPage--; renderVocabView(); } });
+    document.getElementById('btnVocabNext').addEventListener('click', () => { state.vocabPage++; renderVocabView(); });
+
+    document.getElementById('vocabTableBody').addEventListener('change', (e) => {
+      if (e.target.classList.contains('v-check')) {
+        if (e.target.checked) state.vocabSelected.add(e.target.dataset.wid);
+        else state.vocabSelected.delete(e.target.dataset.wid);
+        renderVocabView();
+      }
+    });
+    document.getElementById('vocabCheckAll').addEventListener('change', (e) => {
+      document.querySelectorAll('.v-check').forEach((chk) => {
+        if (e.target.checked) state.vocabSelected.add(chk.dataset.wid);
+        else state.vocabSelected.delete(chk.dataset.wid);
+      });
+      renderVocabView();
+    });
+
+    function applySelBatch(fn, label) {
+      const ids = Array.from(state.vocabSelected);
+      if (!ids.length) return;
+      ids.forEach((wid) => {
+        const b = state.vocabBase.find((x) => x.word_id === wid);
+        if (!b) return;
+        state.edits.vocab[wid] = { ...(state.edits.vocab[wid] || {}), ...fn(getMergedVocab(b)) };
+      });
+      pushLog(label, ids.length, ids.slice(0, 4).join(', '));
+      state.vocabSelected.clear();
+      saveEdits();
+      renderVocabView();
+      showToast(`${label}：${ids.length} 条`);
+    }
+
+    document.getElementById('btnBatchVerify').addEventListener('click', () => applySelBatch(() => ({ qa_status: 'verified' }), '批量核验'));
+    document.getElementById('btnBatchJunior').addEventListener('click', () => applySelBatch((c) => ({ stage: 'junior_new', qa_flags: (c.qa_flags || []).filter((f) => f !== 'missing_stage') }), '批量归为初中新增'));
+    document.getElementById('btnBatchTag').addEventListener('click', () => {
+      const tag = window.prompt('输入要添加的标签：');
+      if (!tag || !tag.trim()) return;
+      applySelBatch((c) => ({ custom_tags: Array.from(new Set([...(c.custom_tags || []), tag.trim()])) }), `批量打标签「${tag.trim()}」`);
+    });
+    document.getElementById('btnBatchExclude').addEventListener('click', () => applySelBatch(() => ({ qa_status: 'excluded' }), '批量排除'));
+    document.getElementById('btnBatchClear').addEventListener('click', () => { state.vocabSelected.clear(); renderVocabView(); });
+
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', (e) => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+    document.getElementById('imageLightbox').addEventListener('click', () => document.getElementById('imageLightbox').classList.remove('open'));
   }
 
-  // Bootstrap
   async function init() {
-    loadPersistedEdits();
-    updateEditIndicator();
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('btnToggleTheme').textContent = '☀️';
+    }
+    loadEdits();
     bindEvents();
 
     try {
@@ -1558,35 +1611,24 @@
         fetch('./data/db/vocab_canonical.json').then((r) => r.json()),
         fetch('./data/db/qa_issues.json').then((r) => r.json()),
       ]);
-
       state.meta = meta;
       state.blueprint = blueprint;
       state.qtypesBase = qtypes;
       state.vocabBase = vocab;
       state.qaIssues = qaIssues;
 
-      document.getElementById('navQtypesCount').textContent = qtypes.length;
-      document.getElementById('navVocabCount').textContent = vocab.length;
-      document.getElementById('navQueueCount').textContent = qaIssues.rules.length;
-
-      // Populate POS filter dropdown
       const posSel = document.getElementById('vocabPosFilter');
-      Object.entries(meta.summary.vocab_pos_distribution).forEach(([pos, cnt]) => {
-        const opt = document.createElement('option');
-        opt.value = pos;
-        opt.textContent = `${pos} (${cnt})`;
-        posSel.appendChild(opt);
+      Object.entries(meta.summary.vocab_pos_distribution).forEach(([p, c]) => {
+        const o = document.createElement('option');
+        o.value = p;
+        o.textContent = `${p} (${c})`;
+        posSel.appendChild(o);
       });
 
-      renderOverview();
+      updateTopIndicators();
+      renderQtypesView();
     } catch (err) {
-      console.error('Bootstrap error:', err);
-      document.getElementById('overviewKpis').innerHTML = `
-        <div class="kpi-card" style="grid-column:1/-1; border-color:var(--err-border); background:var(--err-bg);">
-          <div class="kpi-label" style="color:var(--err-ink);">数据库加载失败</div>
-          <div style="margin-top:6px; font-size:13px;">请通过 HTTP 服务或 GitHub Pages 打开本页面（本地直接双击 file:// 会受浏览器 CORS 限制）。错误信息：${esc(err.message)}</div>
-        </div>
-      `;
+      document.getElementById('qtypeUpperStage').innerHTML = `<div style="padding:32px;color:var(--error);">加载数据库失败：${esc(err.message)}</div>`;
     }
   }
 
