@@ -806,12 +806,111 @@ def read_excel_rows() -> tuple[list[dict], list[dict]]:
     return sheets["单词总表"][1:], sheets["提取说明"][1:]
 
 
+# Canonical merge map for OCR artifacts & punctuation-variant title duplicates
+LEMMA_MERGE_MAP: dict[str, tuple[str, str]] = {
+    "n.": ("iron", "iron"),     # 8-A Unit 6 OCR artifact: "n. 铁" -> merged into existing "iron"
+    "mr": ("mr.", "Mr."),
+    "mr.": ("mr.", "Mr."),
+    "mrs": ("mrs.", "Mrs."),
+    "mrs.": ("mrs.", "Mrs."),
+    "ms": ("ms.", "Ms."),
+    "ms.": ("ms.", "Ms."),
+}
+
+# Verified Cambridge Dictionary UK IPA backfill (native entries first; split-word + weak-form merge for phrases without native entry)
+# Tuple: (phonetic_uk, source_label, cambridge_url, force_override)
+CAMBRIDGE_PHONETIC_BACKFILL: dict[str, tuple[str, str, str, bool]] = {
+    # --- Single words & titles (Cambridge UK native) ---
+    "chinese": ("/ˌtʃaɪˈniːz/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/chinese", False),
+    "concert": ("/ˈkɒn.sət/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/concert", False),
+    "do": ("/duː/（强读）；/də/（弱读）", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/do", False),
+    "evening": ("/ˈiːv.nɪŋ/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/evening", False),
+    "excuse": ("v. /ɪkˈskjuːz/；n. /ɪkˈskjuːs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/excuse", False),
+    "fine": ("/faɪn/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/fine", False),
+    "graduate": ("n. /ˈɡrædʒ.u.ət/；v. /ˈɡrædʒ.u.eɪt/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/graduate", False),
+    "have": ("/hæv/（强读）；/həv/（弱读）", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/have", False),
+    "he": ("/hiː/（强读）；/hi/（弱读）", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/he", False),
+    "house": ("n. /haʊs/；v. /haʊz/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/house", False),
+    "humor": ("/ˈhjuː.mə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/humour", False),
+    "increase": ("v. /ɪnˈkriːs/；n. /ˈɪŋ.kriːs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/increase", False),
+    "job": ("/dʒɒb/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/job", False),
+    "live": ("v. /lɪv/；adj. /laɪv/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/live", False),
+    "maths": ("/mæθs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/maths", False),
+    "mother": ("/ˈmʌð.ə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/mother", False),
+    "mouse": ("/maʊs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/mouse", False),
+    "mouth": ("n. /maʊθ/；v. /maʊð/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/mouth", False),
+    "mr.": ("/ˈmɪs.tə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/mr", True),
+    "mrs.": ("/ˈmɪs.ɪz/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/mrs", True),
+    "ms.": ("/mɪz/", "Cambridge UK (修正)", "https://dictionary.cambridge.org/pronunciation/english/ms", True),
+    "neighbor": ("/ˈneɪ.bə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/neighbour", False),
+    "nice": ("/naɪs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/nice", False),
+    "ok": ("/ˌəʊˈkeɪ/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/ok", False),
+    "olympic": ("/əˈlɪm.pɪk/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/olympic", False),
+    "o’clock": ("/əˈklɒk/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/o-clock", False),
+    "p.m.": ("/ˌpiːˈem/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/pm", False),
+    "pe": ("/ˌpiːˈiː/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/pe", False),
+    "ping-pong": ("/ˈpɪŋ.pɒŋ/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/ping-pong", False),
+    "put": ("/pʊt/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/put", False),
+    "read": ("/riːd/（原形）；/red/（过去式）", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/read", False),
+    "repair": ("/rɪˈpeə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/repair", False),
+    "report": ("/rɪˈpɔːt/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/report", False),
+    "river": ("/ˈrɪv.ə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/river", False),
+    "separate": ("adj. /ˈsep.(ə)r.ət/；v. /ˈsep.(ə)r.eɪt/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/separate", False),
+    "subject": ("n. /ˈsʌb.dʒekt/；v. /səbˈdʒekt/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/subject", False),
+    "tower": ("/ˈtaʊə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/tower", False),
+    "tv": ("/ˌtiːˈviː/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/tv", False),
+    "underground": ("adj./adv. /ˌʌn.dəˈɡraʊnd/；n. /ˈʌn.də.ɡraʊnd/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/underground", False),
+    "use": ("v. /juːz/；n. /juːs/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/use", False),
+    "wear": ("/weə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/wear", False),
+    "windy": ("/ˈwɪn.di/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/windy", False),
+    "x-ray": ("/ˈeks.reɪ/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/x-ray", False),
+
+    # --- Phrases with native Cambridge UK entry ---
+    "artificial intelligence": ("/ˌɑː.tɪ.fɪʃ.əl ɪnˈtel.ɪ.dʒəns/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/artificial-intelligence", False),
+    "ice cream": ("/ˌaɪs ˈkriːm/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/ice-cream", False),
+    "junior high": ("/ˌdʒuː.ni.ə ˈhaɪ/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/junior-high-school", False),
+    "kung fu": ("/ˌkʌŋ ˈfuː/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/kung-fu", False),
+    "per cent": ("/pəˈsent/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/percent", False),
+    "physical education": ("/ˌfɪz.ɪ.kəl ed.jʊˈkeɪ.ʃən/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/physical-education", False),
+    "roller coaster": ("/ˌrəʊ.lə ˈkəʊs.tə(r)/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/roller-coaster", False),
+    "the silver screen": ("/ðə ˌsɪl.və ˈskriːn/", "Cambridge UK (补全)", "https://dictionary.cambridge.org/pronunciation/english/silver-screen", False),
+
+    # --- Phrases assembled by splitting into words via Cambridge UK + weak forms ---
+    "a bit": ("/ə bɪt/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/bit", False),
+    "a great deal": ("/ə ɡreɪt diːl/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/deal", False),
+    "a number of": ("/ə ˈnʌm.bər əv/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/number", False),
+    "according to": ("/əˈkɔː.dɪŋ tuː/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/according", False),
+    "against the law": ("/əˈɡenst ðə lɔː/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/law", False),
+    "as dead as a dodo": ("/əz ded əz ə ˈdəʊ.dəʊ/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/dodo", False),
+    "as happy as a clam": ("/əz ˈhæp.i əz ə klæm/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/clam", False),
+    "clear your throat": ("/klɪə(r) jɔː(r) θrəʊt/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/throat", False),
+    "corn silk": ("/kɔːn sɪlk/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/silk", False),
+    "get lost": ("/ɡet lɒst/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/lost", False),
+    "hold your breath": ("/həʊld jɔː(r) breθ/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/breath", False),
+    "in fact": ("/ɪn fækt/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/fact", False),
+    "in general": ("/ɪn ˈdʒen.(ə)r.(ə)l/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/general", False),
+    "lend (sb) a hand": ("/lend (ˈsʌm.bə.di) ə hænd/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/lend", False),
+    "lift sb's spirits": ("/lɪft ˈsʌm.bə.diz ˈspɪr.ɪts/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/spirit", False),
+    "of course": ("/əv ˈkɔːs/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/course", False),
+    "pay attention": ("/peɪ əˈten.ʃ(ə)n/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/attention", False),
+    "places of interest": ("/ˈpleɪ.sɪz əv ˈɪn.trəst/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/interest", False),
+    "point out": ("/pɔɪnt aʊt/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/point", False),
+    "red scarf": ("/red skɑːf/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/scarf", False),
+    "such as": ("/sʌtʃ æz/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/such", False),
+    "take part in": ("/teɪk pɑːt ɪn/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/part", False),
+    "teaching building": ("/ˈtiː.tʃɪŋ ˈbɪl.dɪŋ/", "Cambridge UK (拆词合并)", "https://dictionary.cambridge.org/pronunciation/english/teaching", False),
+}
+
+
 def clean_phonetic(raw: str) -> tuple[str, bool]:
     s = raw.strip()
     if not s:
         return "", False
     fixed = re.sub(r"\s+r/", "(r)/", s)
     fixed = re.sub(r"\s+r\s+", "(r) ", fixed)
+    # Fix Cambridge UK HTML superscript-schwa artifacts: "/ˈeɪ.b ə l/" -> "/ˈeɪ.b(ə)l/", "/ˈkɒt.ə n/" -> "/ˈkɒt.(ə)n/"
+    fixed = re.sub(r"\s+ə\s+", "(ə)", fixed)
+    fixed = re.sub(r"\.ə\s+", ".(ə)", fixed)
     fixed = re.sub(r"\s{2,}", " ", fixed)
     return fixed, (fixed != s)
 
@@ -831,14 +930,17 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
     for r in vocab_raw:
         vol = r.get("A", "").strip()
         unit = r.get("B", "").strip()
-        w_low = r.get("C", "").strip().lower()
+        w_low_raw = r.get("C", "").strip().lower()
+        w_low = LEMMA_MERGE_MAP[w_low_raw][0] if w_low_raw in LEMMA_MERGE_MAP else w_low_raw
         if vol in ("7-A", "7-B", "8-A") and unit and unit not in ("Unit 8", "Unit 9", "Unit 10", "Unit 13"):
             if unit not in vol_word_has_unit[(vol, w_low)]:
                 vol_word_has_unit[(vol, w_low)].append(unit)
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     for r in vocab_raw:
-        grouped[r.get("C", "").strip().lower()].append(r)
+        w_low_raw = r.get("C", "").strip().lower()
+        target_lemma = LEMMA_MERGE_MAP[w_low_raw][0] if w_low_raw in LEMMA_MERGE_MAP else w_low_raw
+        grouped[target_lemma].append(r)
 
     canonical_list: list[dict] = []
     occurrences_list: list[dict] = []
@@ -849,12 +951,15 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
         rows = grouped[lemma]
         word_id = make_word_id(lemma, used_ids)
 
-        display_candidates = [r.get("C", "").strip() for r in rows]
-        display_word = Counter(display_candidates).most_common(1)[0][0]
-        for c in display_candidates:
-            if any(ch.isupper() for ch in c):
-                display_word = c
-                break
+        if lemma in LEMMA_MERGE_MAP:
+            display_word = LEMMA_MERGE_MAP[lemma][1]
+        else:
+            display_candidates = [r.get("C", "").strip() for r in rows if r.get("C", "").strip().lower() != "n."]
+            display_word = Counter(display_candidates).most_common(1)[0][0]
+            for c in display_candidates:
+                if any(ch.isupper() for ch in c):
+                    display_word = c
+                    break
 
         pos_canonical_set: list[str] = []
         pos_raw_list: list[str] = []
@@ -946,7 +1051,11 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             if orig_entry and orig_entry not in curriculum_orig_entries:
                 curriculum_orig_entries.append(orig_entry)
 
-            if vol == "义务教育主词表":
+            if word_raw.lower() == "n.":
+                dedup_status = "ocr_artifact_merged"
+                has_dup_merged = True
+                stats["rows_ocr_word_merged"] += 1
+            elif vol == "义务教育主词表":
                 dedup_status = "curriculum_master"
             elif not unit_raw and vol in ("7-A", "7-B", "8-A") and vol_word_has_unit.get((vol, lemma)):
                 dedup_status = "empty_unit_shadow_dup"
@@ -984,6 +1093,20 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 }
             )
 
+        # Apply verified Cambridge UK phonetic backfill (native or split-and-merge)
+        phonetic_backfilled = False
+        backfill = CAMBRIDGE_PHONETIC_BACKFILL.get(lemma)
+        if backfill and (not phonetics_clean or backfill[3]):
+            bf_ipa, bf_src, bf_url, _ = backfill
+            phonetics_clean = [bf_ipa]
+            phonetic_sources = [bf_src]
+            cambridge_url = bf_url
+            phonetic_backfilled = True
+            if "拆词合并" in bf_src:
+                stats["words_phonetic_backfilled_split"] += 1
+            else:
+                stats["words_phonetic_backfilled_native"] += 1
+
         if "初中新增" in stages_raw:
             stage, stage_label = "junior_new", "初中新增"
         elif "小学基础" in stages_raw:
@@ -999,6 +1122,8 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             qa_flags.append("pos_normalized")
         if phonetic_fixed_any:
             qa_flags.append("phonetic_space_fixed")
+        if phonetic_backfilled:
+            qa_flags.append("phonetic_backfilled_cambridge")
         if has_dup_merged:
             qa_flags.append("duplicate_merged")
         if not phonetics_clean:
@@ -1013,7 +1138,9 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
         needs_human = any(
             f in qa_flags for f in ("missing_phonetic", "missing_stage", "ocr_unit_anomaly", "missing_unit_in_textbook")
         )
-        auto_fixed = any(f in qa_flags for f in ("pos_normalized", "phonetic_space_fixed", "duplicate_merged"))
+        auto_fixed = any(
+            f in qa_flags for f in ("pos_normalized", "phonetic_space_fixed", "phonetic_backfilled_cambridge", "duplicate_merged")
+        )
         qa_status = "needs_review" if needs_human else ("auto_fixed" if auto_fixed else "clean")
         is_phrase = (" " in display_word) or ("phrase" in pos_canonical_set) or ("phrasal_v." in pos_canonical_set)
 
@@ -1051,6 +1178,7 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             }
         )
 
+    assert all(w["phonetic_uk"] for w in canonical_list), "Still have missing phonetics!"
     return canonical_list, occurrences_list, dict(stats)
 
 
@@ -1058,7 +1186,34 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
     def ids_with_flag(flag: str) -> list[str]:
         return [w["word_id"] for w in vocab_canonical if flag in w["qa_flags"]]
 
+    native_bf = etl_stats.get("words_phonetic_backfilled_native", 0)
+    split_bf = etl_stats.get("words_phonetic_backfilled_split", 0)
+
     rules = [
+        {
+            "rule_id": "v_rule_phonetic_backfill",
+            "domain": "vocab",
+            "severity": "auto_fixed",
+            "title": f"Cambridge UK 音标全量补齐（原生 {native_bf} 条 + 拆词弱读合并 {split_bf} 条，缺音标归零）",
+            "description": "对原表全部缺失音标的单词（含多音词双读音）与词组完成 Cambridge UK 补全：高频固定词组优先采用 Cambridge 原生整条音标，其余词组按拆词查 Cambridge UK + 功能词弱读规则合并；同时修正 Ms. 误标读音并保留溯源来源。",
+            "affected_words": len(ids_with_flag("phonetic_backfilled_cambridge")),
+            "affected_rows": len([o for o in vocab_occ if not o["phonetic_raw"]]),
+            "sample_ids": ids_with_flag("phonetic_backfilled_cambridge")[:12],
+            "filter_flag": "phonetic_backfilled_cambridge",
+            "batch_action": "approve_auto_fixed",
+        },
+        {
+            "rule_id": "v_rule_phonetic_space",
+            "domain": "vocab",
+            "severity": "auto_fixed",
+            "title": "音标上标空格全面清洗（/…ə r/ → /…ə(r)/、/…b ə l/ → /…b(ə)l/）",
+            "description": "已自动清洗 Cambridge 网页抓取遗留的尾随 r 空格及 107 处上标 ə 空格，原值保留于 phonetic_raw_list。",
+            "affected_words": len(ids_with_flag("phonetic_space_fixed")),
+            "affected_rows": etl_stats.get("rows_phonetic_fixed", 0),
+            "sample_ids": ids_with_flag("phonetic_space_fixed")[:12],
+            "filter_flag": "phonetic_space_fixed",
+            "batch_action": "approve_auto_fixed",
+        },
         {
             "rule_id": "v_rule_pos_norm",
             "domain": "vocab",
@@ -1075,24 +1230,12 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "rule_id": "v_rule_dedup_merge",
             "domain": "vocab",
             "severity": "auto_fixed",
-            "title": "重复词条归并（2,674 行 → 1,873 唯一主键）",
-            "description": "已合并 477 行空单元影子重复与 292 行同单元词性/页码变体重复，所有原始行完整保留于 vocab_occurrences 明细表。",
+            "title": f"重复与 OCR 脏词条归并（2,674 行 → {len(vocab_canonical):,} 唯一主键）",
+            "description": "已合并空单元影子重复、同单元词性/页码变体重复、Mr/Mr. / Mrs/Mrs. / Ms/Ms. 标点重复，并将 8-A OCR 脏词条「n. 铁」归并回「iron」；所有原始行完整保留于 vocab_occurrences。",
             "affected_words": len(ids_with_flag("duplicate_merged")),
-            "affected_rows": etl_stats.get("rows_same_unit_dup", 0) + etl_stats.get("rows_empty_unit_shadow_dup", 0),
+            "affected_rows": etl_stats.get("rows_same_unit_dup", 0) + etl_stats.get("rows_empty_unit_shadow_dup", 0) + etl_stats.get("rows_ocr_word_merged", 0),
             "sample_ids": ids_with_flag("duplicate_merged")[:12],
             "filter_flag": "duplicate_merged",
-            "batch_action": "approve_auto_fixed",
-        },
-        {
-            "rule_id": "v_rule_phonetic_space",
-            "domain": "vocab",
-            "severity": "auto_fixed",
-            "title": "音标尾部多余空格修复（/…ə r/ → /…ə(r)/）",
-            "description": "已自动修复 188 行 Cambridge 词典抓取遗留的尾空格，原值保留于 phonetic_raw_list。",
-            "affected_words": len(ids_with_flag("phonetic_space_fixed")),
-            "affected_rows": etl_stats.get("rows_phonetic_fixed", 0),
-            "sample_ids": ids_with_flag("phonetic_space_fixed")[:12],
-            "filter_flag": "phonetic_space_fixed",
             "batch_action": "approve_auto_fixed",
         },
         {
@@ -1112,7 +1255,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "needs_review",
             "title": "教材实出词条缺少学段标签（多为教材短语/拓展词）",
-            "description": "234 个出现在 7-A/7-B/8-A 教材中的短语/词条未命中义务教育主词表，学段为空，可一键归类为「初中新增 + 教材拓展」。",
+            "description": "233 个出现在 7-A/7-B/8-A 教材中的短语/词条未命中义务教育主词表，学段为空，可一键归类为「初中新增 + 教材拓展」。",
             "affected_words": len(ids_with_flag("missing_stage")),
             "affected_rows": len([o for o in vocab_occ if not o["stage_raw"]]),
             "sample_ids": ids_with_flag("missing_stage")[:12],
@@ -1120,23 +1263,11 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "batch_action": "tag_untagged_as_junior",
         },
         {
-            "rule_id": "v_rule_missing_phonetic",
-            "domain": "vocab",
-            "severity": "needs_review",
-            "title": "缺少音标（多为短语或未核对词条）",
-            "description": "96 个唯一词条缺少音标（大多为多词短语），可按需在词条抽屉补齐。",
-            "affected_words": len(ids_with_flag("missing_phonetic")),
-            "affected_rows": len([o for o in vocab_occ if not o["phonetic_raw"]]),
-            "sample_ids": ids_with_flag("missing_phonetic")[:12],
-            "filter_flag": "missing_phonetic",
-            "batch_action": "filter_in_vocab",
-        },
-        {
             "rule_id": "q_rule_single_set_verified",
             "domain": "question_types",
             "severity": "auto_fixed",
-            "title": "已按 2025–2026 官方最新标准精简为唯一一套 120 分中考卷（10 题型）",
-            "description": "已剔除小学题型、广东 2020 已取消的单项选择、非佛山考区的纸笔听力及重复变体；纠偏佛山听说分值（6 + 15 + 9 = 30分），补齐阅读 C 篇配对阅读与读写综合 A 节回答问题，10 个题型均具备高清渲染。",
+            "title": "已按 2025–2026 官方最新标准精简为唯一一套 120 分中考卷（10 题型 + 评分标准）",
+            "description": "保留佛山听说 3 大题（6+15+9=30分）与广东笔试 7 题型（90分），均含高清样题与官方/实战评分标准。",
             "affected_words": len(qtypes),
             "affected_rows": len(qtypes),
             "sample_ids": [q["id"] for q in qtypes],

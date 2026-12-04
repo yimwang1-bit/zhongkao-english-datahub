@@ -872,7 +872,7 @@
         items: [
           { id: 'flag:ocr_unit_anomaly', label: '单元 OCR 异常', dot: 'err', cnt: getVocabBaseByNode(all, 'flag:ocr_unit_anomaly').length },
           { id: 'flag:missing_stage', label: '待补学段标签', dot: 'warn', cnt: getVocabBaseByNode(all, 'flag:missing_stage').length },
-          { id: 'flag:missing_phonetic', label: '缺少音标', dot: 'warn', cnt: getVocabBaseByNode(all, 'flag:missing_phonetic').length },
+          { id: 'flag:phonetic_backfilled_cambridge', label: 'Cambridge 补全音标', cnt: getVocabBaseByNode(all, 'flag:phonetic_backfilled_cambridge').length },
           { id: 'qa:auto_fixed', label: '已自动清洗', cnt: getVocabBaseByNode(all, 'qa:auto_fixed').length },
           { id: 'qa:verified', label: '已人工核验', cnt: getVocabBaseByNode(all, 'qa:verified').length },
           { id: 'qa:excluded', label: '已排除出库', cnt: getVocabBaseByNode(all, 'qa:excluded').length },
@@ -1028,7 +1028,12 @@
       diffs.push(`<div><strong>词性规范化：</strong><span class="diff-old">${esc((w.pos_raw_list || []).join(' / '))}</span> → <span class="diff-new">${esc((w.pos_canonical || []).join(', '))}</span></div>`);
     }
     if ((w.qa_flags || []).includes('phonetic_space_fixed')) {
-      diffs.push(`<div><strong>音标修复：</strong><span class="diff-old">${esc((w.phonetic_raw_list || []).join(' / '))}</span> → <span class="diff-new">${esc(w.phonetic_uk)}</span></div>`);
+      diffs.push(`<div><strong>音标上标空格修复：</strong><span class="diff-old">${esc((w.phonetic_raw_list || []).join(' / '))}</span> → <span class="diff-new">${esc(w.phonetic_uk)}</span></div>`);
+    }
+    if ((w.qa_flags || []).includes('phonetic_backfilled_cambridge')) {
+      const srcTag = (w.phonetic_sources || []).join(' / ') || 'Cambridge UK';
+      const oldDisp = (w.phonetic_raw_list || []).length ? w.phonetic_raw_list.join(' / ') : '（原表缺失）';
+      diffs.push(`<div><strong>音标补全（${esc(srcTag)}）：</strong><span class="diff-old">${esc(oldDisp)}</span> → <span class="diff-new">${esc(w.phonetic_uk)}</span></div>`);
     }
     (w.unit_anomalies || []).forEach((a) => {
       diffs.push(`<div><strong>OCR 单元异常：</strong><span class="diff-old">${esc(a.volume)} ${esc(a.unit_raw)} (p.${esc(a.page)})</span> → 建议 <span class="diff-new">${esc(a.volume)} ${esc(a.unit_suggested)}</span></div>`);
@@ -1533,7 +1538,7 @@
       if (jd) {
         if (jd.dataset.jumpDomain === 'vocab') {
           const fl = jd.dataset.jumpFlag;
-          state.vocabNode = ['ocr_unit_anomaly', 'missing_stage', 'missing_phonetic'].includes(fl) ? `flag:${fl}` : 'qa:auto_fixed';
+          state.vocabNode = ['ocr_unit_anomaly', 'missing_stage', 'phonetic_backfilled_cambridge'].includes(fl) ? `flag:${fl}` : 'qa:auto_fixed';
           state.vocabUnit = 'all';
           state.vocabPage = 1;
           switchView('vocab');

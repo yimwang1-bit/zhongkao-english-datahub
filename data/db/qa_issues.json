@@ -1,13 +1,63 @@
 {
-  "generated_at": "2026-12-04T07:46:12.113767+00:00",
+  "generated_at": "2026-12-04T09:23:21.679533+00:00",
   "rules": [
+    {
+      "rule_id": "v_rule_phonetic_backfill",
+      "domain": "vocab",
+      "severity": "auto_fixed",
+      "title": "Cambridge UK 音标全量补齐（原生 51 条 + 拆词弱读合并 23 条，缺音标归零）",
+      "description": "对原表全部缺失音标的单词（含多音词双读音）与词组完成 Cambridge UK 补全：高频固定词组优先采用 Cambridge 原生整条音标，其余词组按拆词查 Cambridge UK + 功能词弱读规则合并；同时修正 Ms. 误标读音并保留溯源来源。",
+      "affected_words": 74,
+      "affected_rows": 101,
+      "sample_ids": [
+        "w_a_bit",
+        "w_a_great_deal",
+        "w_a_number_of",
+        "w_according_to",
+        "w_against_the_law",
+        "w_artificial_intelligence",
+        "w_as_dead_as_a_dodo",
+        "w_as_happy_as_a_clam",
+        "w_chinese",
+        "w_clear_your_throat",
+        "w_concert",
+        "w_corn_silk"
+      ],
+      "filter_flag": "phonetic_backfilled_cambridge",
+      "batch_action": "approve_auto_fixed"
+    },
+    {
+      "rule_id": "v_rule_phonetic_space",
+      "domain": "vocab",
+      "severity": "auto_fixed",
+      "title": "音标上标空格全面清洗（/…ə r/ → /…ə(r)/、/…b ə l/ → /…b(ə)l/）",
+      "description": "已自动清洗 Cambridge 网页抓取遗留的尾随 r 空格及 107 处上标 ə 空格，原值保留于 phonetic_raw_list。",
+      "affected_words": 200,
+      "affected_rows": 382,
+      "sample_ids": [
+        "w_able",
+        "w_absent",
+        "w_action",
+        "w_adventure",
+        "w_ancient",
+        "w_another",
+        "w_anywhere",
+        "w_appear",
+        "w_are",
+        "w_article",
+        "w_artificial",
+        "w_aware"
+      ],
+      "filter_flag": "phonetic_space_fixed",
+      "batch_action": "approve_auto_fixed"
+    },
     {
       "rule_id": "v_rule_pos_norm",
       "domain": "vocab",
       "severity": "auto_fixed",
       "title": "词性写法 36 种混杂 → 规范化枚举（16 类标准词性）",
       "description": "原始 Excel 混用 noun / 名词 / n.、adjective / 形容词 / adj.、verb / 动词 / v. 等，ETL 已统一映射至 pos_canonical，原值保留于 pos_raw_list。",
-      "affected_words": 1850,
+      "affected_words": 1846,
       "affected_rows": 2470,
       "sample_ids": [
         "w_3_d",
@@ -30,10 +80,10 @@
       "rule_id": "v_rule_dedup_merge",
       "domain": "vocab",
       "severity": "auto_fixed",
-      "title": "重复词条归并（2,674 行 → 1,873 唯一主键）",
-      "description": "已合并 477 行空单元影子重复与 292 行同单元词性/页码变体重复，所有原始行完整保留于 vocab_occurrences 明细表。",
+      "title": "重复与 OCR 脏词条归并（2,674 行 → 1,869 唯一主键）",
+      "description": "已合并空单元影子重复、同单元词性/页码变体重复、Mr/Mr. / Mrs/Mrs. / Ms/Ms. 标点重复，并将 8-A OCR 脏词条「n. 铁」归并回「iron」；所有原始行完整保留于 vocab_occurrences。",
       "affected_words": 755,
-      "affected_rows": 769,
+      "affected_rows": 770,
       "sample_ids": [
         "w_3_d",
         "w_a_number_of",
@@ -49,31 +99,6 @@
         "w_actress"
       ],
       "filter_flag": "duplicate_merged",
-      "batch_action": "approve_auto_fixed"
-    },
-    {
-      "rule_id": "v_rule_phonetic_space",
-      "domain": "vocab",
-      "severity": "auto_fixed",
-      "title": "音标尾部多余空格修复（/…ə r/ → /…ə(r)/）",
-      "description": "已自动修复 188 行 Cambridge 词典抓取遗留的尾空格，原值保留于 phonetic_raw_list。",
-      "affected_words": 95,
-      "affected_rows": 188,
-      "sample_ids": [
-        "w_adventure",
-        "w_another",
-        "w_anywhere",
-        "w_appear",
-        "w_are",
-        "w_aware",
-        "w_barber",
-        "w_beaver",
-        "w_behaviour",
-        "w_border",
-        "w_cancer",
-        "w_care"
-      ],
-      "filter_flag": "phonetic_space_fixed",
       "batch_action": "approve_auto_fixed"
     },
     {
@@ -107,8 +132,8 @@
       "domain": "vocab",
       "severity": "needs_review",
       "title": "教材实出词条缺少学段标签（多为教材短语/拓展词）",
-      "description": "234 个出现在 7-A/7-B/8-A 教材中的短语/词条未命中义务教育主词表，学段为空，可一键归类为「初中新增 + 教材拓展」。",
-      "affected_words": 234,
+      "description": "233 个出现在 7-A/7-B/8-A 教材中的短语/词条未命中义务教育主词表，学段为空，可一键归类为「初中新增 + 教材拓展」。",
+      "affected_words": 233,
       "affected_rows": 434,
       "sample_ids": [
         "w_3_d",
@@ -128,36 +153,11 @@
       "batch_action": "tag_untagged_as_junior"
     },
     {
-      "rule_id": "v_rule_missing_phonetic",
-      "domain": "vocab",
-      "severity": "needs_review",
-      "title": "缺少音标（多为短语或未核对词条）",
-      "description": "96 个唯一词条缺少音标（大多为多词短语），可按需在词条抽屉补齐。",
-      "affected_words": 77,
-      "affected_rows": 101,
-      "sample_ids": [
-        "w_a_bit",
-        "w_a_great_deal",
-        "w_a_number_of",
-        "w_according_to",
-        "w_against_the_law",
-        "w_artificial_intelligence",
-        "w_as_dead_as_a_dodo",
-        "w_as_happy_as_a_clam",
-        "w_chinese",
-        "w_clear_your_throat",
-        "w_concert",
-        "w_corn_silk"
-      ],
-      "filter_flag": "missing_phonetic",
-      "batch_action": "filter_in_vocab"
-    },
-    {
       "rule_id": "q_rule_single_set_verified",
       "domain": "question_types",
       "severity": "auto_fixed",
-      "title": "已按 2025–2026 官方最新标准精简为唯一一套 120 分中考卷（10 题型）",
-      "description": "已剔除小学题型、广东 2020 已取消的单项选择、非佛山考区的纸笔听力及重复变体；纠偏佛山听说分值（6 + 15 + 9 = 30分），补齐阅读 C 篇配对阅读与读写综合 A 节回答问题，10 个题型均具备高清渲染。",
+      "title": "已按 2025–2026 官方最新标准精简为唯一一套 120 分中考卷（10 题型 + 评分标准）",
+      "description": "保留佛山听说 3 大题（6+15+9=30分）与广东笔试 7 题型（90分），均含高清样题与官方/实战评分标准。",
       "affected_words": 10,
       "affected_rows": 10,
       "sample_ids": [

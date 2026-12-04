@@ -1,7 +1,7 @@
 {
   "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
   "version": "2.0.0",
-  "built_at": "2026-12-04T07:46:12.115249+00:00",
+  "built_at": "2026-12-04T09:23:21.681239+00:00",
   "sources": {
     "question_types": {
       "origin": "佛山/广东 2025–2026 最新官方 120 分完整一套卷（精简自原 41 题型库并补齐官方缺口）",
@@ -12,8 +12,8 @@
     "vocabulary": {
       "origin": "FLTRP-2024-及义务教育主词表.xlsx",
       "raw_rows": 2674,
-      "canonical_words": 1873,
-      "dedup_reduction_rows": 801,
+      "canonical_words": 1869,
+      "dedup_reduction_rows": 805,
       "extraction_notes": [
         {
           "item": "教材",
@@ -48,18 +48,18 @@
   },
   "summary": {
     "vocab_by_stage": {
-      "textbook_untagged": 234,
-      "primary_base": 524,
+      "textbook_untagged": 233,
+      "primary_base": 521,
       "junior_new": 1115
     },
     "vocab_by_qa_status": {
-      "needs_review": 300,
-      "auto_fixed": 1572,
+      "needs_review": 248,
+      "auto_fixed": 1620,
       "clean": 1
     },
-    "vocab_junior_core_total": 1349,
+    "vocab_junior_core_total": 1348,
     "vocab_pos_distribution": {
-      "n.": 1112,
+      "n.": 1111,
       "adj.": 277,
       "v.": 259,
       "adv.": 84,
@@ -68,10 +68,10 @@
       "phrase": 30,
       "conj.": 12,
       "phrasal_v.": 9,
-      "title": 6,
       "det.": 5,
       "art.": 3,
       "int.": 3,
+      "title": 3,
       "modal": 2,
       "prep_phrase": 1,
       "num.": 1
@@ -83,8 +83,11 @@
       "rows_pos_normalized": 2470,
       "rows_empty_unit_shadow_dup": 477,
       "rows_ocr_unit_anomaly": 13,
+      "words_phonetic_backfilled_split": 23,
+      "rows_phonetic_fixed": 382,
       "rows_same_unit_dup": 292,
-      "rows_phonetic_fixed": 188
+      "words_phonetic_backfilled_native": 51,
+      "rows_ocr_word_merged": 1
     }
   }
 }
