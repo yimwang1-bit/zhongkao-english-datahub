@@ -65,6 +65,18 @@
     bookFilterPublisher: 'all',
     bookFilterStatus: 'all', // 'all' | 'available' | 'planned'
     bookActiveId: null,
+    bookReaderMode: 'scan', // 'scan' | 'decoded'
+    activeDecodedUnitId: null,
+    activeDecodedSectionId: null,
+    unitCache: {},
+    unitVocabMatchers: {},
+    unitOpts: {
+      bilingual: true,
+      highlightVocab: true,
+      highlightGrammar: true,
+      showNotes: true,
+      showAnswers: false,
+    },
     bookSpreads: [],
     bookSpreadIndex: 0,
     bookSinglePage: 1,
@@ -1064,6 +1076,8 @@
       const unitChips = unitsGrp ? unitsGrp.items || [] : [];
       const scopeItem = ((book.toc || []).find((g) => g.group === 'front')?.items || []).find((i) => i.section_id.includes('scope'));
       const appItem = ((book.toc || []).find((g) => g.group === 'appendices')?.items || [])[0];
+      const decodedUnits = book.decoded_units || [];
+      const firstDecoded = decodedUnits[0] || null;
 
       if (isAvail) {
         return `
@@ -1076,6 +1090,7 @@
                 <div class="book-badges">
                   <span class="book-code-pill" style="background:${esc(book.accent || 'var(--primary)')};">${esc(book.code)}</span>
                   <span class="tag-chip ok">已上架 · ${book.total_pages}页</span>
+                  ${decodedUnits.length ? `<span class="tag-chip ok">✨ 已解码 ${decodedUnits.length} 单元</span>` : ''}
                   ${book.linked_vocab_count ? `<button class="tag-chip info" style="cursor:pointer;" data-book-vocab-vol="${esc(book.linked_vocab_volume)}" title="查看本册规范词库">关联 ${book.linked_vocab_count} 词</button>` : ''}
                 </div>
                 <div>
@@ -1092,7 +1107,7 @@
                 <div class="book-quick-chips">
                   ${scopeItem ? `<button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${scopeItem.start_file}">目录</button>` : ''}
                   ${unitChips.map((u) => `
-                    <button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${u.start_file}" title="${esc(u.title)} (${esc(u.page_label || '')}) · ${u.linked_vocab_count} 词">${esc(u.code || u.title)}</button>
+                    <button class="book-chip" ${u.decoded_unit_id ? `data-open-decoded-book="${esc(book.book_id)}" data-open-decoded-unit="${esc(u.decoded_unit_id)}"` : `data-open-book="${esc(book.book_id)}" data-start-page="${u.start_file}"`} title="${esc(u.title)} (${esc(u.page_label || '')}) · ${u.linked_vocab_count} 词${u.decoded_unit_id ? ' · 已解码重组' : ''}">${u.decoded_unit_id ? '✨ ' : ''}${esc(u.code || u.title)}</button>
                   `).join('')}
                   ${appItem ? `<button class="book-chip" data-open-book="${esc(book.book_id)}" data-start-page="${appItem.start_file}">附录</button>` : ''}
                 </div>
@@ -1100,9 +1115,12 @@
 
             <div class="book-card-foot">
               <button class="book-link-muted" data-open-book="${esc(book.book_id)}" data-start-page="1">从封面开始</button>
-              <button class="btn btn-primary btn-sm" data-open-book="${esc(book.book_id)}" data-start-page="${saved ? saved.filePage : 1}">
-                ${savedLabel ? `继续阅读 (${esc(savedLabel)}) →` : '📖 打开电子课本 →'}
-              </button>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${firstDecoded ? `<button class="btn btn-ok btn-sm" data-open-decoded-book="${esc(book.book_id)}" data-open-decoded-unit="${esc(firstDecoded.unit_id)}">✨ ${esc(firstDecoded.code)} 解码重组</button>` : ''}
+                <button class="btn btn-primary btn-sm" data-open-book="${esc(book.book_id)}" data-start-page="${saved ? saved.filePage : 1}">
+                  ${savedLabel ? `继续阅读 (${esc(savedLabel)}) →` : '📖 打开电子课本 →'}
+                </button>
+              </div>
             </div>
           </article>`;
       }
@@ -1144,9 +1162,10 @@
           <div class="books-shelf-title-wrap">
             <h2 class="books-shelf-title">📖 教材与读本书库</h2>
             <span class="tag-chip ok">已上架 ${sum.available_books || 0} / ${sum.total_books || 0} 册</span>
+            ${sum.decoded_units_total ? `<span class="tag-chip info">✨ 已解码重组 ${sum.decoded_units_total} 单元</span>` : ''}
             <span class="tag-chip muted mono">${sum.total_pages_indexed || 0} 页 · ${sum.total_sections_indexed || 0} 章节已入库</span>
           </div>
-          <div class="books-shelf-sub">统一书库数据库底座（books / book_sections / book_pages）· 已自动关联规范词库，后续新书目按标准契约接入即可平滑扩展</div>
+          <div class="books-shelf-sub">统一书库数据库底座（books / book_sections / book_pages / unit_passages / unit_blocks）· 支持原书画册翻阅与单元原文解码重组四库联动</div>
         </div>
         <div class="books-filter-bar">
           ${pubPills}
@@ -1164,13 +1183,13 @@
     if (schemaBtn) {
       schemaBtn.addEventListener('click', () => {
         state.opsNode = 'sqlite_schema';
-        state.activeSchema = 'book.schema.json';
+        state.activeSchema = 'book-unit.schema.json';
         switchView('ops');
       });
     }
   }
 
-  function openBookReader(bookId, startFilePage = null) {
+  function openBookReader(bookId, startFilePage = null, mode = 'scan', unitId = null, sectionId = null) {
     if (!state.booksCatalog) return;
     const book = (state.booksCatalog.books || []).find((b) => b.book_id === bookId && b.status === 'available');
     if (!book) return;
@@ -1187,12 +1206,30 @@
     state.bookSpreadIndex = Math.max(0, state.bookSpreads.findIndex((sp) => sp.includes(targetPage)));
     state.bookTargetFilePage = targetPage;
 
-    const ctx = findBookTocContext(book, targetPage);
-    if (ctx.item && ctx.item.children && ctx.item.children.length) {
-      state.bookExpandedSections[ctx.item.section_id] = true;
+    const decodedUnits = book.decoded_units || [];
+    if (mode === 'decoded' && decodedUnits.length) {
+      const chosen = decodedUnits.find((d) => d.unit_id === unitId) || decodedUnits[0];
+      state.bookReaderMode = 'decoded';
+      state.activeDecodedUnitId = chosen.unit_id;
+      if (sectionId) {
+        state.activeDecodedSectionId = sectionId;
+      } else if (!state.activeDecodedSectionId) {
+        state.activeDecodedSectionId = '8a-u1-ur';
+      }
+      state.bookExpandedSections[chosen.section_id] = true;
+    } else {
+      state.bookReaderMode = 'scan';
+      const ctx = findBookTocContext(book, targetPage);
+      if (ctx.item && ctx.item.children && ctx.item.children.length) {
+        state.bookExpandedSections[ctx.item.section_id] = true;
+      }
     }
 
     renderBooksView();
+  }
+
+  function openBookDecodedUnit(bookId, unitId, sectionId = null) {
+    openBookReader(bookId, null, 'decoded', unitId, sectionId);
   }
 
   function jumpToBookFilePage(filePage, highlight = true) {
@@ -1214,6 +1251,7 @@
   function stepBookPage(delta) {
     const book = getActiveBook();
     if (!book) return;
+    if (state.bookReaderMode === 'decoded') return;
     if (state.bookViewMode === 'dual') {
       const nextIdx = state.bookSpreadIndex + delta;
       if (nextIdx < 0 || nextIdx >= state.bookSpreads.length) return;
@@ -1237,10 +1275,14 @@
 
   function renderBookTocTree(book, activePages) {
     const q = (state.bookTocSearch || '').trim().toLowerCase();
+    const isDecoded = state.bookReaderMode === 'decoded';
     return (book.toc || []).map((grp) => {
       const itemsHtml = (grp.items || []).map((item) => {
         const end = item.end_file || item.start_file;
-        const isCurrent = activePages.some((p) => p >= item.start_file && p <= end);
+        const isDecodedParent = isDecoded && item.decoded_unit_id && item.decoded_unit_id === state.activeDecodedUnitId;
+        const isCurrent = isDecoded
+          ? isDecodedParent
+          : activePages.some((p) => p >= item.start_file && p <= end);
         const children = item.children || [];
         const matchParent = !q || `${item.code || ''} ${item.title || ''} ${item.subtitle || ''} ${item.page_label || ''}`.toLowerCase().includes(q);
         const matchingChildren = children.filter((c) => !q || `${c.title || ''} ${c.page_label || ''}`.toLowerCase().includes(q));
@@ -1255,13 +1297,16 @@
               ${children.length
                 ? `<button class="book-toc-toggle" data-btoc-toggle="${esc(item.section_id)}" title="展开/收起小节">${isExpanded ? '▾' : '▸'}</button>`
                 : `<span class="book-toc-toggle" style="pointer-events:none;">•</span>`}
-              <button class="book-toc-jump" data-btoc-jump="${item.start_file}">
+              <button class="book-toc-jump" data-btoc-jump="${item.start_file}" ${item.decoded_unit_id ? `data-btoc-du="${esc(item.decoded_unit_id)}"` : ''}>
                 <div class="book-toc-jump-top">
                   <span class="book-toc-label">${item.code ? `<span class="mono" style="margin-right:4px;">${esc(item.code)}</span>` : ''}${esc(item.title)}</span>
                   <span class="book-toc-pg">${esc(item.page_label || '')}</span>
                 </div>
                 ${item.subtitle ? `<div class="book-toc-sub">${esc(item.subtitle)}</div>` : ''}
               </button>
+              ${item.decoded_unit_id
+                ? `<button class="book-toc-decoded-pill" data-toc-open-decoded="${esc(item.decoded_unit_id)}" title="进入 ${esc(item.code || item.title)} 解码重组视图">✨解码</button>`
+                : ''}
               ${item.vocab_unit_key && item.linked_vocab_count
                 ? `<button class="book-toc-vocab-btn" data-book-vocab-vol="${esc(book.code)}" data-book-vocab-unit="${esc(item.vocab_unit_key)}" title="查看 ${esc(item.vocab_unit_key)} 关联词库">${item.linked_vocab_count}词</button>`
                 : ''}
@@ -1269,9 +1314,11 @@
             ${children.length && isExpanded ? `
               <div class="book-toc-children">
                 ${displayChildren.map((c) => {
-                  const cActive = activePages.some((p) => p >= c.start_file && p <= (c.end_file || c.start_file));
+                  const cActive = isDecoded && item.decoded_unit_id === state.activeDecodedUnitId
+                    ? state.activeDecodedSectionId === c.section_id
+                    : (!isDecoded && activePages.some((p) => p >= c.start_file && p <= (c.end_file || c.start_file)));
                   return `
-                    <button class="book-toc-child-btn ${cActive ? 'active' : ''}" data-btoc-jump="${c.start_file}">
+                    <button class="book-toc-child-btn ${cActive ? 'active' : ''}" data-btoc-jump="${c.start_file}" ${item.decoded_unit_id ? `data-btoc-du="${esc(item.decoded_unit_id)}" data-btoc-sec="${esc(c.section_id)}"` : ''}>
                       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.title)}</span>
                       <span class="book-toc-pg">${esc(c.page_label || '')}</span>
                     </button>`;
@@ -1294,16 +1341,29 @@
     const shell = document.getElementById('bookReaderView');
     if (!book || !shell) return;
 
+    const decodedUnits = book.decoded_units || [];
+    const hasDecoded = decodedUnits.length > 0;
+    if (state.bookReaderMode === 'decoded' && !hasDecoded) {
+      state.bookReaderMode = 'scan';
+    }
+    const isDecoded = state.bookReaderMode === 'decoded';
+
     const pagesToShow = state.bookViewMode === 'dual'
       ? (state.bookSpreads[state.bookSpreadIndex] || [1])
       : [state.bookSinglePage];
     const primaryPage = pagesToShow[0];
-    saveBookProgress(book.book_id, primaryPage);
+    if (!isDecoded) saveBookProgress(book.book_id, primaryPage);
+
+    const activeDuMeta = isDecoded
+      ? (decodedUnits.find((d) => d.unit_id === state.activeDecodedUnitId) || decodedUnits[0])
+      : null;
 
     const ctx = findBookTocContext(book, primaryPage);
-    const chapText = ctx.item
-      ? (ctx.item.code ? `${ctx.item.code} ${ctx.item.title}` : ctx.item.title) + (ctx.child ? ` · ${ctx.child.title}` : '')
-      : getBookPageLabel(book, primaryPage);
+    const chapText = isDecoded && activeDuMeta
+      ? `✨ ${activeDuMeta.code} ${activeDuMeta.title} (${activeDuMeta.printed_pages})`
+      : (ctx.item
+        ? (ctx.item.code ? `${ctx.item.code} ${ctx.item.title}` : ctx.item.title) + (ctx.child ? ` · ${ctx.child.title}` : '')
+        : getBookPageLabel(book, primaryPage));
 
     const labelRange = pagesToShow.length === 2
       ? `${getBookPageLabel(book, pagesToShow[0])} – ${getBookPageLabel(book, pagesToShow[1])}`
@@ -1316,13 +1376,15 @@
     const atStart = state.bookViewMode === 'dual' ? state.bookSpreadIndex <= 0 : state.bookSinglePage <= 1;
     const atEnd = state.bookViewMode === 'dual' ? state.bookSpreadIndex >= state.bookSpreads.length - 1 : state.bookSinglePage >= book.total_pages;
 
-    const unitVocabBtn = ctx.item && ctx.item.vocab_unit_key && ctx.item.linked_vocab_count
-      ? `<button class="btn btn-ok btn-sm" data-book-vocab-vol="${esc(book.code)}" data-book-vocab-unit="${esc(ctx.item.vocab_unit_key)}">📚 ${esc(ctx.item.code)} 词库 (${ctx.item.linked_vocab_count}词)</button>`
+    const unitVocabKey = isDecoded && activeDuMeta
+      ? `${book.code} ${activeDuMeta.code}`
+      : (ctx.item && ctx.item.vocab_unit_key ? ctx.item.vocab_unit_key : null);
+    const unitVocabBtn = unitVocabKey
+      ? `<button class="btn btn-ok btn-sm" data-book-vocab-vol="${esc(book.code)}" data-book-vocab-unit="${esc(unitVocabKey)}">📚 ${esc(isDecoded && activeDuMeta ? activeDuMeta.code : ctx.item.code)} 词库</button>`
       : (book.linked_vocab_count
         ? `<button class="btn btn-sm" data-book-vocab-vol="${esc(book.code)}">📚 本册词库 (${book.linked_vocab_count}词)</button>`
         : '');
 
-    // Build shell structure once per open, or update cleanly
     const needsShellInit = shell.dataset.bookId !== book.book_id;
     if (needsShellInit) {
       shell.dataset.bookId = book.book_id;
@@ -1346,18 +1408,24 @@
               <span id="bookReaderChapter" class="book-chapter-pill"></span>
             </div>
             <div class="book-reader-tb-right">
+              <div id="bookModeSwitch" class="seg-2 ${hasDecoded ? '' : 'hidden'}" style="width:196px;padding:2px;">
+                <button id="btnBookModeScan" style="padding:3px 7px;font-size:11.5px;">📖 原书画册</button>
+                <button id="btnBookModeDecoded" style="padding:3px 7px;font-size:11.5px;">✨ 解码重组</button>
+              </div>
               <span id="bookUnitVocabMount"></span>
-              <div class="seg-2" style="width:128px;padding:2px;">
-                <button id="btnBookDual" style="padding:3px 6px;font-size:11.5px;">双页对开</button>
-                <button id="btnBookSingle" style="padding:3px 6px;font-size:11.5px;">单页</button>
+              <div id="bookScanControls" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <div class="seg-2" style="width:128px;padding:2px;">
+                  <button id="btnBookDual" style="padding:3px 6px;font-size:11.5px;">双页对开</button>
+                  <button id="btnBookSingle" style="padding:3px 6px;font-size:11.5px;">单页</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button id="btnBookZoomOut" class="btn btn-sm" title="缩小">−</button>
+                  <button id="btnBookZoomReset" class="btn btn-sm mono" title="重置适配">适配</button>
+                  <button id="btnBookZoomIn" class="btn btn-sm" title="放大">+</button>
+                </div>
+                <input id="bookPageJumpInput" class="input book-page-jump" type="text" title="输入印刷页码(如 12 或 p.12)或文件页(#18)回车跳转" />
+                <button id="btnBookToggleThumbs" class="btn btn-sm">缩略图</button>
               </div>
-              <div style="display:flex;align-items:center;gap:4px;">
-                <button id="btnBookZoomOut" class="btn btn-sm" title="缩小">−</button>
-                <button id="btnBookZoomReset" class="btn btn-sm mono" title="重置适配">适配</button>
-                <button id="btnBookZoomIn" class="btn btn-sm" title="放大">+</button>
-              </div>
-              <input id="bookPageJumpInput" class="input book-page-jump" type="text" title="输入印刷页码(如 12 或 p.12)或文件页(#18)回车跳转" />
-              <button id="btnBookToggleThumbs" class="btn btn-sm">缩略图</button>
             </div>
           </div>
 
@@ -1365,13 +1433,14 @@
             <button id="btnStagePrev" class="book-stage-nav-btn prev" title="上一页 (←)">‹</button>
             <button id="btnStageNext" class="book-stage-nav-btn next" title="下一页 (→)">›</button>
             <div id="bookStageViewport" class="book-stage-viewport"></div>
+            <div id="bookDecodedStage" class="book-decoded-stage hidden"></div>
           </div>
 
           <div id="bookThumbStripWrap" class="book-thumb-strip-wrap hidden">
             <div id="bookThumbStrip" class="book-thumb-strip"></div>
           </div>
 
-          <div class="book-reader-foot">
+          <div id="bookReaderFoot" class="book-reader-foot">
             <span id="bookFootLeft"></span>
             <div style="display:flex;align-items:center;gap:8px;">
               <button id="btnBookPrev" class="btn btn-sm">← 上一页</button>
@@ -1384,11 +1453,34 @@
 
       document.getElementById('btnBookBackShelf').addEventListener('click', () => {
         state.bookActiveId = null;
+        state.bookReaderMode = 'scan';
         shell.dataset.bookId = '';
         renderBooksView();
       });
       document.getElementById('btnBookToggleToc').addEventListener('click', () => {
         state.bookShowToc = !state.bookShowToc;
+        renderBookReader();
+      });
+      document.getElementById('btnBookModeScan').addEventListener('click', () => {
+        state.bookReaderMode = 'scan';
+        renderBookReader();
+      });
+      document.getElementById('btnBookModeDecoded').addEventListener('click', () => {
+        const activeBook = getActiveBook();
+        if (!activeBook || !(activeBook.decoded_units || []).length) return;
+        const dus = activeBook.decoded_units;
+        const curPage = state.bookSinglePage || 1;
+        const matchedDu = dus.find((d) => d.file_pages && curPage >= d.file_pages[0] && curPage <= d.file_pages[1]) || dus[0];
+        state.bookReaderMode = 'decoded';
+        state.activeDecodedUnitId = matchedDu.unit_id;
+        state.bookExpandedSections[matchedDu.section_id] = true;
+        // Auto-match section from current page if inside unit
+        const curCtx = findBookTocContext(activeBook, curPage);
+        if (curCtx.item && curCtx.item.section_id === matchedDu.section_id && curCtx.child) {
+          state.activeDecodedSectionId = curCtx.child.section_id;
+        } else if (!state.activeDecodedSectionId) {
+          state.activeDecodedSectionId = '8a-u1-ur';
+        }
         renderBookReader();
       });
       document.getElementById('btnBookDual').addEventListener('click', () => {
@@ -1444,18 +1536,39 @@
       });
     }
 
-    // Update dynamic parts
+    // Update dynamic toolbar & visibility states
     document.getElementById('bookTocSidebar').classList.toggle('hidden', !state.bookShowToc);
     document.getElementById('btnBookToggleToc').classList.toggle('btn-primary', state.bookShowToc);
-    document.getElementById('btnBookToggleThumbs').classList.toggle('btn-primary', state.bookShowThumbs);
-    document.getElementById('btnBookDual').classList.toggle('active', state.bookViewMode === 'dual');
-    document.getElementById('btnBookSingle').classList.toggle('active', state.bookViewMode === 'single');
-    document.getElementById('btnBookZoomReset').textContent = state.bookZoom === 100 ? '适配' : `${state.bookZoom}%`;
+    document.getElementById('bookModeSwitch').classList.toggle('hidden', !hasDecoded);
+    document.getElementById('btnBookModeScan').classList.toggle('active', !isDecoded);
+    document.getElementById('btnBookModeDecoded').classList.toggle('active', isDecoded);
+    document.getElementById('bookScanControls').classList.toggle('hidden', isDecoded);
+
+    document.getElementById('btnStagePrev').classList.toggle('hidden', isDecoded);
+    document.getElementById('btnStageNext').classList.toggle('hidden', isDecoded);
+    document.getElementById('bookStageViewport').classList.toggle('hidden', isDecoded);
+    document.getElementById('bookDecodedStage').classList.toggle('hidden', !isDecoded);
+    document.getElementById('bookReaderFoot').classList.toggle('hidden', isDecoded);
+    document.getElementById('bookThumbStripWrap').classList.toggle('hidden', isDecoded || !state.bookShowThumbs);
 
     document.getElementById('bookReaderTitle').textContent = `${book.code} · ${book.grade}`;
     document.getElementById('bookReaderChapter').textContent = chapText;
     document.getElementById('bookUnitVocabMount').innerHTML = unitVocabBtn;
-    document.getElementById('bookTocProgress').textContent = `${primaryPage}/${book.total_pages} (${pct}%)`;
+    document.getElementById('bookTocProgress').textContent = isDecoded && activeDuMeta
+      ? `${activeDuMeta.code} · 6板块`
+      : `${primaryPage}/${book.total_pages} (${pct}%)`;
+    document.getElementById('bookTocTree').innerHTML = renderBookTocTree(book, pagesToShow);
+
+    if (isDecoded && activeDuMeta) {
+      loadAndRenderDecodedUnit(book, activeDuMeta);
+      return;
+    }
+
+    // Scan Mode updates
+    document.getElementById('btnBookToggleThumbs').classList.toggle('btn-primary', state.bookShowThumbs);
+    document.getElementById('btnBookDual').classList.toggle('active', state.bookViewMode === 'dual');
+    document.getElementById('btnBookSingle').classList.toggle('active', state.bookViewMode === 'single');
+    document.getElementById('btnBookZoomReset').textContent = state.bookZoom === 100 ? '适配' : `${state.bookZoom}%`;
     document.getElementById('bookFootLeft').textContent = `${chapText} · 支持键盘 ← / → 翻页 · 点击书页放大`;
     document.getElementById('bookFootCounter').textContent = `${labelRange} · ${fileRange}`;
 
@@ -1467,12 +1580,8 @@
     ['btnBookPrev', 'btnStagePrev'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = atStart; });
     ['btnBookNext', 'btnStageNext'].forEach((id) => { const el = document.getElementById(id); if (el) el.disabled = atEnd; });
 
-    document.getElementById('bookTocTree').innerHTML = renderBookTocTree(book, pagesToShow);
-
     // Thumbnail strip
-    const thumbWrap = document.getElementById('bookThumbStripWrap');
     const thumbStrip = document.getElementById('bookThumbStrip');
-    thumbWrap.classList.toggle('hidden', !state.bookShowThumbs);
     if (state.bookShowThumbs) {
       if (state.bookThumbsBuiltFor !== book.book_id) {
         const parts = [];
@@ -1500,7 +1609,7 @@
     // Render pages with crisp aspect-ratio fit inside viewport
     const paintSpread = () => {
       const viewport = document.getElementById('bookStageViewport');
-      if (!viewport) return;
+      if (!viewport || state.bookReaderMode === 'decoded') return;
       const availH = Math.max(260, viewport.clientHeight - 52);
       const availW = Math.max(260, viewport.clientWidth - 96);
       const ratio = 1093 / 1536;
@@ -1534,6 +1643,593 @@
       requestAnimationFrame(paintSpread);
     }
     preloadBookNeighbors(book, pagesToShow);
+  }
+
+  // ==================== DECODED TEXTBOOK UNIT ENGINE (单元原文解码重组 + 四库联动) ====================
+  function escapeRegExp(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function getUnitVocabMatcher(vocabUnitKey) {
+    if (!vocabUnitKey) return null;
+    if (state.unitVocabMatchers[vocabUnitKey]) return state.unitVocabMatchers[vocabUnitKey];
+
+    const words = getAllVocab().filter((w) => (w.units_clean || []).includes(vocabUnitKey));
+    if (!words.length) return null;
+
+    const formMap = new Map();
+    const forms = [];
+    const addForm = (surface, wordObj) => {
+      const k = surface.toLowerCase();
+      if (!k || k.length < 2 || formMap.has(k)) return;
+      formMap.set(k, wordObj);
+      forms.push(surface);
+    };
+
+    // Register phrases first so longest matches take priority
+    const sorted = [...words].sort((a, b) => (b.display_word || '').length - (a.display_word || '').length);
+    for (const w of sorted) {
+      const base = (w.display_word || w.lemma || '').trim();
+      if (!base) continue;
+      addForm(base, w);
+      if (base.includes(' ')) {
+        // Common phrase variants (e.g., silver screen without leading "the")
+        if (base.toLowerCase().startsWith('the ')) {
+          addForm(base.slice(4), w);
+        }
+        continue;
+      }
+      const lower = base.toLowerCase();
+      // Special playful textbook form
+      if (lower === 'superman') addForm('Su-perman', w);
+      if (lower === 'stick') {
+        addForm('sticks', w);
+        addForm('stuck', w);
+        addForm('sticking', w);
+      }
+      // Regular English inflections
+      addForm(`${base}s`, w);
+      if (/(s|x|z|ch|sh)$/i.test(base)) addForm(`${base}es`, w);
+      if (base.endsWith('y') && !/[aeiou]y$/i.test(base)) {
+        addForm(`${base.slice(0, -1)}ies`, w);
+        addForm(`${base.slice(0, -1)}ied`, w);
+      }
+      if (base.endsWith('e')) {
+        addForm(`${base}d`, w);
+        if (!base.endsWith('ee')) addForm(`${base.slice(0, -1)}ing`, w);
+      } else {
+        addForm(`${base}ed`, w);
+        addForm(`${base}ing`, w);
+      }
+    }
+
+    forms.sort((a, b) => b.length - a.length);
+    const regex = new RegExp(`\\b(${forms.map(escapeRegExp).join('|')})\\b`, 'gi');
+    const matcher = { regex, formMap, count: words.length };
+    state.unitVocabMatchers[vocabUnitKey] = matcher;
+    return matcher;
+  }
+
+  function highlightUnitText(rawText, vocabUnitKey) {
+    const str = String(rawText ?? '');
+    if (!state.unitOpts.highlightVocab || !vocabUnitKey) return esc(str);
+    const matcher = getUnitVocabMatcher(vocabUnitKey);
+    if (!matcher) return esc(str);
+
+    matcher.regex.lastIndex = 0;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = matcher.regex.exec(str)) !== null) {
+      if (m.index > last) out += esc(str.slice(last, m.index));
+      const matched = m[0];
+      const w = matcher.formMap.get(matched.toLowerCase());
+      if (w) {
+        const tip = `${w.display_word} ${w.phonetic_uk || ''} · ${w.primary_meaning_zh || ''}（点击查看词库详情）`;
+        out += `<span class="u-vocab-hit" data-open-word="${esc(w.word_id)}" title="${esc(tip)}">${esc(matched)}</span>`;
+      } else {
+        out += esc(matched);
+      }
+      last = m.index + matched.length;
+    }
+    if (last < str.length) out += esc(str.slice(last));
+    return out;
+  }
+
+  async function loadAndRenderDecodedUnit(book, duMeta) {
+    const stage = document.getElementById('bookDecodedStage');
+    if (!stage || !duMeta) return;
+
+    const unitId = duMeta.unit_id;
+    if (!state.unitCache[unitId]) {
+      stage.innerHTML = `<div style="padding:48px;text-align:center;color:var(--muted-foreground);font-size:13px;">正在加载 ${esc(duMeta.code)} 解码重组数据...</div>`;
+      try {
+        const data = await fetch(duMeta.url).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+        state.unitCache[unitId] = data;
+      } catch (err) {
+        stage.innerHTML = `<div style="padding:48px;text-align:center;color:var(--danger);font-size:13px;">解码单元加载失败：${esc(err.message)}</div>`;
+        return;
+      }
+    }
+
+    if (state.bookReaderMode !== 'decoded' || state.activeDecodedUnitId !== unitId) return;
+    renderDecodedUnitStage(book, state.unitCache[unitId]);
+  }
+
+  function renderUnitFigure(blk) {
+    if (!blk.figure) return '';
+    return `
+      <figure class="unit-figure-frame">
+        <img src="${esc(blk.figure)}" alt="${esc(blk.figure_caption || '原书插图')}" data-book-lightbox="${esc(blk.figure)}" loading="lazy" />
+        <figcaption>
+          <span>🖼️ ${esc(blk.figure_caption || '原书配图（点击放大）')}</span>
+          <span class="mono" style="font-size:10.5px;">点击高清放大</span>
+        </figcaption>
+      </figure>`;
+  }
+
+  function renderUnitBlock(blk, unit, notesByNo) {
+    const vk = unit.vocab_unit_key;
+    const opts = state.unitOpts;
+    const pageBtn = blk.file_page
+      ? `<button class="unit-page-jump-btn" data-jump-scan-page="${blk.file_page}" title="切换至原书扫描页 ${esc(blk.printed_page || '')}">📖 原书 ${esc(blk.printed_page || `#${blk.file_page}`)}</button>`
+      : '';
+
+    const answerHtml = opts.showAnswers && blk.answers && blk.answers.length
+      ? `
+        <div class="unit-answer-box">
+          <strong>✅ 参考答案 / 教学提示：</strong>
+          <div style="margin-top:4px;display:flex;flex-direction:column;gap:3px;">
+            ${blk.answers.map((a) => `<div>${esc(a)}</div>`).join('')}
+          </div>
+        </div>`
+      : '';
+
+    const tipHtml = blk.learning_tip
+      ? `<div class="unit-tip-box"><strong>💡 Learning to learn：</strong>${esc(blk.learning_tip)}</div>`
+      : '';
+
+    if (blk.type === 'opener') {
+      return `
+        <article class="unit-block-card">
+          <div class="unit-block-head">
+            <div class="unit-block-head-main">
+              <div class="unit-block-eyebrow">
+                <span class="unit-act-badge">Unit Opener</span>
+                <span class="tag-chip muted">${esc(blk.unit_label || unit.title)}</span>
+              </div>
+              <div class="unit-block-instr">单元主题导语与核心学习目标</div>
+            </div>
+            ${pageBtn}
+          </div>
+          <div class="unit-block-body">
+            ${renderUnitFigure(blk)}
+            <div class="unit-opener-quote">
+              <div class="u-en">${highlightUnitText(blk.intro_en, vk)}</div>
+              ${opts.bilingual && blk.intro_zh ? `<div class="u-zh">${esc(blk.intro_zh)}</div>` : ''}
+            </div>
+            ${blk.goals && blk.goals.length ? `
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--muted-foreground);margin-bottom:6px;">🎯 ${esc(blk.goals_lead || 'By the end of this unit, you will be able to:')}</div>
+                <ul class="unit-goals-list">
+                  ${blk.goals.map((g, i) => `
+                    <li>
+                      <div><strong class="mono" style="color:var(--primary);margin-right:6px;">${i + 1}.</strong>${highlightUnitText(g.en, vk)}</div>
+                      ${opts.bilingual && g.zh ? `<div style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">${esc(g.zh)}</div>` : ''}
+                    </li>`).join('')}
+                </ul>
+              </div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    if (blk.type === 'passage') {
+      const parasHtml = (blk.paragraphs || []).map((p) => {
+        const sents = p.sentences || [];
+        const paraNoteIds = [];
+        sents.forEach((s) => (s.note_ids || []).forEach((id) => { if (!paraNoteIds.includes(id)) paraNoteIds.push(id); }));
+
+        const bodyHtml = opts.bilingual
+          ? sents.map((s) => {
+              const hasGram = opts.highlightGrammar && s.grammar_id;
+              const gramPill = hasGram
+                ? `<button class="u-gram-pill" data-jump-grammar="${esc(s.grammar_id)}" title="跳转至语法库查看完整规则与易错点">📐 ${esc(s.grammar_tag || '语法锚点')} →</button>`
+                : '';
+              const noteSups = opts.showNotes && (s.note_ids || []).length
+                ? s.note_ids.map((nid) => `<span class="u-note-sup" title="对应官方 Language notes 注释 #${nid}">注${nid}</span>`).join('')
+                : '';
+              return `
+                <div class="u-sent-pair ${hasGram ? 'is-gram' : ''}">
+                  <div class="u-sent-en">${highlightUnitText(s.en, vk)}${noteSups}${gramPill}</div>
+                  ${s.zh ? `<div class="u-sent-zh">${esc(s.zh)}</div>` : ''}
+                </div>`;
+            }).join('')
+          : `<div class="u-para-flow">${sents.map((s) => {
+              const hasGram = opts.highlightGrammar && s.grammar_id;
+              const gramPill = hasGram
+                ? `<button class="u-gram-pill" data-jump-grammar="${esc(s.grammar_id)}">📐 ${esc(s.grammar_tag || '语法')} →</button>`
+                : '';
+              const noteSups = opts.showNotes && (s.note_ids || []).length
+                ? s.note_ids.map((nid) => `<span class="u-note-sup">注${nid}</span>`).join('')
+                : '';
+              const chunk = `${highlightUnitText(s.en, vk)}${noteSups}${gramPill}`;
+              return hasGram ? `<span style="background:rgba(37,99,235,0.08);border-radius:4px;padding:1px 3px;">${chunk}</span>` : chunk;
+            }).join(' ')}</div>`;
+
+        const notesCard = opts.showNotes && paraNoteIds.length
+          ? `
+            <div class="u-inline-notes">
+              ${paraNoteIds.map((nid) => {
+                const nt = notesByNo[nid];
+                if (!nt) return '';
+                return `
+                  <div class="u-inline-note-item">
+                    <div class="u-inline-note-head">
+                      <span style="font-weight:700;color:var(--warning);">📌 官方注释 #${nt.note_no} · <span class="mono" style="font-weight:500;">${esc(nt.quote_en)}</span></span>
+                      ${nt.file_page ? `<button class="unit-page-jump-btn" data-jump-scan-page="${nt.file_page}">原书注释 ${esc(nt.printed_page)}</button>` : ''}
+                    </div>
+                    <div>${esc(nt.explanation)}</div>
+                  </div>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="u-para">
+            <span class="u-para-num">¶${p.num}</span>
+            <div class="u-para-body">
+              ${bodyHtml}
+              ${notesCard}
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <article class="unit-block-card">
+          <div class="unit-block-head">
+            <div class="unit-block-head-main">
+              <div class="unit-block-eyebrow">
+                <span class="unit-act-badge passage">精读课文 · Reading Passage</span>
+                <span class="tag-chip muted mono">${esc(blk.printed_page || '')}</span>
+                <span class="tag-chip info">${(blk.paragraphs || []).length} 段原文</span>
+              </div>
+              <div class="unit-block-instr">点击蓝色虚线高亮词直查规范词库 · 点击语法标签直跳语法库 #47</div>
+            </div>
+            ${pageBtn}
+          </div>
+          <div class="unit-block-body">
+            <div class="unit-passage-title-bar">
+              <h3 class="unit-passage-title">${highlightUnitText(blk.title, vk)}</h3>
+              ${opts.bilingual && blk.title_zh ? `<div class="unit-passage-title-zh">${esc(blk.title_zh)}</div>` : ''}
+            </div>
+            ${renderUnitFigure(blk)}
+            <div>${parasHtml}</div>
+          </div>
+        </article>`;
+    }
+
+    if (blk.type === 'callout') {
+      const pb = blk.phonetics_box;
+      return `
+        <article class="unit-block-card">
+          <div class="unit-block-head">
+            <div class="unit-block-head-main">
+              <div class="unit-block-eyebrow">
+                <span class="unit-act-badge callout">${esc(blk.title || 'DID YOU KNOW?')}</span>
+                <span class="tag-chip muted">文化背景与语音</span>
+              </div>
+            </div>
+            ${pageBtn}
+          </div>
+          <div class="unit-block-body">
+            ${renderUnitFigure(blk)}
+            <div class="unit-opener-quote">
+              <div class="u-en">${highlightUnitText(blk.text_en, vk)}</div>
+              ${opts.bilingual && blk.text_zh ? `<div class="u-zh">${esc(blk.text_zh)}</div>` : ''}
+            </div>
+            ${pb ? `
+              <div class="unit-phonetics-box">
+                <div style="font-size:12.5px;font-weight:700;color:var(--foreground);">🔊 ${esc(pb.title)}</div>
+                <div class="unit-phonetics-rows">
+                  ${(pb.rows || []).map((r) => `
+                    <div class="unit-phonetics-row">
+                      <span class="unit-ipa-pill">${esc(r.ipa)}</span>
+                      <span style="font-family:var(--font-serif);font-size:14px;">${esc(r.words)}</span>
+                    </div>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    if (blk.type === 'outline') {
+      return `
+        <article class="unit-block-card">
+          <div class="unit-block-head">
+            <div class="unit-block-head-main">
+              <div class="unit-block-eyebrow">
+                <span class="unit-act-badge">Activity ${esc(blk.activity_no || '')} · 思维导图 / 输出框架</span>
+              </div>
+              <div class="unit-block-instr">${highlightUnitText(blk.instruction, vk)}</div>
+              ${opts.bilingual && blk.instruction_zh ? `<div class="unit-block-instr-zh">${esc(blk.instruction_zh)}</div>` : ''}
+            </div>
+            ${pageBtn}
+          </div>
+          <div class="unit-block-body">
+            ${blk.center ? `<div class="unit-outline-center">${esc(blk.center)}</div>` : ''}
+            ${blk.branches && blk.branches.length ? `
+              <div class="unit-outline-grid">
+                ${blk.branches.map((br) => `
+                  <div class="unit-outline-branch">
+                    <div class="unit-outline-branch-lbl">${esc(br.label)}</div>
+                    ${br.zh ? `<div class="unit-outline-branch-zh">${esc(br.zh)}</div>` : ''}
+                    ${br.hint ? `<div class="unit-outline-branch-hint">${esc(br.hint)}</div>` : ''}
+                  </div>`).join('')}
+              </div>` : ''}
+            ${blk.useful_expressions && blk.useful_expressions.length ? `
+              <div class="unit-useful-box">
+                <div style="font-size:12px;font-weight:700;color:var(--primary);">💬 Useful expressions</div>
+                <div class="unit-useful-chips">
+                  ${blk.useful_expressions.map((ue) => `<span class="unit-useful-chip">${esc(ue)}</span>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>
+        </article>`;
+    }
+
+    // Default: task (qa, choice, fill_notes, write_sentences, cloze, timeline)
+    const gramBtn = blk.grammar_ref_id
+      ? `<button class="u-gram-pill" data-jump-grammar="${esc(blk.grammar_ref_id)}">📐 查看语法库完整精讲 →</button>`
+      : '';
+
+    return `
+      <article class="unit-block-card">
+        <div class="unit-block-head">
+          <div class="unit-block-head-main">
+            <div class="unit-block-eyebrow">
+              <span class="unit-act-badge">${blk.activity_no === 'Reflection' ? 'Reflection · 单元复盘' : `Activity ${esc(blk.activity_no || '')}`}</span>
+              ${gramBtn}
+            </div>
+            <div class="unit-block-instr">${highlightUnitText(blk.instruction, vk)}</div>
+            ${opts.bilingual && blk.instruction_zh ? `<div class="unit-block-instr-zh">${esc(blk.instruction_zh)}</div>` : ''}
+          </div>
+          ${pageBtn}
+        </div>
+        <div class="unit-block-body">
+          ${renderUnitFigure(blk)}
+          ${blk.word_bank && blk.word_bank.length ? `
+            <div class="unit-wordbank">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted-foreground);margin-right:4px;">Word Bank:</span>
+              ${blk.word_bank.map((wb) => `<span class="unit-wordbank-chip">${highlightUnitText(wb, vk)}</span>`).join('')}
+            </div>` : ''}
+          ${blk.items && blk.items.length ? `
+            <div class="unit-task-items">
+              ${blk.items.map((it) => `
+                <div class="unit-task-item">
+                  <span class="unit-item-no">${esc(it.num || '•')}</span>
+                  <div style="flex:1;min-width:0;">
+                    <div class="unit-item-en">${highlightUnitText(it.en, vk)}</div>
+                    ${opts.bilingual && it.zh ? `<div class="unit-item-zh">${esc(it.zh)}</div>` : ''}
+                  </div>
+                </div>`).join('')}
+            </div>` : ''}
+          ${blk.options && blk.options.length ? `
+            <div class="unit-options-list">
+              ${blk.options.map((op) => `
+                <div class="unit-option-row">
+                  <span class="unit-option-lbl">${esc(op.label)}.</span>
+                  <span>${highlightUnitText(op.text, vk)}</span>
+                </div>`).join('')}
+            </div>` : ''}
+          ${blk.groups && blk.groups.length ? `
+            <div class="unit-fill-grid">
+              ${blk.groups.map((grp) => `
+                <div class="unit-fill-group">
+                  <div class="unit-fill-group-title">${esc(grp.stage)}</div>
+                  <ul class="unit-fill-lines">
+                    ${(grp.lines || []).map((ln) => `<li>${highlightUnitText(ln, vk)}</li>`).join('')}
+                  </ul>
+                </div>`).join('')}
+            </div>` : ''}
+          ${blk.cloze_text ? `
+            <div>
+              <div class="unit-cloze-box">${highlightUnitText(blk.cloze_text, vk)}</div>
+              ${opts.bilingual && blk.cloze_zh ? `<div style="margin-top:8px;font-size:12.5px;color:var(--muted-foreground);line-height:1.65;padding:0 4px;">${esc(blk.cloze_zh)}</div>` : ''}
+            </div>` : ''}
+          ${blk.timeline && blk.timeline.length ? `
+            <div class="unit-timeline">
+              ${blk.timeline.map((row) => `
+                <div class="unit-tl-row">
+                  <span class="unit-tl-year">${esc(row.year)}</span>
+                  <div class="unit-tl-text">${highlightUnitText(row.text, vk)}</div>
+                </div>`).join('')}
+            </div>` : ''}
+          ${tipHtml}
+          ${answerHtml}
+        </div>
+      </article>`;
+  }
+
+  function renderDecodedUnitStage(book, unit) {
+    const stage = document.getElementById('bookDecodedStage');
+    if (!stage || !unit) return;
+
+    const sections = unit.sections || [];
+    if (!sections.length) return;
+
+    let activeSec = sections.find((s) => s.section_id === state.activeDecodedSectionId);
+    if (!activeSec) {
+      activeSec = sections[1] || sections[0];
+      state.activeDecodedSectionId = activeSec.section_id;
+    }
+    const secIdx = sections.findIndex((s) => s.section_id === activeSec.section_id);
+    const prevSec = secIdx > 0 ? sections[secIdx - 1] : null;
+    const nextSec = secIdx < sections.length - 1 ? sections[secIdx + 1] : null;
+
+    const notesByNo = {};
+    (unit.language_notes || []).forEach((n) => { notesByNo[n.note_no] = n; });
+
+    const vocabMatcher = getUnitVocabMatcher(unit.vocab_unit_key);
+    const vocabCount = vocabMatcher ? vocabMatcher.count : 0;
+    const opts = state.unitOpts;
+
+    const shortTitles = {
+      '8a-u1-so': '1. Starting out',
+      '8a-u1-ur': '2. A red, red rose',
+      '8a-u1-ug': '3. Grammar',
+      '8a-u1-dl': '4. Developing ideas',
+      '8a-u1-dr': '5. Impossible → I\'m possible',
+      '8a-u1-pr': '6. Presenting & Reflection',
+    };
+
+    stage.innerHTML = `
+      <div class="unit-prep-bar">
+        <div class="unit-prep-top">
+          <div class="unit-toggles">
+            <button class="unit-toggle-pill ${opts.bilingual ? 'active' : ''}" data-uopt="bilingual">🌐 中英双语</button>
+            <button class="unit-toggle-pill ${opts.highlightVocab ? 'active' : ''}" data-uopt="highlightVocab">📚 高亮本单元 ${vocabCount} 词</button>
+            <button class="unit-toggle-pill ${opts.highlightGrammar ? 'active' : ''}" data-uopt="highlightGrammar">📐 高亮现在完成时</button>
+            <button class="unit-toggle-pill ${opts.showNotes ? 'active' : ''}" data-uopt="showNotes">📌 课文注释 (${(unit.language_notes || []).length})</button>
+            <button class="unit-toggle-pill ${opts.showAnswers ? 'active' : ''}" data-uopt="showAnswers">✅ 参考答案</button>
+          </div>
+          <div class="unit-export-actions">
+            <button class="btn btn-sm" data-uexport="copy_en" title="复制当前板块纯英文原文与题干">📋 复制英文</button>
+            <button class="btn btn-sm" data-uexport="md" title="导出完整 Unit 1 备课讲义 Markdown">📝 导出 MD</button>
+            <a class="btn btn-sm" href="./data/db/units/${esc(unit.unit_id)}.json" download>⬇️ JSON</a>
+          </div>
+        </div>
+        <div class="unit-sec-nav">
+          ${sections.map((s, i) => `
+            <button class="unit-sec-tab ${s.section_id === activeSec.section_id ? 'active' : ''}" data-usec="${esc(s.section_id)}">
+              <span>${esc(shortTitles[s.section_id] || `${i + 1}. ${s.title}`)}</span>
+              <span class="sec-pg">${esc(s.printed_pages)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="unit-content-inner">
+        <div class="unit-section-banner">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="tag-chip info">${esc(activeSec.badge || unit.code)}</span>
+              <span class="tag-chip muted mono">${esc(activeSec.printed_pages)}</span>
+              ${(unit.grammar_ids || []).length ? `<button class="u-gram-pill" style="margin-left:0;" data-jump-grammar="${esc(unit.grammar_ids[0])}">📐 单元语法：现在完成时 (1) →</button>` : ''}
+            </div>
+            <h2>${esc(activeSec.title)}</h2>
+            ${activeSec.subtitle ? `<div class="u-sub">${esc(activeSec.subtitle)}</div>` : ''}
+          </div>
+          <button class="btn btn-sm" data-jump-scan-page="${activeSec.start_file}">📖 对照原书画册 (${esc(activeSec.printed_pages)})</button>
+        </div>
+
+        ${(activeSec.blocks || []).map((blk) => renderUnitBlock(blk, unit, notesByNo)).join('')}
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;">
+          ${prevSec
+            ? `<button class="btn btn-sm" data-usec="${esc(prevSec.section_id)}">← 上一板块：${esc(shortTitles[prevSec.section_id] || prevSec.title)}</button>`
+            : '<span></span>'}
+          ${nextSec
+            ? `<button class="btn btn-primary btn-sm" data-usec="${esc(nextSec.section_id)}">下一板块：${esc(shortTitles[nextSec.section_id] || nextSec.title)} →</button>`
+            : `<button class="btn btn-sm" data-jump-scan-page="${unit.file_pages ? unit.file_pages[0] : 7}">📖 回到原书 Unit 1 首页</button>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function extractSectionEnglishText(sec) {
+    const lines = [`=== ${sec.title} (${sec.printed_pages}) ===`];
+    for (const blk of sec.blocks || []) {
+      if (blk.type === 'opener') {
+        if (blk.intro_en) lines.push('', blk.intro_en);
+        if (blk.goals) lines.push('', blk.goals_lead || 'Goals:', ...blk.goals.map((g, i) => `${i + 1}. ${g.en}`));
+      } else if (blk.type === 'passage') {
+        lines.push('', `# ${blk.title}`);
+        for (const p of blk.paragraphs || []) {
+          lines.push((p.sentences || []).map((s) => s.en).join(' '));
+        }
+      } else if (blk.type === 'callout') {
+        lines.push('', `[${blk.title}]`, blk.text_en || '');
+      } else {
+        if (blk.instruction) lines.push('', `[Activity ${blk.activity_no || ''}] ${blk.instruction}`);
+        if (blk.word_bank) lines.push('Word Bank: ' + blk.word_bank.join(' | '));
+        if (blk.items) blk.items.forEach((it) => lines.push(`${it.num}. ${it.en}`));
+        if (blk.options) blk.options.forEach((op) => lines.push(`${op.label}. ${op.text}`));
+        if (blk.groups) blk.groups.forEach((g) => { lines.push(g.stage); (g.lines || []).forEach((l) => lines.push(`- ${l}`)); });
+        if (blk.cloze_text) lines.push(blk.cloze_text);
+        if (blk.timeline) blk.timeline.forEach((t) => lines.push(`${t.year}: ${t.text}`));
+        if (blk.useful_expressions) lines.push('Useful expressions: ' + blk.useful_expressions.join(' / '));
+      }
+    }
+    return lines.join('\n').trim();
+  }
+
+  function exportDecodedUnitMarkdown(unit) {
+    const out = [
+      `# ${unit.code} · ${unit.title} (${unit.printed_pages})`,
+      `> ${unit.subtitle || ''} · 关联词库：${unit.vocab_unit_key || ''} · 语法锚点：${(unit.grammar_ids || []).join(', ')}`,
+      '',
+    ];
+    for (const sec of unit.sections || []) {
+      out.push(`## ${sec.badge || ''} ${sec.title} (${sec.printed_pages})`, '');
+      for (const blk of sec.blocks || []) {
+        if (blk.type === 'opener') {
+          out.push(`> ${blk.intro_en}`, `> ${blk.intro_zh || ''}`, '');
+          if (blk.goals) {
+            out.push(`**${blk.goals_lead || 'Learning goals'}**`);
+            blk.goals.forEach((g, i) => out.push(`${i + 1}. ${g.en}（${g.zh || ''}）`));
+            out.push('');
+          }
+        } else if (blk.type === 'passage') {
+          out.push(`### ${blk.title}（${blk.title_zh || ''}）`, '');
+          for (const p of blk.paragraphs || []) {
+            out.push(`**¶${p.num}** ` + (p.sentences || []).map((s) => s.en).join(' '));
+            out.push('> ' + (p.sentences || []).map((s) => s.zh).join(''));
+            out.push('');
+          }
+        } else if (blk.type === 'callout') {
+          out.push(`### ${blk.title}`, blk.text_en || '', `> ${blk.text_zh || ''}`, '');
+        } else {
+          out.push(`### Activity ${blk.activity_no || ''} (${blk.printed_page || ''})`, blk.instruction || '');
+          if (blk.instruction_zh) out.push(`> ${blk.instruction_zh}`);
+          if (blk.word_bank) out.push('**Word Bank**: ' + blk.word_bank.join(', '));
+          if (blk.items) blk.items.forEach((it) => out.push(`- ${it.num}. ${it.en}${it.zh ? `（${it.zh}）` : ''}`));
+          if (blk.options) blk.options.forEach((op) => out.push(`- ${op.label}. ${op.text}`));
+          if (blk.groups) blk.groups.forEach((g) => { out.push(`**${g.stage}**`); (g.lines || []).forEach((l) => out.push(`- ${l}`)); });
+          if (blk.cloze_text) out.push('', blk.cloze_text);
+          if (blk.timeline) blk.timeline.forEach((t) => out.push(`- **${t.year}**: ${t.text}`));
+          if (blk.branches) blk.branches.forEach((b) => out.push(`- **${b.label}** (${b.zh || ''}): ${b.hint || ''}`));
+          if (blk.useful_expressions) out.push('**Useful expressions**: ' + blk.useful_expressions.join(' | '));
+          if (blk.answers && blk.answers.length) out.push('', '**参考答案**：', ...blk.answers.map((a) => `- ${a}`));
+          out.push('');
+        }
+      }
+    }
+    if ((unit.language_notes || []).length) {
+      out.push('## Language notes（原书官方课文注释 p.105–107）', '');
+      unit.language_notes.forEach((n) => {
+        out.push(`- **#${n.note_no} (${n.printed_page})** *${n.quote_en}* — ${n.quote_zh}\n  ${n.explanation}`);
+      });
+    }
+    downloadBlob(out.join('\n'), `${unit.unit_id}-decoded.md`, 'text/markdown;charset=utf-8');
+    showToast(`已导出 ${unit.code} 完整备课讲义 Markdown`);
+  }
+
+  function jumpToGrammarFromUnit(grammarId) {
+    if (!grammarId) return;
+    state.grammarNode = 'all';
+    state.grammarSearch = '';
+    const searchEl = document.getElementById('grammarSearch');
+    if (searchEl) searchEl.value = '';
+    state.grammarSelectedId = grammarId;
+    state.grammarExpandedIds.add(grammarId);
+    switchView('grammar');
+    requestAnimationFrame(() => {
+      const targetRow = document.querySelector(`[data-gtoggle="${grammarId}"]`);
+      if (targetRow) targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    showToast('已跳转至语法库对应知识点并展开详情');
   }
 
   // ==================== VIEW 3: 中考语法库 (60条课标骨架 + 8-A原书精提取 + 备课精修) ====================
@@ -2524,11 +3220,12 @@
           </div>
 
           <div class="ops-card">
-            <h3>4. 导出书库结构化目录与页码索引（books.json）</h3>
-            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节与 ${bSum.total_pages_indexed} 页索引，关联规范词库与语法库），后续新书目按 <code>book.schema.json</code> 注册即可无缝扩展。</p>
+            <h3>4. 导出书库结构化目录、页码索引与解码单元（books.json / units）</h3>
+            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节、${bSum.total_pages_indexed} 页索引及 <strong>${bSum.decoded_units_total || 0} 个完整解码重组单元</strong>），后续新书目与新单元按 <code>book.schema.json</code> / <code>book-unit.schema.json</code> 即可无缝扩展。</p>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <a class="btn btn-primary" href="./data/db/books.json" download>下载书库 JSON (books.json)</a>
-              <a class="btn" href="./schema/book.schema.json" download>下载书库 Schema 契约</a>
+              <a class="btn btn-ok" href="./data/db/units/fltrp-8a-u1.json" download>下载 8-A Unit 1 解码 JSON</a>
+              <a class="btn" href="./schema/book-unit.schema.json" download>下载解码单元 Schema</a>
             </div>
           </div>
         </div>`;
@@ -2543,8 +3240,8 @@
         <div class="ops-inner">
           <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h3>SQLite 单文件关系数据库（题型 + 书库 + 语法库 + 词库 + 二期真题预留表）</h3>
-              <p>含 10 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / books / book_sections / book_pages / <strong>grammar_points / grammar_textbook_links</strong>）+ 3 张二期预留表</p>
+              <h3>SQLite 单文件关系数据库（题型 + 书库 + 解码单元 + 语法库 + 词库 + 二期真题预留表）</h3>
+              <p>含 12 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / books / book_sections / book_pages / <strong>unit_passages / unit_blocks</strong> / grammar_points / grammar_textbook_links）+ 3 张二期预留表</p>
             </div>
             <a class="btn btn-primary" href="./data/db/zhongkao_resources.sqlite" download>下载 zhongkao_resources.sqlite</a>
           </div>
@@ -2552,6 +3249,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <h3>JSON Schema 契约协议</h3>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="unit-pill ${state.activeSchema === 'book-unit.schema.json' ? 'active' : ''}" data-schema="book-unit.schema.json">book-unit (解码单元)</button>
                 <button class="unit-pill ${state.activeSchema === 'grammar.schema.json' ? 'active' : ''}" data-schema="grammar.schema.json">grammar (语法库)</button>
                 <button class="unit-pill ${state.activeSchema === 'book.schema.json' ? 'active' : ''}" data-schema="book.schema.json">book (书库)</button>
                 <button class="unit-pill ${state.activeSchema === 'vocab-canonical.schema.json' ? 'active' : ''}" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
@@ -2744,6 +3442,11 @@
         return;
       }
       // Books Shelf & Reader delegated clicks
+      const odb = e.target.closest('[data-open-decoded-book]');
+      if (odb) {
+        openBookDecodedUnit(odb.dataset.openDecodedBook, odb.dataset.openDecodedUnit);
+        return;
+      }
       const ob = e.target.closest('[data-open-book]');
       if (ob) {
         openBookReader(ob.dataset.openBook, Number(ob.dataset.startPage || 1));
@@ -2767,6 +3470,15 @@
         jumpToVocabFromBook(bvv.dataset.bookVocabVol, bvv.dataset.bookVocabUnit || 'all');
         return;
       }
+      const tod = e.target.closest('[data-toc-open-decoded]');
+      if (tod) {
+        e.stopPropagation();
+        state.bookReaderMode = 'decoded';
+        state.activeDecodedUnitId = tod.dataset.tocOpenDecoded;
+        if (!state.activeDecodedSectionId) state.activeDecodedSectionId = '8a-u1-ur';
+        renderBookReader();
+        return;
+      }
       const btog = e.target.closest('[data-btoc-toggle]');
       if (btog) {
         e.stopPropagation();
@@ -2777,7 +3489,68 @@
       }
       const bjump = e.target.closest('[data-btoc-jump]');
       if (bjump) {
-        jumpToBookFilePage(Number(bjump.dataset.btocJump), true);
+        const duId = bjump.dataset.btocDu;
+        const secId = bjump.dataset.btocSec;
+        if (state.bookReaderMode === 'decoded' && duId && duId === state.activeDecodedUnitId) {
+          if (secId) {
+            state.activeDecodedSectionId = secId;
+          }
+          renderBookReader();
+          const decStage = document.getElementById('bookDecodedStage');
+          if (decStage) decStage.scrollTop = 0;
+        } else {
+          state.bookReaderMode = 'scan';
+          jumpToBookFilePage(Number(bjump.dataset.btocJump), true);
+        }
+        return;
+      }
+      const usec = e.target.closest('[data-usec]');
+      if (usec) {
+        state.activeDecodedSectionId = usec.dataset.usec;
+        renderBookReader();
+        const decStage = document.getElementById('bookDecodedStage');
+        if (decStage) decStage.scrollTop = 0;
+        return;
+      }
+      const uopt = e.target.closest('[data-uopt]');
+      if (uopt) {
+        const k = uopt.dataset.uopt;
+        if (Object.prototype.hasOwnProperty.call(state.unitOpts, k)) {
+          state.unitOpts[k] = !state.unitOpts[k];
+          const activeBook = getActiveBook();
+          const unit = state.unitCache[state.activeDecodedUnitId];
+          if (activeBook && unit) renderDecodedUnitStage(activeBook, unit);
+        }
+        return;
+      }
+      const uexp = e.target.closest('[data-uexport]');
+      if (uexp) {
+        const unit = state.unitCache[state.activeDecodedUnitId];
+        if (!unit) return;
+        const kind = uexp.dataset.uexport;
+        if (kind === 'copy_en') {
+          const sec = (unit.sections || []).find((s) => s.section_id === state.activeDecodedSectionId) || (unit.sections || [])[0];
+          const txt = sec ? extractSectionEnglishText(sec) : '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('已复制当前板块纯英文文本')).catch(() => showToast('复制失败，请使用导出 MD'));
+          } else {
+            showToast('当前环境不支持剪贴板直写，请使用导出 MD');
+          }
+        } else if (kind === 'md') {
+          exportDecodedUnitMarkdown(unit);
+        }
+        return;
+      }
+      const jsp = e.target.closest('[data-jump-scan-page]');
+      if (jsp) {
+        state.bookReaderMode = 'scan';
+        jumpToBookFilePage(Number(jsp.dataset.jumpScanPage), true);
+        return;
+      }
+      const jgr = e.target.closest('[data-jump-grammar]');
+      if (jgr) {
+        e.stopPropagation();
+        jumpToGrammarFromUnit(jgr.dataset.jumpGrammar);
         return;
       }
       const bth = e.target.closest('[data-bthumb]');

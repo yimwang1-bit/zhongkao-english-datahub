@@ -36,6 +36,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grammar_part1 import GRAMMAR_PART1
 from grammar_part2 import GRAMMAR_PART2
+from unit_fltrp_8a_u1 import UNIT_FLTRP_8A_U1
+
+DECODED_UNITS: list[dict] = [UNIT_FLTRP_8A_U1]
 
 REPO_ROOT = Path("/home/antigravity/yimwang1-bit/zhongkao-english-datahub")
 SOURCE_HUB = Path("/home/antigravity/yimwang1-bit/zhongkao-english-hub")
@@ -1305,6 +1308,33 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
         for u in w.get("units_clean") or []:
             unit_counts[u] += 1
 
+    # Pre-index decoded units by (book_id, section_id) and by book_id
+    decoded_by_sec: dict[tuple[str, str], dict] = {}
+    decoded_by_book: dict[str, list[dict]] = defaultdict(list)
+    for du in DECODED_UNITS:
+        du_url = f"./data/db/units/{du['unit_id']}.json"
+        sections_list = du.get("sections") or []
+        block_count = sum(len(s.get("blocks") or []) for s in sections_list)
+        passage_count = sum(
+            1 for s in sections_list for blk in (s.get("blocks") or []) if blk.get("type") == "passage"
+        )
+        du_summary = {
+            "unit_id": du["unit_id"],
+            "section_id": du["section_id"],
+            "code": du["code"],
+            "title": du["title"],
+            "subtitle": du.get("subtitle", ""),
+            "printed_pages": du.get("printed_pages", ""),
+            "file_pages": du.get("file_pages", []),
+            "section_count": len(sections_list),
+            "block_count": block_count,
+            "passage_count": passage_count,
+            "note_count": len(du.get("language_notes") or []),
+            "url": du_url,
+        }
+        decoded_by_sec[(du["book_id"], du["section_id"])] = du_summary
+        decoded_by_book[du["book_id"]].append(du_summary)
+
     normalized_books: list[dict] = []
     flat_sections: list[dict] = []
     flat_pages: list[dict] = []
@@ -1421,6 +1451,7 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
                     for fp in range(c_start, c_end + 1):
                         page_to_section[fp] = ch["id"]
 
+                du_match = decoded_by_sec.get((book_id, sec_id))
                 items_out.append(
                     {
                         "section_id": sec_id,
@@ -1432,6 +1463,8 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
                         "page_label": item.get("pageLabel"),
                         "vocab_unit_key": vocab_unit_key,
                         "linked_vocab_count": item_vocab_cnt,
+                        "decoded_unit_id": du_match["unit_id"] if du_match else None,
+                        "decoded_unit_url": du_match["url"] if du_match else None,
                         "children": children_out,
                     }
                 )
@@ -1484,13 +1517,14 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
                 "summary": rb.get("summary", ""),
                 "page_numbering": page_numbering,
                 "assets": assets,
+                "decoded_units": decoded_by_book.get(book_id, []),
                 "toc": toc_out,
             }
         )
 
     avail_books = sum(1 for b in normalized_books if b["status"] == "available")
     catalog = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "summary": {
             "total_books": len(normalized_books),
@@ -1498,6 +1532,7 @@ def build_books(vocab_canonical: list[dict]) -> tuple[dict, list[dict], list[dic
             "planned_books": len(normalized_books) - avail_books,
             "total_pages_indexed": len(flat_pages),
             "total_sections_indexed": len(flat_sections),
+            "decoded_units_total": len(DECODED_UNITS),
             "publishers": publishers_seen,
         },
         "books": normalized_books,
@@ -1662,6 +1697,7 @@ def build_sqlite(
     book_pages: list[dict],
     grammar_points: list[dict],
     grammar_links: list[dict],
+    decoded_units: list[dict],
 ) -> None:
     db_path = DB_DIR / "zhongkao_resources.sqlite"
     if db_path.exists():
@@ -1867,6 +1903,38 @@ def build_sqlite(
             FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
         );
 
+        -- Decoded Textbook Unit Tables (单元原文解码重组：课文语篇表 + 教学模块块表)
+        CREATE TABLE unit_passages (
+            passage_id TEXT PRIMARY KEY,
+            unit_id TEXT NOT NULL,
+            book_id TEXT NOT NULL,
+            section_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            title_zh TEXT,
+            printed_pages TEXT,
+            file_page INTEGER,
+            paragraphs_json TEXT NOT NULL,
+            full_text_en TEXT NOT NULL,
+            full_text_zh TEXT NOT NULL,
+            FOREIGN KEY (book_id) REFERENCES books(book_id),
+            FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
+        );
+
+        CREATE TABLE unit_blocks (
+            block_id TEXT PRIMARY KEY,
+            unit_id TEXT NOT NULL,
+            book_id TEXT NOT NULL,
+            section_id TEXT NOT NULL,
+            block_type TEXT NOT NULL,
+            activity_no TEXT,
+            printed_page TEXT,
+            file_page INTEGER,
+            sort_order INTEGER NOT NULL,
+            payload_json TEXT NOT NULL,
+            FOREIGN KEY (book_id) REFERENCES books(book_id),
+            FOREIGN KEY (section_id) REFERENCES book_sections(section_id)
+        );
+
         -- Phase 2 Extension Tables (Real Past Papers & Word-Item Links)
         CREATE TABLE exam_papers (
             paper_id TEXT PRIMARY KEY,
@@ -1914,6 +1982,8 @@ def build_sqlite(
         CREATE INDEX idx_grammar_category ON grammar_points(major_category, sub_category);
         CREATE INDEX idx_grammar_tier ON grammar_points(source_tier);
         CREATE INDEX idx_grammar_links_gid ON grammar_textbook_links(grammar_id);
+        CREATE INDEX idx_unit_passages_unit ON unit_passages(unit_id, section_id);
+        CREATE INDEX idx_unit_blocks_unit ON unit_blocks(unit_id, section_id, sort_order);
         """
     )
 
@@ -2139,12 +2209,61 @@ def build_sqlite(
             ),
         )
 
+    for du in decoded_units:
+        unit_id = du["unit_id"]
+        book_id = du["book_id"]
+        sort_idx = 0
+        for sec in du.get("sections") or []:
+            sec_id = sec["section_id"]
+            for blk in sec.get("blocks") or []:
+                sort_idx += 1
+                cur.execute(
+                    "INSERT INTO unit_blocks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        blk["block_id"],
+                        unit_id,
+                        book_id,
+                        sec_id,
+                        blk["type"],
+                        str(blk["activity_no"]) if blk.get("activity_no") is not None else None,
+                        blk.get("printed_page"),
+                        blk.get("file_page"),
+                        sort_idx,
+                        json.dumps(blk, ensure_ascii=False),
+                    ),
+                )
+                if blk["type"] == "passage":
+                    paras = blk.get("paragraphs") or []
+                    en_paras: list[str] = []
+                    zh_paras: list[str] = []
+                    for p in paras:
+                        sents = p.get("sentences") or []
+                        en_paras.append(" ".join(s.get("en", "").strip() for s in sents if s.get("en")))
+                        zh_paras.append("".join(s.get("zh", "").strip() for s in sents if s.get("zh")))
+                    cur.execute(
+                        "INSERT INTO unit_passages VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            blk["block_id"],
+                            unit_id,
+                            book_id,
+                            sec_id,
+                            blk.get("title", ""),
+                            blk.get("title_zh", ""),
+                            blk.get("printed_page", ""),
+                            blk.get("file_page"),
+                            json.dumps(paras, ensure_ascii=False),
+                            "\n\n".join(en_paras),
+                            "\n\n".join(zh_paras),
+                        ),
+                    )
+
     conn.commit()
     conn.close()
 
 
 def main() -> None:
     DB_DIR.mkdir(parents=True, exist_ok=True)
+    (DB_DIR / "units").mkdir(parents=True, exist_ok=True)
     SCHEMA_DIR.mkdir(parents=True, exist_ok=True)
 
     blueprint = build_exam_blueprint()
@@ -2163,7 +2282,7 @@ def main() -> None:
 
     meta = {
         "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-        "version": "2.2.0",
+        "version": "2.3.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
             "question_types": {
@@ -2178,6 +2297,7 @@ def main() -> None:
                 "available_books": books_catalog["summary"]["available_books"],
                 "total_pages_indexed": books_catalog["summary"]["total_pages_indexed"],
                 "total_sections_indexed": books_catalog["summary"]["total_sections_indexed"],
+                "decoded_units_total": len(DECODED_UNITS),
             },
             "grammar": {
                 "origin": "义务教育英语课程标准（2022年版）附录4 + 外研社 2024 八年级上册 (8-A) 语法指南精提取",
@@ -2209,6 +2329,7 @@ def main() -> None:
             "books_available": books_catalog["summary"]["available_books"],
             "books_total_pages": books_catalog["summary"]["total_pages_indexed"],
             "books_total_sections": books_catalog["summary"]["total_sections_indexed"],
+            "books_decoded_units": len(DECODED_UNITS),
             "grammar_total": len(grammar_points),
             "grammar_by_category": dict(gram_cat_counts),
             "grammar_by_tier": dict(gram_tier_counts),
@@ -2220,6 +2341,10 @@ def main() -> None:
     (DB_DIR / "exam_blueprint.json").write_text(json.dumps(blueprint, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "question_types.json").write_text(json.dumps(qtypes, ensure_ascii=False, indent=2), encoding="utf-8")
     (DB_DIR / "books.json").write_text(json.dumps(books_catalog, ensure_ascii=False, indent=2), encoding="utf-8")
+    for du in DECODED_UNITS:
+        (DB_DIR / "units" / f"{du['unit_id']}.json").write_text(
+            json.dumps(du, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     (DB_DIR / "grammar_points.json").write_text(json.dumps(grammar_points, ensure_ascii=False, indent=2), encoding="utf-8")
     write_grammar_csv(grammar_points, DB_DIR / "zhongkao_grammar_60_complete.csv")
     (DB_DIR / "vocab_canonical.json").write_text(
@@ -2241,10 +2366,11 @@ def main() -> None:
         book_pages,
         grammar_points,
         grammar_links,
+        DECODED_UNITS,
     )
     print(
-        f"ETL v2.2 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
-        f"| {len(grammar_points)} grammar points ({gram_tier_counts['textbook_extracted']} 8-A extracted, {len(grammar_links)} book links) "
+        f"ETL v2.3 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
+        f"({len(DECODED_UNITS)} decoded units) | {len(grammar_points)} grammar points ({gram_tier_counts['textbook_extracted']} 8-A extracted, {len(grammar_links)} book links) "
         f"| {len(vocab_canonical)} canonical words."
     )
 

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/book-unit.schema.json",
+  "title": "Zhongkao Decoded Textbook Unit (教材单元解码重组标准契约)",
+  "description": "Structured, block-based representation of a full textbook unit (passages, sentence-level bilingual alignments, cropped figures, word banks, exercises with reference keys, official language notes, and relational links to canonical vocabulary and grammar databases).",
+  "type": "object",
+  "required": ["schema_version", "unit_id", "book_id", "section_id", "code", "title", "sections"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "unit_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "book_id": { "type": "string" },
+    "section_id": { "type": "string" },
+    "code": { "type": "string" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "printed_pages": { "type": "string" },
+    "file_pages": {
+      "type": "array",
+      "items": { "type": "integer" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vocab_unit_key": { "type": ["string", "null"] },
+    "grammar_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "language_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["note_no", "quote_en", "quote_zh", "explanation", "printed_page"],
+        "properties": {
+          "note_no": { "type": "integer" },
+          "quote_en": { "type": "string" },
+          "quote_zh": { "type": "string" },
+          "explanation": { "type": "string" },
+          "printed_page": { "type": "string" },
+          "file_page": { "type": "integer" }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["section_id", "title", "printed_pages", "start_file", "end_file", "blocks"],
+        "properties": {
+          "section_id": { "type": "string" },
+          "badge": { "type": "string" },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "printed_pages": { "type": "string" },
+          "start_file": { "type": "integer" },
+          "end_file": { "type": "integer" },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["block_id", "type"],
+              "properties": {
+                "block_id": { "type": "string" },
+                "type": {
+                  "type": "string",
+                  "enum": ["opener", "figure", "word_bank", "passage", "task", "callout", "outline"]
+                },
+                "printed_page": { "type": "string" },
+                "file_page": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

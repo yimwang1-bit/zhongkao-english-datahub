@@ -1,12 +1,13 @@
 {
-  "schema_version": "1.0.0",
-  "updated_at": "2026-12-04T10:44:58.249558+00:00",
+  "schema_version": "1.1.0",
+  "updated_at": "2026-12-04T11:09:16.777174+00:00",
   "summary": {
     "total_books": 6,
     "available_books": 1,
     "planned_books": 5,
     "total_pages_indexed": 163,
     "total_sections_indexed": 58,
+    "decoded_units_total": 1,
     "publishers": [
       "外语教学与研究出版社（FLTRP）"
     ]
@@ -29,6 +30,7 @@
       "summary": "含 Starter 衔接单元与 6 个核心主题单元，待上传书页后自动上架。",
       "page_numbering": null,
       "assets": null,
+      "decoded_units": [],
       "toc": []
     },
     {
@@ -48,6 +50,7 @@
       "summary": "外研社七年级下册新版教材，待上传书页后自动上架。",
       "page_numbering": null,
       "assets": null,
+      "decoded_units": [],
       "toc": []
     },
     {
@@ -93,6 +96,25 @@
         "page_url_pattern": "./assets/books/fltrp-8a/pages/p{NNN}.webp",
         "thumb_url_pattern": "./assets/books/fltrp-8a/thumbs/p{NNN}.webp"
       },
+      "decoded_units": [
+        {
+          "unit_id": "fltrp-8a-u1",
+          "section_id": "8a-u1",
+          "code": "Unit 1",
+          "title": "This is me",
+          "subtitle": "自我认知 · 现在完成时 (1)",
+          "printed_pages": "p.2–17",
+          "file_pages": [
+            7,
+            22
+          ],
+          "section_count": 6,
+          "block_count": 24,
+          "passage_count": 2,
+          "note_count": 10,
+          "url": "./data/db/units/fltrp-8a-u1.json"
+        }
+      ],
       "toc": [
         {
           "group": "front",
@@ -108,6 +130,8 @@
               "page_label": "封面",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -120,6 +144,8 @@
               "page_label": "扉页",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -132,6 +158,8 @@
               "page_label": "前言",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -144,6 +172,8 @@
               "page_label": "目录跨页",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             }
           ]
@@ -162,6 +192,8 @@
               "page_label": "p.2–17",
               "vocab_unit_key": "8-A Unit 1",
               "linked_vocab_count": 50,
+              "decoded_unit_id": "fltrp-8a-u1",
+              "decoded_unit_url": "./data/db/units/fltrp-8a-u1.json",
               "children": [
                 {
                   "section_id": "8a-u1-so",
@@ -217,6 +249,8 @@
               "page_label": "p.18–33",
               "vocab_unit_key": "8-A Unit 2",
               "linked_vocab_count": 46,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": [
                 {
                   "section_id": "8a-u2-so",
@@ -272,6 +306,8 @@
               "page_label": "p.34–49",
               "vocab_unit_key": "8-A Unit 3",
               "linked_vocab_count": 45,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": [
                 {
                   "section_id": "8a-u3-so",
@@ -327,6 +363,8 @@
               "page_label": "p.50–65",
               "vocab_unit_key": "8-A Unit 4",
               "linked_vocab_count": 31,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": [
                 {
                   "section_id": "8a-u4-so",
@@ -382,6 +420,8 @@
               "page_label": "p.66–81",
               "vocab_unit_key": "8-A Unit 5",
               "linked_vocab_count": 44,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": [
                 {
                   "section_id": "8a-u5-so",
@@ -437,6 +477,8 @@
               "page_label": "p.82–97",
               "vocab_unit_key": "8-A Unit 6",
               "linked_vocab_count": 39,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": [
                 {
                   "section_id": "8a-u6-so",
@@ -498,6 +540,8 @@
               "page_label": "p.98",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -510,6 +554,8 @@
               "page_label": "p.99–100",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -522,6 +568,8 @@
               "page_label": "p.101–104",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -534,6 +582,8 @@
               "page_label": "p.105–124",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -546,6 +596,8 @@
               "page_label": "p.125–135",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -558,6 +610,8 @@
               "page_label": "p.136–140",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -570,6 +624,8 @@
               "page_label": "p.141–142",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -582,6 +638,8 @@
               "page_label": "p.143–148",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -594,6 +652,8 @@
               "page_label": "p.149–151",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -606,6 +666,8 @@
               "page_label": "p.152–156",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             }
           ]
@@ -624,6 +686,8 @@
               "page_label": "后记",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             },
             {
@@ -636,6 +700,8 @@
               "page_label": "封底",
               "vocab_unit_key": null,
               "linked_vocab_count": 0,
+              "decoded_unit_id": null,
+              "decoded_unit_url": null,
               "children": []
             }
           ]
@@ -659,6 +725,7 @@
       "summary": "外研社八年级下册新版教材，待上传书页后自动上架。",
       "page_numbering": null,
       "assets": null,
+      "decoded_units": [],
       "toc": []
     },
     {
@@ -678,6 +745,7 @@
       "summary": "外研社九年级上册新版教材，待上传书页后自动上架。",
       "page_numbering": null,
       "assets": null,
+      "decoded_units": [],
       "toc": []
     },
     {
@@ -697,6 +765,7 @@
       "summary": "外研社九年级下册新版教材，待上传书页后自动上架。",
       "page_numbering": null,
       "assets": null,
+      "decoded_units": [],
       "toc": []
     }
   ]
