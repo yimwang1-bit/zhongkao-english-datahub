@@ -1,14 +1,13 @@
 {
   "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-  "version": "1.0.0",
-  "built_at": "2026-12-04T05:55:03.519844+00:00",
+  "version": "2.0.0",
+  "built_at": "2026-12-04T07:26:53.646649+00:00",
   "sources": {
     "question_types": {
-      "origin": "yimwang1-bit/zhongkao-english-hub/data/taxonomy/question-types.json",
+      "origin": "佛山/广东 2025–2026 最新官方 120 分完整一套卷（精简自原 41 题型库并补齐官方缺口）",
       "raw_total": 41,
-      "filtered_grade_7_9": 12,
-      "gap_placeholders_added": 4,
-      "final_total": 16
+      "final_total": 10,
+      "total_score": 120
     },
     "vocabulary": {
       "origin": "FLTRP-2024-及义务教育主词表.xlsx",
@@ -77,18 +76,9 @@
       "prep_phrase": 1,
       "num.": 1
     },
-    "qtypes_by_tier": {
-      "gd_written_core": 6,
-      "fs_listening_speaking_core": 3,
-      "gd_paper_listening": 3,
-      "extension_or_non_core": 4
-    },
-    "qtypes_by_audit_status": {
-      "verified": 3,
-      "needs_review": 6,
-      "missing_sample": 4,
-      "mismatch": 3
-    },
+    "qtypes_total": 10,
+    "qtypes_ls_count": 3,
+    "qtypes_written_count": 7,
     "etl_fixes": {
       "rows_pos_normalized": 2470,
       "rows_empty_unit_shadow_dup": 477,

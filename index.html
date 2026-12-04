@@ -25,7 +25,7 @@
       <nav class="topbar-nav" aria-label="主视图切换">
         <span id="editIndicator" class="edit-dot-pill">已修订 0</span>
         <button id="navQtypes" class="nav-pill active" data-view="qtypes">
-          🧩 中考题型库 <span id="pillQtypeCount" class="pill-num">16</span>
+          🧩 中考全卷题型 <span id="pillQtypeCount" class="pill-num">10</span>
         </button>
         <button id="navVocab" class="nav-pill" data-view="vocab">
           📚 中考规范词库 <span id="pillVocabCount" class="pill-num">1349</span>
@@ -39,20 +39,16 @@
   </header>
 
   <main class="main-wrap">
-    <!-- ==================== VIEW 1: 中考题型库 (单屏三栏高清画布) ==================== -->
+    <!-- ==================== VIEW 1: 中考全卷题型 (无目录栏 · 完整120分一套卷缩略图) ==================== -->
     <section id="view-qtypes" class="view-panel active">
       <div class="studio-frame">
-        <!-- Left Directory Tree -->
-        <aside id="qtypeDirSidebar" class="dir-sidebar" aria-label="中考题型目录"></aside>
-
-        <!-- Right Main Stage + Fixed Bottom Filmstrip -->
         <div class="stage-col">
           <div id="qtypeUpperStage" class="qtype-upper"></div>
 
           <div class="filmstrip-bar">
             <div class="filmstrip-head">
-              <strong id="qtypeStripLabel">广东中考笔试 · 阅读语篇</strong>
-              <span>点击下方缩略图切换 · 支持 ← / → 切换</span>
+              <strong id="qtypeStripLabel">2025–2026 佛山 / 广东中考完整一套卷 · 10 个题型（听说 30 分 + 笔试 90 分 = 120 分）</strong>
+              <span>点击下方缩略图浏览全卷 · 支持 ← / → 连续切换</span>
             </div>
             <div id="qtypeFilmstrip" class="filmstrip-track"></div>
           </div>

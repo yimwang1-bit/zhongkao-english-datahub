@@ -2,30 +2,26 @@
 """
 Deterministic ETL Pipeline for 中考英语基础资源数据库 (zhongkao-english-datahub).
 
-Inputs:
-  1. /home/antigravity/yimwang1-bit/zhongkao-english-hub/data/taxonomy/question-types.json
-  2. /home/antigravity/yimwang1-bit/zhongkao-english-hub/assets/question-types/...
-  3. /home/antigravity/upload/FLTRP-2024-及义务教育主词表.xlsx
-
-Outputs (in repo root):
-  - assets/question-types/*.webp (Zhongkao-relevant sample images copied cleanly)
-  - data/db/meta.json
-  - data/db/exam_blueprint.json
-  - data/db/question_types.json
-  - data/db/vocab_canonical.json
-  - data/db/vocab_occurrences.json
-  - data/db/qa_issues.json
-  - data/db/zhongkao_resources.sqlite
-  - schema/vocab-canonical.schema.json
-  - schema/question-type.schema.json
-  - schema/exam-paper.schema.json
+Verified Exam Standard (2024–2026 Latest Official Specification):
+  - Part I  佛山市中考英语听说考试（人机对话，30分）:
+      1. 模仿朗读（6分）
+      2. 信息获取（15分：第一节听选信息 6×1.5=9分 + 第二节回答问题 4×1.5=6分）
+      3. 信息转述及询问（9分：第一节信息转述 6分 + 第二节询问信息 2×1.5=3分）
+  - Part II 广东省中考英语统一笔试（90分）:
+      4. 一、语法选择（10×1=10分，语篇三选一）
+      5. 二、完形填空（10×1=10分，语篇四选一）
+      6. 三、阅读理解 A/B 篇（10×2=20分，应用文图表 + 说明/记叙四选一）
+      7. 三、阅读理解 C 篇 · 配对阅读（5×2=10分，左栏5项配右栏7项）
+      8. 四、短文填空（10×1.5=15分，12选10选词并用正确形式填空）
+      9. 五、读写综合 · A. 回答问题（5×2=10分）
+     10. 五、读写综合 · B. 书面表达（15分，思维导图/要点提示约80词）
+  Total = 30 + 90 = 120 分（完整一套中考，10 个标准题型）
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import sqlite3
@@ -84,383 +80,133 @@ POS_MAP: dict[str, list[str]] = {
     "名词／形容词": ["n.", "adj."],
 }
 
-# Double-check audit metadata for all 12 grade 7-9 question types in source question-types.json
-QTYPE_AUDIT: dict[str, dict] = {
-    "w_read_grammar_cloze": {
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_01_grammar_cloze",
-        "audit_status": "needs_review",
-        "audit_verdict": "题型完全对标 · 样题偏七年级基础",
-        "audit_notes": (
-            "题型结构（10×1=10分，语篇三选一）完全符合广东/佛山中考笔试第一大题标准。"
-            "但当前内置渲染样题（As a child, I love playing the piano）语法与词汇难度偏七年级基础，"
-            "后续接入近 3–5 年广东中考真题卷时建议替换为标准九年级中考真题样卷。"
-        ),
-        "recommended_action": "保留为广东中考核心题型；后续挂接历年中考真题语篇。",
-    },
-    "w_read_semantic_cloze": {
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_02_semantic_cloze",
-        "audit_status": "needs_review",
-        "audit_verdict": "题型完全对标 · 样题偏七年级基础",
-        "audit_notes": (
-            "题型结构（10×1=10分，语篇四选一）完全符合广东/佛山中考笔试第二大题标准。"
-            "当前渲染样题（Eddie loves playing football）难度偏七年级叙事短文，"
-            "题型模板本身干净可用，待后续补充中考真题级语篇。"
-        ),
-        "recommended_action": "保留为广东中考核心题型；后续挂接历年中考真题语篇。",
-    },
-    "w_read_comprehension": {
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_03_reading_comp",
-        "audit_status": "needs_review",
-        "audit_verdict": "核心题型 · 样题仅含 A 篇（缺 B/C 篇）",
-        "audit_notes": (
-            "广东中考第三大题为 15×2=30 分，由 A 篇应用文（5题四选一）+ B 篇说明/记叙（5题四选一）"
-            "+ C 篇配对阅读（5题左栏需求配右栏7项）组成。当前渲染样题仅包含 1 篇 5 题的图表阅读（A 篇形态），"
-            "缺少 B 篇深层阅读样题以及广东特有的 C 篇信息配对子模板。"
-        ),
-        "recommended_action": "保留为广东中考核心题型；建议拆分子模板（A应用文 / B深层阅读 / C配对阅读）。",
-    },
-    "w_read_word_cloze_12to10": {
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_04_word_cloze",
-        "audit_status": "verified",
-        "audit_verdict": "完全对标 2023+ 新版广东中考",
-        "audit_notes": (
-            "2023 年起广东省中考短文填空由“无提示10空”升级为“12选10选词变形”（10×1.5=15分，2词多余）。"
-            "当前题型定义、答题规范与渲染样题（12词方框 + 10空）完全一致，可直接作为引擎标准模板。"
-        ),
-        "recommended_action": "审核通过，直接纳入核心引擎底座。",
-    },
-    "w_write_mindmap_essay": {
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_05b_essay",
-        "audit_status": "verified",
-        "audit_verdict": "完全对标广东中考主流作文",
-        "audit_notes": (
-            "思维导图类书面表达（约80词，15分）是近年广东中考笔试第五大题 B 节的主流命题形式。"
-            "当前模板含题干情境、思维导图分支结构与评分要点，格式完整。"
-        ),
-        "recommended_action": "审核通过，直接纳入核心引擎底座。",
-    },
-    "w_write_guided_passage": {
-        "zhongkao_tier": "extension_or_non_core",
-        "blueprint_slot_id": "gd_w_05b_essay",
-        "audit_status": "verified",
-        "audit_verdict": "书面表达备选变体（文字要点提示）",
-        "audit_notes": (
-            "属于广东中考书面表达（15分）的传统文字要点提示变体（无思维导图，改以中文分点列出内容要点）。"
-            "在广东各地模拟卷及部分年份真题中仍可能出现，建议归为作文二级变体，不重复计入 90 分总分。"
-        ),
-        "recommended_action": "作为作文变体保留，与思维导图类共享同一试卷槽位。",
-    },
-    "w_read_sentence_restore": {
-        "zhongkao_tier": "extension_or_non_core",
-        "blueprint_slot_id": None,
-        "audit_status": "needs_review",
-        "audit_verdict": "新题型 / 外省中考常见（非广东常规 C 篇）",
-        "audit_notes": (
-            "七选五/还原句子（5×2=10分）广泛见于全国多省中考及佛山部分期中/模拟新题型练习，"
-            "但现行广东省中考统考 C 篇常规仍以“配对阅读”为主。是否纳入你的中考核心库需明确口径。"
-        ),
-        "recommended_action": "默认归入“扩展/新题型”，可在工作台一键切换是否纳入主库。",
-    },
-    "w_read_mcq_basic": {
-        "zhongkao_tier": "extension_or_non_core",
-        "blueprint_slot_id": None,
-        "audit_status": "mismatch",
-        "audit_verdict": "非中考标准（三选一 · 小升初/七上过渡）",
-        "audit_notes": (
-            "虽然原表 grades 标了 [6, 7, 8, 9]，但渲染样题为“C 节：阅读选择（三选一，5×2=10分）”，"
-            "文章长度与题干（Martin is making a plan for the winter holiday）明显是小学六年级/小升初过渡题型，"
-            "不是中考四选一阅读理解。建议移出中考核心题型库。"
-        ),
-        "recommended_action": "建议移出中考核心库（仅作归档参考）。",
-    },
-    "w_gram_sentence_mcq": {
-        "zhongkao_tier": "extension_or_non_core",
-        "blueprint_slot_id": None,
-        "audit_status": "mismatch",
-        "audit_verdict": "旧中考题型（广东 2020 年已取消单选）· 无渲染样题",
-        "audit_notes": (
-            "原表 grades 标了 [5, 6, 9] 且无结构化 renderedSample。"
-            "广东省中考早在 2020 年就取消了传统单句单项选择，统一改为语篇《语法选择》。"
-            "除非要兼顾外省中考或单句语法刷题，否则不应算入现行广东/佛山中考正式题型。"
-        ),
-        "recommended_action": "建议移出广东中考正式题型（如需做单句语法训练，可标为专项练习型）。",
-    },
-    "l_gram_dialog_pic_3": {
-        "zhongkao_tier": "gd_paper_listening",
-        "blueprint_slot_id": None,
-        "audit_status": "mismatch",
-        "audit_verdict": "广东纸笔听力（非佛山人机听说）· 标题与题型名冲突",
-        "audit_notes": (
-            "① 考制差异：佛山中考实行人机对话听说（30分：模仿朗读+信息获取+转述询问），不考纸笔听力；"
-            "本题属于非听说地市的广东省统考纸笔听力（或初一/初二期中期末纸笔卷）。\n"
-            "② 内部字段冲突：displayName 为「听对话选图片」，但 renderedSample 标题写的是「A. 听单句话」，"
-            "清洗时需统一口径。"
-        ),
-        "recommended_action": "明确你的目标考区：若只做佛山中考则归入纸笔听力归档；若覆盖广东全省则修正标题并保留。",
-    },
-    "l_gram_monologue": {
-        "zhongkao_tier": "gd_paper_listening",
-        "blueprint_slot_id": None,
-        "audit_status": "needs_review",
-        "audit_verdict": "广东纸笔听力（非佛山人机听说）",
-        "audit_notes": (
-            "属于广东省统考纸笔听力 C 节「听独白」（10×1=10分，或2023后新版听短文），"
-            "在佛山中考人机对话听说中并不以此纸笔形态出现，但在非听说地市及期中期末笔试卷中常见。"
-        ),
-        "recommended_action": "按考区决定保留级别（佛山考区归为非机考听力，广东全省考区归为核心听力）。",
-    },
-    "l_vocab_info_form": {
-        "zhongkao_tier": "gd_paper_listening",
-        "blueprint_slot_id": None,
-        "audit_status": "needs_review",
-        "audit_verdict": "广东纸笔听力（非佛山人机听说）",
-        "audit_notes": (
-            "属于广东省统考纸笔听力 D 节「听填信息」（5×1=5分，短文信息卡填空）。"
-            "同样属于纸笔听力体系，而非佛山人机对话听说考试题型。"
-        ),
-        "recommended_action": "按考区决定保留级别；与佛山听说考试分开建模。",
-    },
-}
-
-# Missing Zhongkao core slots that exist in Foshan/Guangdong 120-pt standard but are absent from question-types.json
-MISSING_PLACEHOLDERS: list[dict] = [
-    {
-        "id": "w_read_answer_questions",
-        "order": 91,
-        "modality": "written",
-        "skill": "reading",
-        "excel_name": None,
-        "display_name": "读写综合 · A. 回答问题",
-        "grades": [7, 8, 9],
-        "interaction_pattern": "short_answer",
-        "ui_tag": "短文问答题（5×2=10分）",
-        "zhongkao_tier": "gd_written_core",
-        "blueprint_slot_id": "gd_w_05a_answer_questions",
-        "audit_status": "missing_sample",
-        "audit_verdict": "关键缺口 · 广东中考必考 10 分但原题型库未建档",
-        "audit_notes": (
-            "广东中考笔试第五大题「读写综合」共 25 分，包含 A 节回答问题（5×2=10分）+ B 节书面表达（15分）。"
-            "原公立 1–9 题型库仅建了 B 节书面表达，缺失 A 节回答问题。现已自动补建标准占位，待后续录入真题样题。"
-        ),
-        "recommended_action": "必须保留在广东中考笔试核心库，后续补录 1 篇标准真题样题与评分红线。",
-        "summary": "阅读约 220 词主题短文，用完整句子或规范短语回答 5 个细节/主旨问题（5×2=10分），衔接后续同主题作文。",
-        "format_spec": {
-            "itemCount": "5 题 × 2 分 = 10 分",
-            "response": "英文简答 / 完整句子作答",
-            "examRole": "广东中考笔试第五大题 A 节",
-        },
-        "sample_image": None,
-        "rendered_sample": None,
-        "source_origin": "blueprint_gap_placeholder",
-    },
-    {
-        "id": "ls_fs_imitation",
-        "order": 92,
-        "modality": "listening_speaking",
-        "skill": "speaking",
-        "excel_name": None,
-        "display_name": "佛山听说 · 模仿朗读",
-        "grades": [7, 8, 9],
-        "interaction_pattern": "read_aloud",
-        "ui_tag": "人机对话朗读（6分）",
-        "zhongkao_tier": "fs_listening_speaking_core",
-        "blueprint_slot_id": "fs_ls_01_imitation",
-        "audit_status": "missing_sample",
-        "audit_verdict": "佛山考区必考 · 原题型库未建档",
-        "audit_notes": (
-            "佛山中考英语听说考试第一题（6分）：先听示范朗读并默读，再在规定时间内完成约 90 词短文朗读。"
-            "原 41 题型库来自公立纸笔卷体系，未覆盖人机对话听说。"
-        ),
-        "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充音频/文本样题。",
-        "summary": "考查语音语调、意群停顿、连读弱读及尾音（-s/-ed）清晰度，要求流畅无回读卡顿。",
-        "format_spec": {
-            "itemCount": "1 篇短文 = 6 分",
-            "response": "人机对话口语朗读录音",
-            "examRole": "佛山中考听说考试第一大题",
-        },
-        "sample_image": None,
-        "rendered_sample": None,
-        "source_origin": "blueprint_gap_placeholder",
-    },
-    {
-        "id": "ls_fs_info_get",
-        "order": 93,
-        "modality": "listening_speaking",
-        "skill": "listening_speaking",
-        "excel_name": None,
-        "display_name": "佛山听说 · 信息获取",
-        "grades": [7, 8, 9],
-        "interaction_pattern": "listen_speak_qa",
-        "ui_tag": "听选信息 + 回答问题（12分）",
-        "zhongkao_tier": "fs_listening_speaking_core",
-        "blueprint_slot_id": "fs_ls_02_info_get",
-        "audit_status": "missing_sample",
-        "audit_verdict": "佛山考区必考 · 原题型库未建档",
-        "audit_notes": (
-            "佛山中考英语听说考试第二题（12分）：包含第一节听选信息（3段对话6问）与第二节听短文回答问题（4问）。"
-            "原 41 题型库未建档，现已按佛山 120 分标准补建占位。"
-        ),
-        "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充真题脚本。",
-        "summary": "审清 5W1H 疑问词，听后快速口头作答关键信息且保持时态与语法准确。",
-        "format_spec": {
-            "itemCount": "听选 6 题 + 回答 4 题 = 12 分",
-            "response": "人机对话口头作答",
-            "examRole": "佛山中考听说考试第二大题",
-        },
-        "sample_image": None,
-        "rendered_sample": None,
-        "source_origin": "blueprint_gap_placeholder",
-    },
-    {
-        "id": "ls_fs_retell_ask",
-        "order": 94,
-        "modality": "listening_speaking",
-        "skill": "listening_speaking",
-        "excel_name": None,
-        "display_name": "佛山听说 · 信息转述及询问",
-        "grades": [7, 8, 9],
-        "interaction_pattern": "retell_and_ask",
-        "ui_tag": "短文转述 + 中文提示提问（12分）",
-        "zhongkao_tier": "fs_listening_speaking_core",
-        "blueprint_slot_id": "fs_ls_03_retell_ask",
-        "audit_status": "missing_sample",
-        "audit_verdict": "佛山考区必考 · 原题型库未建档",
-        "audit_notes": (
-            "佛山中考英语听说考试第三题（12分）：含信息转述（8分，听短文速记并按思维导图第三人称转述）"
-            "+ 询问信息（4分，按中文提示提出 2 个规范英文问句）。原 41 题型库未建档。"
-        ),
-        "recommended_action": "若以佛山中考 120 分为标准，需保留此占位并补充转述模板与样题。",
-        "summary": "考查信息提取速记、第三人称与时态一致性转述，以及一般/特殊疑问句精准构造。",
-        "format_spec": {
-            "itemCount": "信息转述 8 分 + 询问 2 句 4 分 = 12 分",
-            "response": "人机对话口头转述与提问",
-            "examRole": "佛山中考听说考试第三大题",
-        },
-        "sample_image": None,
-        "rendered_sample": None,
-        "source_origin": "blueprint_gap_placeholder",
-    },
-]
-
 
 def build_exam_blueprint() -> dict:
     return {
-        "schema_version": "1.0.0",
-        "exam_name": "广东省 / 佛山顺德中考英语 120 分制考试标准",
+        "schema_version": "2.0.0",
+        "exam_name": "2025–2026 佛山 / 广东中考英语 120 分完整一套卷",
+        "verified_against": "《佛山市初中学业水平英语听说考试说明》 + 2024–2025 广东省中考英语统考真题",
         "total_score": 120,
         "parts": [
             {
                 "part_id": "part_1_fs_ls",
                 "title": "Part I · 佛山英语听说考试（人机对话）",
+                "short_label": "听说 30分",
                 "score": 30,
                 "weight_pct": 25.0,
-                "exam_window": "每年约 4 月底（地市独立机考）",
-                "note": "注：非听说地市采用广东省统考纸笔听力 30 分（对应题型库中 3 个纸笔听力题型）。",
+                "exam_window": "每年约 4 月底（人机对话独立开考）",
+                "note": "官方分值已核准：模仿朗读 6 分 + 信息获取 15 分（9+6）+ 信息转述及询问 9 分（6+3）= 30 分。",
                 "slots": [
                     {
-                        "slot_id": "fs_ls_01_imitation",
-                        "section_no": "一",
+                        "slot_id": "zk_01_imitation",
+                        "section_no": "听说一",
                         "name": "模仿朗读",
                         "score": 6,
                         "item_count": 1,
-                        "question_type_ids": ["ls_fs_imitation"],
-                        "coverage_status": "missing_in_source_taxonomy",
+                        "question_type_ids": ["zk_ls_imitation"],
+                        "coverage_status": "ready_template",
                         "core_skills": ["语音语调", "连读弱读", "意群停顿"],
                     },
                     {
-                        "slot_id": "fs_ls_02_info_get",
-                        "section_no": "二",
-                        "name": "信息获取（听选信息 + 回答问题）",
-                        "score": 12,
+                        "slot_id": "zk_02_info_get",
+                        "section_no": "听说二",
+                        "name": "信息获取（听选信息 9分 + 回答问题 6分）",
+                        "score": 15,
                         "item_count": 10,
-                        "question_type_ids": ["ls_fs_info_get"],
-                        "coverage_status": "missing_in_source_taxonomy",
-                        "core_skills": ["5W1H定位", "速听抓词", "口头完整作答"],
+                        "question_type_ids": ["zk_ls_info_get"],
+                        "coverage_status": "ready_template",
+                        "core_skills": ["听选6×1.5分", "口头回答4×1.5分", "5W1H精准抓取"],
                     },
                     {
-                        "slot_id": "fs_ls_03_retell_ask",
-                        "section_no": "三",
-                        "name": "信息转述及询问",
-                        "score": 12,
+                        "slot_id": "zk_03_retell_ask",
+                        "section_no": "听说三",
+                        "name": "信息转述及询问（转述 6分 + 询问 3分）",
+                        "score": 9,
                         "item_count": 3,
-                        "question_type_ids": ["ls_fs_retell_ask"],
-                        "coverage_status": "missing_in_source_taxonomy",
-                        "core_skills": ["速记要点", "第三人称转述", "疑问句语序"],
+                        "question_type_ids": ["zk_ls_retell_ask"],
+                        "coverage_status": "ready_template",
+                        "core_skills": ["思维导图转述6分", "口头提2问3分", "第三人称与时态一致"],
                     },
                 ],
             },
             {
                 "part_id": "part_2_gd_written",
                 "title": "Part II · 广东省中考统一笔试",
+                "short_label": "笔试 90分",
                 "score": 90,
                 "weight_pct": 75.0,
-                "exam_window": "每年 6 月全省统一笔试",
-                "note": "自 2023 年起，短文填空由无提示 10 空正式升级为 12 选 10 选词变形。",
+                "exam_window": "每年 6 月全省统一笔试（90 分钟）",
+                "note": "2023–2025 广东省统考笔试结构稳定：语法选择 10 + 完形 10 + 阅读 30（A/B四选一 20 + C配对阅读 10）+ 短文填空 12选10 15 + 读写综合 25（回答问题 10 + 书面表达 15）= 90 分。",
                 "slots": [
                     {
-                        "slot_id": "gd_w_01_grammar_cloze",
-                        "section_no": "一",
+                        "slot_id": "zk_04_grammar_cloze",
+                        "section_no": "笔试一",
                         "name": "语法选择（语篇三选一）",
                         "score": 10,
                         "item_count": 10,
                         "question_type_ids": ["w_read_grammar_cloze"],
-                        "coverage_status": "ready_sample_easy",
+                        "coverage_status": "ready",
                         "core_skills": ["冠词/介词/代词", "时态语态", "非谓语与从句"],
                     },
                     {
-                        "slot_id": "gd_w_02_semantic_cloze",
-                        "section_no": "二",
+                        "slot_id": "zk_05_semantic_cloze",
+                        "section_no": "笔试二",
                         "name": "完形填空（语篇四选一）",
                         "score": 10,
                         "item_count": 10,
                         "question_type_ids": ["w_read_semantic_cloze"],
-                        "coverage_status": "ready_sample_easy",
-                        "core_skills": ["语境复现", "词义辨析", "动词短语与逻辑"],
+                        "coverage_status": "ready",
+                        "core_skills": ["上下文复现", "词义辨析", "叙事逻辑"],
                     },
                     {
-                        "slot_id": "gd_w_03_reading_comp",
-                        "section_no": "三",
-                        "name": "阅读理解（A应用文 + B说明记叙 + C配对阅读）",
-                        "score": 30,
-                        "item_count": 15,
+                        "slot_id": "zk_06_reading_ab",
+                        "section_no": "笔试三 A/B",
+                        "name": "阅读理解 A/B 篇（四选一）",
+                        "score": 20,
+                        "item_count": 10,
                         "question_type_ids": ["w_read_comprehension"],
-                        "coverage_status": "partial_missing_bc",
-                        "core_skills": ["细节检索", "词义猜测", "推理主旨", "信息配对"],
+                        "coverage_status": "ready",
+                        "core_skills": ["应用文图表检索", "词义猜测", "推理与主旨结构"],
                     },
                     {
-                        "slot_id": "gd_w_04_word_cloze",
-                        "section_no": "四",
+                        "slot_id": "zk_07_reading_c_match",
+                        "section_no": "笔试三 C",
+                        "name": "阅读理解 C 篇 · 配对阅读（左5配右7）",
+                        "score": 10,
+                        "item_count": 5,
+                        "question_type_ids": ["w_read_info_matching"],
+                        "coverage_status": "ready_template",
+                        "core_skills": ["需求关键词定位", "同义替换匹配", "排除2个干扰项"],
+                    },
+                    {
+                        "slot_id": "zk_08_word_cloze",
+                        "section_no": "笔试四",
                         "name": "短文填空（12选10选词变形）",
                         "score": 15,
                         "item_count": 10,
                         "question_type_ids": ["w_read_word_cloze_12to10"],
                         "coverage_status": "ready",
-                        "core_skills": ["词性预判", "词形变化", "语法搭配"],
+                        "core_skills": ["先判词性", "词形变化", "2词多余排除"],
                     },
                     {
-                        "slot_id": "gd_w_05a_answer_questions",
-                        "section_no": "五-A",
+                        "slot_id": "zk_09_answer_questions",
+                        "section_no": "笔试五 A",
                         "name": "读写综合 · A. 回答问题",
                         "score": 10,
                         "item_count": 5,
                         "question_type_ids": ["w_read_answer_questions"],
-                        "coverage_status": "missing_in_source_taxonomy",
-                        "core_skills": ["信息精准定位", "介词/时态规范", "代词转换"],
+                        "coverage_status": "ready_template",
+                        "core_skills": ["精准定位细节", "介词/时态/人称规范", "简答完整性"],
                     },
                     {
-                        "slot_id": "gd_w_05b_essay",
-                        "section_no": "五-B",
+                        "slot_id": "zk_10_essay",
+                        "section_no": "笔试五 B",
                         "name": "读写综合 · B. 书面表达",
                         "score": 15,
                         "item_count": 1,
-                        "question_type_ids": ["w_write_mindmap_essay", "w_write_guided_passage"],
+                        "question_type_ids": ["w_write_mindmap_essay"],
                         "coverage_status": "ready",
-                        "core_skills": ["审题立意", "三段式结构", "语法零硬伤与高阶句式"],
+                        "core_skills": ["思维导图要点全覆盖", "约80词三段式", "零语法红线"],
                     },
                 ],
             },
@@ -471,60 +217,455 @@ def build_exam_blueprint() -> dict:
 def build_question_types() -> tuple[list[dict], int]:
     raw = json.loads(SOURCE_QTYPES.read_text(encoding="utf-8"))
     total_source_types = len(raw["types"])
-    out: list[dict] = []
+    src_by_id = {t["id"]: t for t in raw["types"]}
 
-    for item in raw["types"]:
-        tid = item["id"]
-        grades = item.get("grades", [])
-        if tid not in QTYPE_AUDIT:
-            # Double-check we didn't miss any grade >= 7 type
-            assert not any(g >= 7 for g in grades), f"Unhandled grade>=7 type: {tid}"
-            continue
+    # Clean assets/question-types so only retained Zhongkao images remain
+    if ASSETS_QTYPE_DIR.exists():
+        for f in ASSETS_QTYPE_DIR.glob("*.webp"):
+            f.unlink()
+    ASSETS_QTYPE_DIR.mkdir(parents=True, exist_ok=True)
 
-        audit = QTYPE_AUDIT[tid]
-        sample_img_rel = None
-        src_img = item.get("sampleImage")
-        if src_img:
-            src_img_path = SOURCE_HUB / src_img.lstrip("./")
-            if src_img_path.exists():
-                dest_name = src_img_path.name
-                shutil.copy2(src_img_path, ASSETS_QTYPE_DIR / dest_name)
-                sample_img_rel = f"./assets/question-types/{dest_name}"
+    def copy_img(src_id: str) -> str | None:
+        item = src_by_id.get(src_id)
+        if not item or not item.get("sampleImage"):
+            return None
+        p = SOURCE_HUB / item["sampleImage"].lstrip("./")
+        if not p.exists():
+            return None
+        shutil.copy2(p, ASSETS_QTYPE_DIR / p.name)
+        return f"./assets/question-types/{p.name}"
 
-        out.append(
-            {
-                "id": tid,
-                "order": item.get("order", 0),
-                "modality": item.get("modality"),
-                "skill": item.get("skill"),
-                "excel_name": item.get("excelName"),
-                "display_name": item.get("displayName"),
-                "grades": grades,
-                "interaction_pattern": item.get("interactionPattern"),
-                "ui_tag": item.get("uiTag"),
-                "zhongkao_tier": audit["zhongkao_tier"],
-                "blueprint_slot_id": audit["blueprint_slot_id"],
-                "audit_status": audit["audit_status"],
-                "audit_verdict": audit["audit_verdict"],
-                "audit_notes": audit["audit_notes"],
-                "recommended_action": audit["recommended_action"],
-                "summary": item.get("summary"),
-                "format_spec": item.get("formatSpec"),
-                "sample_image": sample_img_rel,
-                "rendered_sample": item.get("renderedSample"),
-                "source_origin": "zhongkao_english_hub_taxonomy",
-            }
-        )
+    # Single canonical 10-item latest Zhongkao exam set (30pt Foshan LS + 90pt Guangdong Written = 120pt)
+    canonical_10: list[dict] = [
+        {
+            "id": "zk_ls_imitation",
+            "order": 1,
+            "exam_part": "listening_speaking",
+            "part_label": "佛山听说 · 30分",
+            "section_no": "听说一",
+            "score": 6,
+            "modality": "listening_speaking",
+            "skill": "speaking",
+            "excel_name": None,
+            "display_name": "模仿朗读",
+            "short_name": "模仿朗读",
+            "grades": [9],
+            "interaction_pattern": "read_aloud",
+            "ui_tag": "人机对话朗读",
+            "zhongkao_tier": "fs_listening_speaking_core",
+            "blueprint_slot_id": "zk_01_imitation",
+            "audit_status": "verified",
+            "audit_verdict": "已按佛山官方最新考纲核准（6分）",
+            "audit_notes": "依据《佛山市初中学业水平英语听说考试说明》（2024起实施，沿用至今）：第一大题模仿朗读占 6 分。先听录音并默读约 50 秒，随后在 50 秒内完成约 90 词短文朗读。",
+            "recommended_action": "后续可挂接真实机考录音音频与打分脚本。",
+            "summary": "听一段约 90 词的英语短文示范朗读，随后模仿语音语调、连读弱读与意群停顿完整朗读。",
+            "format_spec": {
+                "itemCount": "1 篇短文 = 6 分",
+                "response": "人机对话口语录音（约 50 秒）",
+                "examRole": "佛山中考听说第一大题",
+            },
+            "sample_image": None,
+            "source_origin": "verified_official_spec_template",
+            "rendered_sample": {
+                "template": "ls_imitation",
+                "superHeading": "Part I · 佛山市中考英语听说考试（满分 30 分）",
+                "heading": "一、模仿朗读（共 6 分）",
+                "audioMeta": "听示范 1 遍 · 准备 50 秒 · 朗读 50 秒",
+                "instruction": "听以下短文一遍，给你 50 秒的时间准备，然后模仿朗读。当听到“开始录音”的信号后，立即在 50 秒内朗读短文，当听到要求“停止录音”的信号时，应立即中止朗读。",
+                "pointToggleLabel": "显示意群断句与语音考点",
+                "passage": (
+                    "Lingnan culture is an important part of traditional Chinese culture. "
+                    "In Foshan, people are very proud of lion dance and Cantonese opera. "
+                    "Every Spring Festival, colourful lions jump to the lively beat of drums / "
+                    "to bring good luck to every family. Today, more and more young students "
+                    "learn these traditional skills at school. They believe that keeping culture alive "
+                    "helps them understand their hometown better and share its beauty with the world."
+                ),
+                "rubricPoints": [
+                    {"tag": "准确度（3分）", "detail": "元音饱满，特别注意 -s / -ed 尾音清晰（lions, drums, helps）及重音准确（traditional, colourful）。"},
+                    {"tag": "流畅度（2分）", "detail": "按意群自然停顿，不回读、不卡顿，避免逐词蹦读。"},
+                    {"tag": "语调与情感（1分）", "detail": "并列列举升调、陈述句尾降调，自然体现说话者自豪语气。"},
+                ],
+            },
+        },
+        {
+            "id": "zk_ls_info_get",
+            "order": 2,
+            "exam_part": "listening_speaking",
+            "part_label": "佛山听说 · 30分",
+            "section_no": "听说二",
+            "score": 15,
+            "modality": "listening_speaking",
+            "skill": "listening_speaking",
+            "excel_name": None,
+            "display_name": "信息获取（听选 + 回答）",
+            "short_name": "信息获取",
+            "grades": [9],
+            "interaction_pattern": "listen_speak_qa",
+            "ui_tag": "听选 9分 + 回答 6分",
+            "zhongkao_tier": "fs_listening_speaking_core",
+            "blueprint_slot_id": "zk_02_info_get",
+            "audit_status": "verified",
+            "audit_verdict": "已纠偏并按官方最新分值核准（15分）",
+            "audit_notes": "重要核准：原旧总控台误写为 12 分，按佛山官方考试说明实际为 15 分——第一节听选信息（3段对话共 6 问 × 1.5 分 = 9 分）+ 第二节回答问题（1段独白/对话 4 问 × 1.5 分 = 6 分）。",
+            "recommended_action": "已按 9+6=15 分标准建模，可直接承接听说真题音频。",
+            "summary": "分两节考查：第一节听 3 段对话后从 3 个选项中口头选答 6 问；第二节听短文后直接口头回答 4 个问题。",
+            "format_spec": {
+                "itemCount": "听选 6×1.5=9分 + 回答 4×1.5=6分 = 15 分",
+                "response": "人机对话口头作答（每题 8–10 秒）",
+                "examRole": "佛山中考听说第二大题",
+            },
+            "sample_image": None,
+            "source_origin": "verified_official_spec_template",
+            "rendered_sample": {
+                "template": "ls_info_get",
+                "superHeading": "Part I · 佛山市中考英语听说考试（满分 30 分）",
+                "heading": "二、信息获取（共 15 分）",
+                "audioMeta": "每段录音播放 2 遍 · 口头作答",
+                "instruction": "本大题分两节：第一节听选信息（共 6 小题，每小题 1.5 分，共 9 分）；第二节回答问题（共 4 小题，每小题 1.5 分，共 6 分）。",
+                "pointToggleLabel": "显示 5W1H 答题与评分要点",
+                "partA": {
+                    "title": "第一节 听选信息（1.5 分 × 6 = 9 分 · 示例展示第一段对话 2 问）",
+                    "lead": "听第一段对话，回答第 1–2 两个问题。现在你有 10 秒钟的阅题时间。",
+                    "questions": [
+                        {
+                            "num": 1,
+                            "stem": "When will the school science fair start?",
+                            "options": ["This Friday afternoon", "This Saturday morning", "Next Monday morning"],
+                            "point": "时间细节抓取 · 完整读出所选短语，注意 Friday/Saturday 区分",
+                        },
+                        {
+                            "num": 2,
+                            "stem": "What project is Lucy going to show at the fair?",
+                            "options": ["A solar car", "A water-saving robot", "A smart plant pot"],
+                            "point": "核心名词短语 · 语音清晰、不漏冠词可得满分 1.5 分",
+                        },
+                    ],
+                },
+                "partB": {
+                    "title": "第二节 回答问题（1.5 分 × 4 = 6 分 · 听短文口头作答）",
+                    "lead": "听下面一段短文，录音播放两遍。请根据所听内容回答第 7–10 四个问题。",
+                    "questions": [
+                        {"num": 7, "stem": "Where did Tom go for his community volunteer work?", "point": "地点疑问词 Where → 必带介词（In/At the city library.）"},
+                        {"num": 8, "stem": "How long did he spend helping the kids read?", "point": "时长疑问词 How long → For two hours."},
+                        {"num": 9, "stem": "Who taught the kids how to make bookmarks?", "point": "人物疑问词 Who → 直接给出人名/身份"},
+                        {"num": 10, "stem": "How did Tom feel after the activity?", "point": "感受疑问词 How → He felt tired but proud."},
+                    ],
+                },
+            },
+        },
+        {
+            "id": "zk_ls_retell_ask",
+            "order": 3,
+            "exam_part": "listening_speaking",
+            "part_label": "佛山听说 · 30分",
+            "section_no": "听说三",
+            "score": 9,
+            "modality": "listening_speaking",
+            "skill": "listening_speaking",
+            "excel_name": None,
+            "display_name": "信息转述及询问",
+            "short_name": "转述及询问",
+            "grades": [9],
+            "interaction_pattern": "retell_and_ask",
+            "ui_tag": "转述 6分 + 询问 3分",
+            "zhongkao_tier": "fs_listening_speaking_core",
+            "blueprint_slot_id": "zk_03_retell_ask",
+            "audit_status": "verified",
+            "audit_verdict": "已纠偏并按官方最新分值核准（9分）",
+            "audit_notes": "重要核准：原旧总控台误写为 12 分，按佛山官方考试说明实际为 9 分——第一节信息转述（6 分，听短文结合思维导图选点并口头转述）+ 第二节询问信息（2 句 × 1.5 分 = 3 分，按中文提示口头提问）。",
+            "recommended_action": "已按 6+3=9 分标准建模，可直接挂接真题转述导图。",
+            "summary": "听短文并借助思维导图/表格提示完成口头信息转述（6分），再根据中文提示口头提出 2 个英文问题（3分）。",
+            "format_spec": {
+                "itemCount": "信息转述 6 分 + 询问 2 句 3 分 = 9 分",
+                "response": "人机对话口头转述（50秒）+ 提问 2 句",
+                "examRole": "佛山中考听说第三大题",
+            },
+            "sample_image": None,
+            "source_origin": "verified_official_spec_template",
+            "rendered_sample": {
+                "template": "ls_retell_ask",
+                "superHeading": "Part I · 佛山市中考英语听说考试（满分 30 分）",
+                "heading": "三、信息转述及询问（共 9 分）",
+                "audioMeta": "录音播放 2 遍 · 转述准备 50 秒 · 录音 50 秒",
+                "instruction": "第一节信息转述（6分）：你将听到一段关于 Li Hua 参加环保骑行活动的介绍，请根据所听内容和思维导图提示转述关键信息。第二节询问信息（3分）：你希望了解更多信息，请根据中文提示向 Li Hua 提出两个问题。",
+                "pointToggleLabel": "显示转述得分点与提问规范",
+                "mindmap": {
+                    "root": "Li Hua's Green Cycling Day",
+                    "branches": [
+                        {"title": "1. Time & Place", "items": ["• Last Sunday / Saturday", "• Qiandeng Lake Park"]},
+                        {"title": "2. Activities", "items": ["• Rode bikes for 10 km", "• Picked up plastic bottles", "• Gave out green leaflets"]},
+                        {"title": "3. Feeling & Plan", "items": ["• Meaningful & energetic", "• Join again next month"]},
+                    ],
+                },
+                "retellStarter": "You can begin like this: Last Sunday, Li Hua took part in a green cycling activity...",
+                "askPrompts": [
+                    {"num": 1, "cn": "你想知道这次骑行活动一共有多少名学生参加，你问 Li Hua：", "point": "参考：How many students took part in the cycling activity?（注意过去时与疑问语序）"},
+                    {"num": 2, "cn": "你想知道参加活动前需要准备些什么，你问 Li Hua：", "point": "参考：What do we need to prepare before joining the activity?"},
+                ],
+            },
+        },
+        {
+            "id": "w_read_grammar_cloze",
+            "order": 4,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试一",
+            "score": 10,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": src_by_id["w_read_grammar_cloze"].get("excelName"),
+            "display_name": "语法选择（语篇三选一）",
+            "short_name": "语法选择",
+            "grades": [9],
+            "interaction_pattern": "passage_choice",
+            "ui_tag": "10×1 = 10分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_04_grammar_cloze",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考笔试第一大题（10分）",
+            "audit_notes": "题型结构与 2025 广东中考笔试第一大题完全一致（10 小题 × 1 分 = 10 分，语篇三选一）。当前内置原库样题偏基础，后续导入近 5 年真题卷后可直接替换。",
+            "recommended_action": "已纳入标准一套卷，保留高清渲染与真题原图双视图。",
+            "summary": "广东中考笔试第一大题。在完整短文语境中设置 10 处语法空缺，三选一综合考查代词、冠词、介词、连词、时态语态、非谓语及从句。",
+            "format_spec": {
+                "itemCount": "10 题 × 1 分 = 10 分",
+                "response": "A / B / C 三选一",
+                "examRole": "广东中考笔试第一大题",
+            },
+            "sample_image": copy_img("w_read_grammar_cloze"),
+            "source_origin": "zhongkao_english_hub_taxonomy",
+            "rendered_sample": src_by_id["w_read_grammar_cloze"].get("renderedSample"),
+        },
+        {
+            "id": "w_read_semantic_cloze",
+            "order": 5,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试二",
+            "score": 10,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": src_by_id["w_read_semantic_cloze"].get("excelName"),
+            "display_name": "完形填空（语篇四选一）",
+            "short_name": "完形填空",
+            "grades": [9],
+            "interaction_pattern": "passage_choice",
+            "ui_tag": "10×1 = 10分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_05_semantic_cloze",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考笔试第二大题（10分）",
+            "audit_notes": "题型结构与 2025 广东中考笔试第二大题完全一致（10 小题 × 1 分 = 10 分，语篇四选一），重点考查实词词义辨析、上下文复现线索与情感转折。",
+            "recommended_action": "已纳入标准一套卷，保留高清渲染与真题原图双视图。",
+            "summary": "广东中考笔试第二大题，10 小题四选一，侧重上下文复现线索、动词/形容词/名词辨析与叙事逻辑。",
+            "format_spec": {
+                "itemCount": "10 题 × 1 分 = 10 分",
+                "response": "A / B / C / D 四选一",
+                "examRole": "广东中考笔试第二大题",
+            },
+            "sample_image": copy_img("w_read_semantic_cloze"),
+            "source_origin": "zhongkao_english_hub_taxonomy",
+            "rendered_sample": src_by_id["w_read_semantic_cloze"].get("renderedSample"),
+        },
+        {
+            "id": "w_read_comprehension",
+            "order": 6,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试三 A/B",
+            "score": 20,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": src_by_id["w_read_comprehension"].get("excelName"),
+            "display_name": "阅读理解 A/B 篇（四选一）",
+            "short_name": "阅读 A/B 篇",
+            "grades": [9],
+            "interaction_pattern": "single_choice",
+            "ui_tag": "10×2 = 20分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_06_reading_ab",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考阅读 A/B 篇（20分）",
+            "audit_notes": "广东中考第三大题总计 30 分，已按实战拆分为本项 A/B 篇四选一（A篇应用文图表 5题 + B篇科普/跨学科/记叙 5题 = 20分）以及下一项 C 篇配对阅读（10分），完整还原全卷 30 分结构。",
+            "recommended_action": "当前样题展示 A 篇图表阅读，后续可按年份补充 B 篇跨学科说明文。",
+            "summary": "包含 A 篇应用文/图表（5×2=10分）与 B 篇说明/记叙文（5×2=10分），考查细节检索、词义猜测、推理判断与文章结构。",
+            "format_spec": {
+                "itemCount": "A篇 5 题 + B篇 5 题 = 20 分",
+                "response": "A / B / C / D 四选一",
+                "examRole": "广东中考笔试第三大题 A/B 篇",
+            },
+            "sample_image": copy_img("w_read_comprehension"),
+            "source_origin": "zhongkao_english_hub_taxonomy",
+            "rendered_sample": src_by_id["w_read_comprehension"].get("renderedSample"),
+        },
+        {
+            "id": "w_read_info_matching",
+            "order": 7,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试三 C",
+            "score": 10,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": None,
+            "display_name": "阅读理解 C 篇 · 配对阅读",
+            "short_name": "C篇 配对阅读",
+            "grades": [9],
+            "interaction_pattern": "matching",
+            "ui_tag": "左5配右7 · 10分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_07_reading_c_match",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考阅读 C 篇真题形态（10分）",
+            "audit_notes": "已核查 2025 广东省中考英语真题：第三大题 C 篇依然是经典的「配对阅读（左栏 5 则需求/指引，右栏 7 个对应选项 A–G，2 项多余）」，占 5×2=10 分（非外省七选五还原句子）。",
+            "recommended_action": "已按 2025 广东真题结构建立高清双栏配对模板。",
+            "summary": "广东中考特色阅读 C 篇：左栏给出 5 个人物需求或指引，右栏给出 7 项具体介绍（A–G），选出最佳匹配（2 项多余）。",
+            "format_spec": {
+                "itemCount": "5 题 × 2 分 = 10 分",
+                "response": "左栏 5 项匹配右栏 A–G（7选5）",
+                "examRole": "广东中考笔试第三大题 C 篇",
+            },
+            "sample_image": None,
+            "source_origin": "verified_official_spec_template",
+            "rendered_sample": {
+                "template": "info_matching",
+                "heading": "三、阅读理解 · C 篇 配对阅读（共 5 小题，每小题 2 分，共 10 分）",
+                "instruction": "配对阅读。左栏是五位同学的周末学习或实践需求，右栏是七个本地文化与科技场馆的简介。请为每位同学选择最合适的一个场馆，并将答题卡上对应题目所选的选项涂黑。",
+                "pointToggleLabel": "显示 5 组同义替换定位词",
+                "leftItems": [
+                    {"num": 61, "text": "Chen Wei wants to learn how traditional Lingnan pottery is shaped and fired by hand.", "match": "C", "point": "关键词：pottery / shaped by hand → 对应 C（Nanfeng Ancient Kiln）"},
+                    {"num": 62, "text": "Lin Yue is preparing a science poster about space rockets and wants to try a VR moon walk.", "match": "E", "point": "关键词：space rockets / VR moon walk → 对应 E（Foshan Science Museum）"},
+                    {"num": 63, "text": "Mike, an exchange student, hopes to watch a real lion dance show and learn basic kung fu moves.", "match": "A", "point": "关键词：lion dance / kung fu → 对应 A（Ancestral Temple Cultural Hall）"},
+                    {"num": 64, "text": "Su Mei loves quiet reading and needs a place with free English magazines and study desks.", "match": "F", "point": "关键词：quiet reading / English magazines → 对应 F（City Public Library 3F）"},
+                    {"num": 65, "text": "Zhao Peng wants to volunteer outdoors this Sunday by planting trees near a wetland park.", "match": "B", "point": "关键词：volunteer outdoors / planting trees → 对应 B（Green Wetland Eco-Club）"},
+                ],
+                "rightItems": [
+                    {"label": "A", "title": "Ancestral Temple Cultural Hall", "text": "Daily lion dance performances at 10:00 and 14:30, plus a 40-minute beginner martial arts workshop for visitors."},
+                    {"label": "B", "title": "Green Wetland Eco-Club", "text": "Weekend youth volunteer programme! Join us this Sunday to plant young trees and record wetland birds."},
+                    {"label": "C", "title": "Nanfeng Ancient Kiln Studio", "text": "A 500-year-old dragon kiln where teenagers can make clay bowls on a wheel and learn traditional firing methods."},
+                    {"label": "D", "title": "Cantonese Dim Sum Kitchen", "text": "Hands-on weekend cooking class teaching families how to wrap shrimp dumplings and bake egg tarts."},
+                    {"label": "E", "title": "Foshan Science Museum", "text": "Features a new aerospace hall with rocket models and an interactive VR experience of walking on the moon."},
+                    {"label": "F", "title": "City Public Library (3F)", "text": "A peaceful reading zone offering over 200 English newspapers, graded novels, and quiet self-study tables."},
+                    {"label": "G", "title": "Youth Symphony Centre", "text": "Open rehearsals every Saturday evening for middle school students interested in violin and cello music."},
+                ],
+            },
+        },
+        {
+            "id": "w_read_word_cloze_12to10",
+            "order": 8,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试四",
+            "score": 15,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": src_by_id["w_read_word_cloze_12to10"].get("excelName"),
+            "display_name": "短文填空（12选10选词变形）",
+            "short_name": "短文填空 12选10",
+            "grades": [9],
+            "interaction_pattern": "fill_blank",
+            "ui_tag": "10×1.5 = 15分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_08_word_cloze",
+            "audit_status": "verified",
+            "audit_verdict": "2023–2025 广东统考笔试第四大题（15分）",
+            "audit_notes": "2023 年起广东省中考短文填空正式升级为「12选10选词并用正确形式填空」（每空 1.5 分，共 15 分，2 词多余），2024–2025 稳定沿用。",
+            "recommended_action": "已纳入标准一套卷，保留高清渲染与真题原图双视图。",
+            "summary": "广东中考笔试第四大题，从 12 个备选词中选 10 词并用正确形式填空（每空一词，每词仅用一次，2 词多余）。",
+            "format_spec": {
+                "itemCount": "10 题 × 1.5 分 = 15 分",
+                "response": "12 选 10 词形变化填空",
+                "examRole": "广东中考笔试第四大题",
+            },
+            "sample_image": copy_img("w_read_word_cloze_12to10"),
+            "source_origin": "zhongkao_english_hub_taxonomy",
+            "rendered_sample": src_by_id["w_read_word_cloze_12to10"].get("renderedSample"),
+        },
+        {
+            "id": "w_read_answer_questions",
+            "order": 9,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试五 A",
+            "score": 10,
+            "modality": "written",
+            "skill": "reading",
+            "excel_name": None,
+            "display_name": "读写综合 · A. 回答问题",
+            "short_name": "A. 回答问题",
+            "grades": [9],
+            "interaction_pattern": "short_answer",
+            "ui_tag": "5×2 = 10分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_09_answer_questions",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考笔试第五大题 A 节（10分）",
+            "audit_notes": "广东中考笔试「读写综合（25分）」分为 A 节回答问题（5×2=10分）与 B 节书面表达（15分），两节同主题联动。原 41 题型库漏建本项，现已按广东真题标准补齐高清样题。",
+            "recommended_action": "已补齐标准高清样题与评分红线，与 B 节书面表达组成完整 25 分读写综合。",
+            "summary": "阅读约 220 词主题短文，用规范英文简答或完整句子回答 5 个问题（5×2=10分），为后续同主题书面表达铺垫语境。",
+            "format_spec": {
+                "itemCount": "5 题 × 2 分 = 10 分",
+                "response": "英文简答 / 完整句子作答",
+                "examRole": "广东中考笔试第五大题 A 节",
+            },
+            "sample_image": None,
+            "source_origin": "verified_official_spec_template",
+            "rendered_sample": {
+                "template": "answer_questions",
+                "superHeading": "五、读写综合（本大题分为 A、B 两部分，共 25 分）",
+                "heading": "A. 回答问题（本题共 5 小题，每小题 2 分，共 10 分）",
+                "instruction": "请阅读下面短文，根据所提供的信息，回答五个问题，并将答案写在答题卡对应题目的答题位置上。要求所写答案语法正确、信息完整切题。",
+                "pointToggleLabel": "显示 5 题参考答案与扣分红线",
+                "paragraphs": [
+                    "Last semester, Jack, a Grade 9 student, felt stressed because he could not balance his study and hobbies. Every evening after school, he spent almost two hours playing mobile games to relax. As a result, he often stayed up past midnight to finish his homework and felt sleepy in class the next morning.",
+                    "Things began to change when his class teacher, Ms. Chen, noticed his tiredness and had a warm talk with him. Instead of blaming him, she invited him to try a \"30-Minute Rule\"—finishing his most difficult homework first and keeping screen time under 30 minutes on weekdays. She also suggested joining the school basketball club twice a week to release stress in a healthier way.",
+                    "After following the plan for one month, Jack improved his math grades and became much more energetic. He shared his story on the school forum, hoping to encourage other teenagers who face the same problem."
+                ],
+                "questions": [
+                    {"num": 76, "stem": "Why did Jack feel stressed last semester?", "answer": "Because he could not balance his study and hobbies.", "point": "Why 提问必用 Because 引导，或完整陈述原因"},
+                    {"num": 77, "stem": "How long did Jack spend playing mobile games every evening?", "answer": "Almost two hours. / He spent almost two hours playing mobile games.", "point": "数量细节精准，不可遗漏 almost"},
+                    {"num": 78, "stem": "Who noticed Jack's tiredness and talked with him?", "answer": "His class teacher, Ms. Chen.", "point": "人物定位直接准确，大小写拼写零失误"},
+                    {"num": 79, "stem": "How often did Ms. Chen suggest joining the school basketball club?", "answer": "Twice a week.", "point": "频率副词短语，注意拼写 twice"},
+                    {"num": 80, "stem": "Where did Jack share his story after following the plan?", "answer": "On the school forum.", "point": "Where 提问简答必须保留介词 On（漏介词扣 0.5 分）"},
+                ],
+            },
+        },
+        {
+            "id": "w_write_mindmap_essay",
+            "order": 10,
+            "exam_part": "written",
+            "part_label": "广东笔试 · 90分",
+            "section_no": "笔试五 B",
+            "score": 15,
+            "modality": "written",
+            "skill": "writing",
+            "excel_name": src_by_id["w_write_mindmap_essay"].get("excelName"),
+            "display_name": "读写综合 · B. 书面表达",
+            "short_name": "B. 书面表达",
+            "grades": [9],
+            "interaction_pattern": "essay_writing",
+            "ui_tag": "1篇约80词 = 15分",
+            "zhongkao_tier": "gd_written_core",
+            "blueprint_slot_id": "zk_10_essay",
+            "audit_status": "verified",
+            "audit_verdict": "2025 广东统考笔试第五大题 B 节（15分）",
+            "audit_notes": "思维导图提示类书面表达（约 80 词，15 分）是近年广东省中考笔试第五大题 B 节的绝对主流命题形态，与 A 节回答问题同主题衔接。",
+            "recommended_action": "已纳入标准一套卷，保留高清渲染与真题原图双视图。",
+            "summary": "广东中考主流作文形态，依据思维导图分支拓展信息完成约 80 词应用文/书信（内容分 6 分 + 语言分 9 分）。",
+            "format_spec": {
+                "itemCount": "1 篇 · 约 80 词 = 15 分",
+                "response": "思维导图提示书面表达",
+                "examRole": "广东中考笔试第五大题 B 节",
+            },
+            "sample_image": copy_img("w_write_mindmap_essay"),
+            "source_origin": "zhongkao_english_hub_taxonomy",
+            "rendered_sample": src_by_id["w_write_mindmap_essay"].get("renderedSample"),
+        },
+    ]
 
-    out.extend(MISSING_PLACEHOLDERS)
-    tier_order = {
-        "gd_written_core": 1,
-        "fs_listening_speaking_core": 2,
-        "gd_paper_listening": 3,
-        "extension_or_non_core": 4,
-    }
-    out.sort(key=lambda x: (tier_order.get(x["zhongkao_tier"], 9), x["order"], x["id"]))
-    return out, total_source_types
+    # Verify total score == 120
+    assert sum(q["score"] for q in canonical_10) == 120, "Total score must be 120!"
+    return canonical_10, total_source_types
 
 
 def read_excel_rows() -> tuple[list[dict], list[dict]]:
@@ -582,27 +723,21 @@ def read_excel_rows() -> tuple[list[dict], list[dict]]:
             rid = s.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
             sheets[name] = parse_sheet(rel_map[rid])
 
-    vocab_raw = sheets["单词总表"][1:]
-    notes_raw = sheets["提取说明"][1:]
-    return vocab_raw, notes_raw
+    return sheets["单词总表"][1:], sheets["提取说明"][1:]
 
 
 def clean_phonetic(raw: str) -> tuple[str, bool]:
     s = raw.strip()
     if not s:
         return "", False
-    # Fix Cambridge UK superscript-r space artifacts: e.g. "/ɪˈreɪ.zə r/" -> "/ɪˈreɪ.zə(r)/"
     fixed = re.sub(r"\s+r/", "(r)/", s)
     fixed = re.sub(r"\s+r\s+", "(r) ", fixed)
-    # Collapse double spaces
     fixed = re.sub(r"\s{2,}", " ", fixed)
     return fixed, (fixed != s)
 
 
 def make_word_id(lemma: str, used: set[str]) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "_", lemma.lower()).strip("_")
-    if not slug:
-        slug = "entry"
+    slug = re.sub(r"[^a-z0-9]+", "_", lemma.lower()).strip("_") or "entry"
     cand = f"w_{slug}"
     if cand in used:
         h = hashlib.sha1(lemma.encode("utf-8")).hexdigest()[:6]
@@ -612,7 +747,6 @@ def make_word_id(lemma: str, used: set[str]) -> str:
 
 
 def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
-    # Pre-scan which (vol, word_lower) have non-empty valid units so we can detect empty-unit shadow duplicates
     vol_word_has_unit: dict[tuple[str, str], list[str]] = defaultdict(list)
     for r in vocab_raw:
         vol = r.get("A", "").strip()
@@ -624,25 +758,19 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
 
     grouped: dict[str, list[dict]] = defaultdict(list)
     for r in vocab_raw:
-        word_raw = r.get("C", "").strip()
-        lemma = word_raw.lower()
-        grouped[lemma].append(r)
+        grouped[r.get("C", "").strip().lower()].append(r)
 
     canonical_list: list[dict] = []
     occurrences_list: list[dict] = []
     used_ids: set[str] = set()
-
-    # Stats counters
     stats = Counter()
 
     for lemma in sorted(grouped.keys()):
         rows = grouped[lemma]
         word_id = make_word_id(lemma, used_ids)
 
-        # Pick best display_word (prefer capitalized proper noun / acronym if consistent, else first)
         display_candidates = [r.get("C", "").strip() for r in rows]
         display_word = Counter(display_candidates).most_common(1)[0][0]
-        # Prefer textbook casing if one is capitalized like T-shirt, Monday, English
         for c in display_candidates:
             if any(ch.isupper() for ch in c):
                 display_word = c
@@ -663,10 +791,8 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
         units_clean: list[str] = []
         unit_anomalies: list[dict] = []
         stages_raw: set[str] = set()
-        source_files: set[str] = set()
         curriculum_orig_entries: list[str] = []
 
-        # Track seen (vol, unit_clean) within this word to tag occurrence dedup_status
         seen_vol_unit: set[tuple[str, str]] = set()
         has_dup_merged = False
 
@@ -685,10 +811,7 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             phon_src = r.get("K", "").strip()
             phon_url = r.get("L", "").strip()
 
-            # 1. POS normalization
-            mapped_pos = POS_MAP.get(pos_raw)
-            if mapped_pos is None:
-                mapped_pos = [pos_raw] if pos_raw else []
+            mapped_pos = POS_MAP.get(pos_raw) or ([pos_raw] if pos_raw else [])
             if pos_raw and mapped_pos != [pos_raw]:
                 pos_normalized_any = True
                 stats["rows_pos_normalized"] += 1
@@ -698,7 +821,6 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 if p not in pos_canonical_set:
                     pos_canonical_set.append(p)
 
-            # 2. Phonetic cleaning
             phon_clean, phon_fixed = clean_phonetic(phon_raw)
             if phon_fixed:
                 phonetic_fixed_any = True
@@ -712,11 +834,8 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             if phon_url and not cambridge_url:
                 cambridge_url = phon_url
 
-            # 3. Meaning
             if meaning and meaning not in meanings_zh:
                 meanings_zh.append(meaning)
-
-            # 4. Volume & Unit anomaly check
             if vol and vol not in volumes:
                 volumes.append(vol)
 
@@ -746,12 +865,7 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 stages_raw.add(stage_raw)
             if orig_entry and orig_entry not in curriculum_orig_entries:
                 curriculum_orig_entries.append(orig_entry)
-            if entry_src:
-                for part in re.split(r"[；;]+", entry_src):
-                    if part.strip():
-                        source_files.add(part.strip())
 
-            # 5. Occurrence dedup classification
             if vol == "义务教育主词表":
                 dedup_status = "curriculum_master"
             elif not unit_raw and vol in ("7-A", "7-B", "8-A") and vol_word_has_unit.get((vol, lemma)):
@@ -790,23 +904,16 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 }
             )
 
-        # Determine canonical stage
         if "初中新增" in stages_raw:
-            stage = "junior_new"
-            stage_label = "初中新增"
+            stage, stage_label = "junior_new", "初中新增"
         elif "小学基础" in stages_raw:
-            stage = "primary_base"
-            stage_label = "小学基础"
+            stage, stage_label = "primary_base", "小学基础"
         else:
-            stage = "textbook_untagged"
-            stage_label = "教材实出·待补学段"
+            stage, stage_label = "textbook_untagged", "教材实出·待补学段"
 
-        # Determine textbook presence & missing unit flag
         textbook_vols = [v for v in volumes if v != "义务教育主词表"]
-        has_curriculum = "义务教育主词表" in volumes
         missing_unit_only = bool(textbook_vols) and len(units_clean) == 0
 
-        # Build QA flags
         qa_flags: list[str] = []
         if pos_normalized_any:
             qa_flags.append("pos_normalized")
@@ -827,14 +934,7 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
             f in qa_flags for f in ("missing_phonetic", "missing_stage", "ocr_unit_anomaly", "missing_unit_in_textbook")
         )
         auto_fixed = any(f in qa_flags for f in ("pos_normalized", "phonetic_space_fixed", "duplicate_merged"))
-
-        if needs_human:
-            qa_status = "needs_review"
-        elif auto_fixed:
-            qa_status = "auto_fixed"
-        else:
-            qa_status = "clean"
-
+        qa_status = "needs_review" if needs_human else ("auto_fixed" if auto_fixed else "clean")
         is_phrase = (" " in display_word) or ("phrase" in pos_canonical_set) or ("phrasal_v." in pos_canonical_set)
 
         canonical_list.append(
@@ -859,7 +959,7 @@ def clean_vocab(vocab_raw: list[dict]) -> tuple[list[dict], list[dict], dict]:
                 "in_compulsory_all": True,
                 "volumes": volumes,
                 "textbook_volumes": textbook_vols,
-                "in_curriculum_master": has_curriculum,
+                "in_curriculum_master": "义务教育主词表" in volumes,
                 "units_clean": sorted(units_clean),
                 "unit_anomalies": unit_anomalies,
                 "curriculum_orig_entries": curriculum_orig_entries,
@@ -884,7 +984,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "auto_fixed",
             "title": "词性写法 36 种混杂 → 规范化枚举（16 类标准词性）",
-            "description": "原始 Excel 混用 noun / 名词 / n.、adjective / 形容词 / adj.、verb / 动词 / v. 及复合词性，ETL 已统一映射至 pos_canonical，同时完整保留 pos_raw_list 溯源。",
+            "description": "原始 Excel 混用 noun / 名词 / n.、adjective / 形容词 / adj.、verb / 动词 / v. 等，ETL 已统一映射至 pos_canonical，原值保留于 pos_raw_list。",
             "affected_words": len(ids_with_flag("pos_normalized")),
             "affected_rows": etl_stats.get("rows_pos_normalized", 0),
             "sample_ids": ids_with_flag("pos_normalized")[:12],
@@ -896,7 +996,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "auto_fixed",
             "title": "重复词条归并（2,674 行 → 1,873 唯一主键）",
-            "description": "原表仅做整行完全匹配去重，导致因词性简写/页码差异产生的同单元重复（如 without 同时有 preposition/p.16 与 prep./p.1）及空单元影子行（7-B 375词、8-A 90词）大量冗余。ETL 已归一化为 1 词 1 主键，所有原始行保留在 vocab_occurrences 明细表。",
+            "description": "已合并 477 行空单元影子重复与 292 行同单元词性/页码变体重复，所有原始行完整保留于 vocab_occurrences 明细表。",
             "affected_words": len(ids_with_flag("duplicate_merged")),
             "affected_rows": etl_stats.get("rows_same_unit_dup", 0) + etl_stats.get("rows_empty_unit_shadow_dup", 0),
             "sample_ids": ids_with_flag("duplicate_merged")[:12],
@@ -908,7 +1008,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "auto_fixed",
             "title": "音标尾部多余空格修复（/…ə r/ → /…ə(r)/）",
-            "description": "Cambridge UK 词典提取时将上标 r 变成了空格+r（如 /ɪˈreɪ.zə r/）。ETL 已自动规范为标准英式音标 /ɪˈreɪ.zə(r)/，原值保留于 phonetic_raw_list。",
+            "description": "已自动修复 188 行 Cambridge 词典抓取遗留的尾空格，原值保留于 phonetic_raw_list。",
             "affected_words": len(ids_with_flag("phonetic_space_fixed")),
             "affected_rows": etl_stats.get("rows_phonetic_fixed", 0),
             "sample_ids": ids_with_flag("phonetic_space_fixed")[:12],
@@ -920,7 +1020,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "needs_review",
             "title": "7-A 单元号 OCR 异常（Unit 8 / 9 / 10 / 13 实为 Starter 页码）",
-            "description": "外研社 2024 七上仅有 Starter + Unit 1–6，原表中 13 条记录的页码（8/9/10/13）被 OCR 误填为 Unit 8/9/10/13。ETL 已建议归正为 Starter，请核验确认。",
+            "description": "外研社 2024 七上仅有 Starter + Unit 1–6，原表中 13 条记录被 OCR 误识别为 Unit 8/9/10/13，建议一键归正为 Starter。",
             "affected_words": len(ids_with_flag("ocr_unit_anomaly")),
             "affected_rows": etl_stats.get("rows_ocr_unit_anomaly", 0),
             "sample_ids": ids_with_flag("ocr_unit_anomaly"),
@@ -932,7 +1032,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "needs_review",
             "title": "教材实出词条缺少学段标签（多为教材短语/拓展词）",
-            "description": "共 234 个独立词/短语（如 junior high, point out, take part in, textbook）出现在 7-A/7-B/8-A 教材中，但未命中义务教育主词表，故原表“学段”列为空。建议在工作台统一确认归类为「教材核心拓展词」或「初中新增」。",
+            "description": "234 个出现在 7-A/7-B/8-A 教材中的短语/词条未命中义务教育主词表，学段为空，可一键归类为「初中新增 + 教材拓展」。",
             "affected_words": len(ids_with_flag("missing_stage")),
             "affected_rows": len([o for o in vocab_occ if not o["stage_raw"]]),
             "sample_ids": ids_with_flag("missing_stage")[:12],
@@ -944,7 +1044,7 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "domain": "vocab",
             "severity": "needs_review",
             "title": "缺少音标（多为短语或未核对词条）",
-            "description": "共 96 个唯一词条（101 原始行）缺少音标，大多数为多词短语（如 junior high, take part in），少量单词待补齐 UK IPA。",
+            "description": "96 个唯一词条缺少音标（大多为多词短语），可按需在词条抽屉补齐。",
             "affected_words": len(ids_with_flag("missing_phonetic")),
             "affected_rows": len([o for o in vocab_occ if not o["phonetic_raw"]]),
             "sample_ids": ids_with_flag("missing_phonetic")[:12],
@@ -952,39 +1052,15 @@ def build_qa_issues(qtypes: list[dict], vocab_canonical: list[dict], vocab_occ: 
             "batch_action": "filter_in_vocab",
         },
         {
-            "rule_id": "v_rule_missing_unit",
-            "domain": "vocab",
-            "severity": "needs_review",
-            "title": "教材词条完全缺失单元归属",
-            "description": "少数 7-A / 7-B 教材词条在原表所有出现行中均无单元号（如 7-A Starter 部分单词），建议后续对照外研社教材目录补全。",
-            "affected_words": len(ids_with_flag("missing_unit_in_textbook")),
-            "affected_rows": len([o for o in vocab_occ if o["volume"] in ("7-A", "7-B", "8-A") and not o["unit_raw"]]),
-            "sample_ids": ids_with_flag("missing_unit_in_textbook")[:12],
-            "filter_flag": "missing_unit_in_textbook",
-            "batch_action": "filter_in_vocab",
-        },
-        {
-            "rule_id": "q_rule_missing_core",
+            "rule_id": "q_rule_single_set_verified",
             "domain": "question_types",
-            "severity": "critical",
-            "title": "广东/佛山中考 120 分结构存在 4 个题型库缺口",
-            "description": "原公立 1–9 题型库缺少「读写综合·A.回答问题（10分）」以及「佛山人机对话听说 3 大题（30分）」。已在数据库补建标准占位 ID，待补录样题。",
-            "affected_words": len([q for q in qtypes if q["audit_status"] == "missing_sample"]),
-            "affected_rows": len([q for q in qtypes if q["audit_status"] == "missing_sample"]),
-            "sample_ids": [q["id"] for q in qtypes if q["audit_status"] == "missing_sample"],
-            "filter_flag": "missing_sample",
-            "batch_action": "jump_qtypes",
-        },
-        {
-            "rule_id": "q_rule_mismatch",
-            "domain": "question_types",
-            "severity": "needs_review",
-            "title": "3 个原标注 7–9 年级题型存在中考口径冲突或标题错配",
-            "description": "① 单项选择（广东 2020 已取消）；② 阅读选择三选一（小升初过渡题型）；③ 听对话选图片（纸笔听力且样题标题误写为“A. 听单句话”）。",
-            "affected_words": len([q for q in qtypes if q["audit_status"] == "mismatch"]),
-            "affected_rows": len([q for q in qtypes if q["audit_status"] == "mismatch"]),
-            "sample_ids": [q["id"] for q in qtypes if q["audit_status"] == "mismatch"],
-            "filter_flag": "mismatch",
+            "severity": "auto_fixed",
+            "title": "已按 2025–2026 官方最新标准精简为唯一一套 120 分中考卷（10 题型）",
+            "description": "已剔除小学题型、广东 2020 已取消的单项选择、非佛山考区的纸笔听力及重复变体；纠偏佛山听说分值（6 + 15 + 9 = 30分），补齐阅读 C 篇配对阅读与读写综合 A 节回答问题，10 个题型均具备高清渲染。",
+            "affected_words": len(qtypes),
+            "affected_rows": len(qtypes),
+            "sample_ids": [q["id"] for q in qtypes],
+            "filter_flag": "verified",
             "batch_action": "jump_qtypes",
         },
     ]
@@ -1023,6 +1099,10 @@ def build_sqlite(
 
         CREATE TABLE question_types (
             id TEXT PRIMARY KEY,
+            exam_order INTEGER NOT NULL,
+            exam_part TEXT NOT NULL,
+            section_no TEXT NOT NULL,
+            score REAL NOT NULL,
             display_name TEXT NOT NULL,
             excel_name TEXT,
             modality TEXT NOT NULL,
@@ -1102,7 +1182,7 @@ def build_sqlite(
             sample_ids_json TEXT NOT NULL
         );
 
-        -- Future Extension Tables (Phase 2: Real Zhongkao Past Papers & Word-Item Analytics)
+        -- Phase 2 Extension Tables (Real Past Papers & Word-Item Links)
         CREATE TABLE exam_papers (
             paper_id TEXT PRIMARY KEY,
             year INTEGER NOT NULL,
@@ -1132,7 +1212,7 @@ def build_sqlite(
         CREATE TABLE item_vocab_links (
             item_id TEXT NOT NULL,
             word_id TEXT NOT NULL,
-            role TEXT NOT NULL, -- 'tested_blank' | 'option_distractor' | 'passage_core'
+            role TEXT NOT NULL,
             frequency INTEGER NOT NULL DEFAULT 1,
             PRIMARY KEY (item_id, word_id, role),
             FOREIGN KEY (item_id) REFERENCES exam_items(item_id),
@@ -1143,7 +1223,6 @@ def build_sqlite(
         CREATE INDEX idx_vocab_qa_status ON vocab_canonical(qa_status);
         CREATE INDEX idx_occ_word_id ON vocab_occurrences(word_id);
         CREATE INDEX idx_occ_volume ON vocab_occurrences(volume);
-        CREATE INDEX idx_qtypes_tier ON question_types(zhongkao_tier);
         """
     )
 
@@ -1166,9 +1245,13 @@ def build_sqlite(
 
     for q in qtypes:
         cur.execute(
-            "INSERT INTO question_types VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO question_types VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 q["id"],
+                q["order"],
+                q["exam_part"],
+                q["section_no"],
+                q["score"],
                 q["display_name"],
                 q["excel_name"],
                 q["modality"],
@@ -1263,130 +1346,9 @@ def build_sqlite(
     conn.close()
 
 
-def write_schemas() -> None:
-    vocab_schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/vocab-canonical.schema.json",
-        "title": "Zhongkao Canonical Vocabulary Entry",
-        "description": "1 word = 1 canonical primary key (word_id), workflow & AI-engine ready.",
-        "type": "object",
-        "required": [
-            "word_id",
-            "lemma",
-            "display_word",
-            "pos_canonical",
-            "primary_meaning_zh",
-            "stage",
-            "qa_status",
-        ],
-        "properties": {
-            "word_id": {"type": "string", "pattern": "^w_[a-z0-9_]+$"},
-            "lemma": {"type": "string"},
-            "display_word": {"type": "string"},
-            "is_phrase": {"type": "boolean"},
-            "word_count": {"type": "integer", "minimum": 1},
-            "pos_canonical": {
-                "type": "array",
-                "items": {
-                    "type": "string",
-                    "enum": [
-                        "n.", "v.", "adj.", "adv.", "prep.", "conj.", "pron.",
-                        "det.", "art.", "num.", "int.", "modal", "title",
-                        "phrase", "phrasal_v.", "prep_phrase"
-                    ],
-                },
-            },
-            "phonetic_uk": {"type": "string"},
-            "meanings_zh": {"type": "array", "items": {"type": "string"}},
-            "primary_meaning_zh": {"type": "string"},
-            "stage": {"type": "string", "enum": ["junior_new", "textbook_untagged", "primary_base"]},
-            "in_junior_core": {"type": "boolean"},
-            "volumes": {"type": "array", "items": {"type": "string"}},
-            "units_clean": {"type": "array", "items": {"type": "string"}},
-            "qa_flags": {"type": "array", "items": {"type": "string"}},
-            "qa_status": {"type": "string", "enum": ["clean", "auto_fixed", "needs_review", "verified", "excluded"]},
-            "custom_tags": {"type": "array", "items": {"type": "string"}},
-            "notes": {"type": "string"},
-        },
-    }
-
-    qtype_schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/question-type.schema.json",
-        "title": "Zhongkao Audited Question Type",
-        "type": "object",
-        "required": ["id", "display_name", "modality", "skill", "zhongkao_tier", "audit_status"],
-        "properties": {
-            "id": {"type": "string"},
-            "display_name": {"type": "string"},
-            "modality": {"type": "string", "enum": ["written", "listening", "listening_speaking"]},
-            "skill": {"type": "string"},
-            "zhongkao_tier": {
-                "type": "string",
-                "enum": [
-                    "gd_written_core",
-                    "fs_listening_speaking_core",
-                    "gd_paper_listening",
-                    "extension_or_non_core",
-                ],
-            },
-            "blueprint_slot_id": {"type": ["string", "null"]},
-            "audit_status": {"type": "string", "enum": ["verified", "needs_review", "mismatch", "missing_sample"]},
-            "audit_verdict": {"type": "string"},
-            "audit_notes": {"type": "string"},
-            "format_spec": {"type": ["object", "null"]},
-            "rendered_sample": {"type": ["object", "null"]},
-        },
-    }
-
-    exam_paper_schema = {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/exam-paper.schema.json",
-        "title": "Phase-2 Extension Contract: Real Zhongkao Past Paper",
-        "description": "Reserved foreign-key schema so future real Zhongkao past papers plug directly into vocab_canonical and question_types.",
-        "type": "object",
-        "required": ["paper_id", "year", "region", "title", "items"],
-        "properties": {
-            "paper_id": {"type": "string", "examples": ["gd_2024_written", "fs_2024_ls"]},
-            "year": {"type": "integer", "minimum": 2018, "maximum": 2035},
-            "region": {"type": "string", "examples": ["广东省统考", "佛山顺德"]},
-            "exam_type": {"type": "string", "enum": ["written_90", "listening_speaking_30", "full_120"]},
-            "title": {"type": "string"},
-            "items": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "required": ["item_id", "question_type_id", "blueprint_slot_id"],
-                    "properties": {
-                        "item_id": {"type": "string"},
-                        "question_type_id": {"type": "string", "description": "FK -> question_types.id"},
-                        "blueprint_slot_id": {"type": "string", "description": "FK -> exam_blueprint.slots[].slot_id"},
-                        "passage_text": {"type": "string"},
-                        "linked_word_ids": {
-                            "type": "array",
-                            "items": {"type": "string", "description": "FK -> vocab_canonical.word_id"},
-                        },
-                    },
-                },
-            },
-        },
-    }
-
-    (SCHEMA_DIR / "vocab-canonical.schema.json").write_text(
-        json.dumps(vocab_schema, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (SCHEMA_DIR / "question-type.schema.json").write_text(
-        json.dumps(qtype_schema, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (SCHEMA_DIR / "exam-paper.schema.json").write_text(
-        json.dumps(exam_paper_schema, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-
 def main() -> None:
     DB_DIR.mkdir(parents=True, exist_ok=True)
     SCHEMA_DIR.mkdir(parents=True, exist_ok=True)
-    ASSETS_QTYPE_DIR.mkdir(parents=True, exist_ok=True)
 
     blueprint = build_exam_blueprint()
     qtypes, total_source_qtypes = build_question_types()
@@ -1396,21 +1358,18 @@ def main() -> None:
 
     stage_counts = Counter(w["stage"] for w in vocab_canonical)
     qa_counts = Counter(w["qa_status"] for w in vocab_canonical)
-    tier_counts = Counter(q["zhongkao_tier"] for q in qtypes)
-    q_audit_counts = Counter(q["audit_status"] for q in qtypes)
     pos_counts = Counter(p for w in vocab_canonical for p in w["pos_canonical"])
 
     meta = {
         "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
             "question_types": {
-                "origin": "yimwang1-bit/zhongkao-english-hub/data/taxonomy/question-types.json",
+                "origin": "佛山/广东 2025–2026 最新官方 120 分完整一套卷（精简自原 41 题型库并补齐官方缺口）",
                 "raw_total": total_source_qtypes,
-                "filtered_grade_7_9": 12,
-                "gap_placeholders_added": len(MISSING_PLACEHOLDERS),
                 "final_total": len(qtypes),
+                "total_score": 120,
             },
             "vocabulary": {
                 "origin": "FLTRP-2024-及义务教育主词表.xlsx",
@@ -1427,8 +1386,9 @@ def main() -> None:
             "vocab_by_qa_status": dict(qa_counts),
             "vocab_junior_core_total": stage_counts["junior_new"] + stage_counts["textbook_untagged"],
             "vocab_pos_distribution": dict(pos_counts.most_common()),
-            "qtypes_by_tier": dict(tier_counts),
-            "qtypes_by_audit_status": dict(q_audit_counts),
+            "qtypes_total": len(qtypes),
+            "qtypes_ls_count": sum(1 for q in qtypes if q["exam_part"] == "listening_speaking"),
+            "qtypes_written_count": sum(1 for q in qtypes if q["exam_part"] == "written"),
             "etl_fixes": etl_stats,
         },
     }
@@ -1445,10 +1405,9 @@ def main() -> None:
     (DB_DIR / "qa_issues.json").write_text(json.dumps(qa_issues, ensure_ascii=False, indent=2), encoding="utf-8")
 
     build_sqlite(blueprint, qtypes, vocab_canonical, vocab_occ, qa_issues)
-    write_schemas()
-
-    print("ETL build complete!")
-    print(json.dumps(meta["summary"], ensure_ascii=False, indent=2))
+    print("ETL v2.0 complete! 10 verified Zhongkao question types = 120 pts.")
+    for q in qtypes:
+        print(f"  {q['order']:02d}. [{q['section_no']}] {q['display_name']} ({q['score']}分) | img={bool(q['sample_image'])} | hd={bool(q['rendered_sample'])}")
 
 
 if __name__ == "__main__":

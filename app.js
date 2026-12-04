@@ -39,30 +39,6 @@
     'phrase', 'phrasal_v.', 'prep_phrase'
   ];
 
-  // Directory structure for 中考题型库 (clean, matching reference tree)
-  const QTYPE_TREE = [
-    {
-      group: '广东中考笔试',
-      children: [
-        { id: 'gd_read', label: '阅读语篇', match: (q) => q.zhongkao_tier === 'gd_written_core' && q.id !== 'w_read_answer_questions' && q.id !== 'w_write_mindmap_essay' },
-        { id: 'gd_rw', label: '读写综合', match: (q) => q.zhongkao_tier === 'gd_written_core' && (q.id === 'w_read_answer_questions' || q.id === 'w_write_mindmap_essay') },
-      ],
-    },
-    {
-      group: '佛山中考听说',
-      children: [
-        { id: 'fs_ls', label: '人机听说 (30分)', match: (q) => q.zhongkao_tier === 'fs_listening_speaking_core' },
-      ],
-    },
-    {
-      group: '待核查 / 扩展',
-      children: [
-        { id: 'gd_paper_l', label: '广东纸笔听力', match: (q) => q.zhongkao_tier === 'gd_paper_listening' },
-        { id: 'ext_non', label: '扩展 / 非中考', match: (q) => q.zhongkao_tier === 'extension_or_non_core' },
-      ],
-    },
-  ];
-
   const state = {
     meta: null,
     blueprint: null,
@@ -77,9 +53,8 @@
 
     activeView: 'qtypes',
 
-    // View 1: Qtypes
-    qtypeNodeId: 'gd_read',
-    qtypeSelectedId: 'w_read_grammar_cloze',
+    // View 1: Single complete 120-pt Zhongkao paper (10 types in bottom filmstrip)
+    qtypeSelectedId: 'zk_ls_imitation',
     qtypeViewMode: 'rendered', // 'rendered' | 'original'
     qtypeShowPoints: false,
 
@@ -542,96 +517,148 @@
               </div>
             </div>`).join('')}
         </div>`;
+    } else if (tpl === 'ls_imitation') {
+      bodyHtml = `
+        <div class="hd-serif" style="padding:14px 16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--content);">
+          <p class="hd-para" style="margin:0;font-size:14px;line-height:1.85;">${formatHdExamText(rs.passage || '')}</p>
+        </div>
+        ${showPoints && rs.rubricPoints ? `
+          <div class="hd-divider" style="display:flex;flex-direction:column;gap:6px;">
+            <div class="hd-point" style="font-weight:700;">佛山听说 · 模仿朗读 6 分评分要点</div>
+            ${rs.rubricPoints.map((rp) => `<div style="font-size:12px;padding:6px 10px;border-radius:6px;background:var(--content);border:1px solid var(--border);"><strong style="color:var(--primary);">${esc(rp.tag)}：</strong>${esc(rp.detail)}</div>`).join('')}
+          </div>` : ''}`;
+    } else if (tpl === 'ls_info_get') {
+      const partA = rs.partA || {};
+      const partB = rs.partB || {};
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="hd-box">
+            <div class="hd-box-head" style="text-align:left;">${esc(partA.title || '')}</div>
+            <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+              <div style="font-size:12px;color:var(--muted-foreground);">${esc(partA.lead || '')}</div>
+              ${(partA.questions || []).map((q) => `
+                <div class="hd-serif" style="font-size:13px;">
+                  <div><strong class="mono">${q.num}.</strong> ${esc(q.stem)}</div>
+                  <div style="padding-left:18px;margin-top:3px;color:var(--muted-foreground);font-size:12.5px;">(${q.options.map((o) => esc(o)).join(' / ')})</div>
+                  ${showPoints && q.point ? `<div class="hd-point" style="padding-left:18px;margin-top:2px;">▸ ${esc(q.point)}</div>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>
+          <div class="hd-box">
+            <div class="hd-box-head" style="text-align:left;">${esc(partB.title || '')}</div>
+            <div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:12px;color:var(--muted-foreground);">${esc(partB.lead || '')}</div>
+              ${(partB.questions || []).map((q) => `
+                <div class="hd-serif" style="font-size:13px;">
+                  <div><strong class="mono">${q.num}.</strong> ${esc(q.stem)}</div>
+                  ${showPoints && q.point ? `<div class="hd-point" style="padding-left:18px;margin-top:2px;">▸ ${esc(q.point)}</div>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    } else if (tpl === 'ls_retell_ask') {
+      const mm = rs.mindmap ? `
+        <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0;">
+          <div style="padding:6px 18px;border:1.5px solid var(--foreground);border-radius:6px;font-weight:700;background:var(--content);">${esc(rs.mindmap.root)}</div>
+          <svg viewBox="0 0 600 32" style="width:100%;max-width:560px;height:28px;color:var(--foreground);" preserveAspectRatio="none" fill="none"><path d="M300 0V16M96 16H504M96 16V32M300 16V32M504 16V32" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+          <div class="hd-grid-3" style="width:100%;max-width:560px;">
+            ${rs.mindmap.branches.map((br) => `
+              <div style="border:1.5px solid var(--foreground);border-radius:6px;padding:8px 10px;background:var(--card);font-size:12px;">
+                <div style="font-weight:700;text-align:center;">${esc(br.title)}</div>
+                <div style="margin-top:5px;font-size:11.5px;">${(br.items || []).map((it) => `<div>${esc(it)}</div>`).join('')}</div>
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+      bodyHtml = `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${mm}
+          ${rs.retellStarter ? `<div class="hd-serif" style="padding:8px 12px;border-radius:7px;background:var(--content);border:1px solid var(--border);font-size:12.5px;">${esc(rs.retellStarter)}</div>` : ''}
+          <div class="hd-divider" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-weight:700;font-size:12.5px;">第二节 询问信息（1.5 分 × 2 = 3 分）</div>
+            ${(rs.askPrompts || []).map((ap) => `
+              <div style="font-size:12.5px;">
+                <div><strong class="mono">${ap.num}.</strong> ${esc(ap.cn)}</div>
+                ${showPoints && ap.point ? `<div class="hd-point" style="padding-left:18px;margin-top:2px;">▸ ${esc(ap.point)}</div>` : ''}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else if (tpl === 'info_matching') {
+      bodyHtml = `
+        <div class="hd-box hd-serif">
+          <div class="hd-grid-2" style="gap:0;">
+            <div style="border-right:1px solid var(--border-strong);padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+              <div style="font-family:var(--font-sans);font-size:11.5px;font-weight:700;color:var(--muted-foreground);">左栏 · 5 位同学需求</div>
+              ${(rs.leftItems || []).map((li) => `
+                <div style="font-size:12.5px;line-height:1.6;">
+                  <div><strong class="mono">${li.num}.</strong> ${esc(li.text)}</div>
+                  ${showPoints && li.point ? `<div class="hd-point" style="margin-top:2px;">▸ 匹配 ${esc(li.match)} · ${esc(li.point)}</div>` : ''}
+                </div>`).join('')}
+            </div>
+            <div style="padding:12px 14px;background:var(--content);display:flex;flex-direction:column;gap:8px;">
+              <div style="font-family:var(--font-sans);font-size:11.5px;font-weight:700;color:var(--muted-foreground);">右栏 · 7 项场馆简介（A–G，2项多余）</div>
+              ${(rs.rightItems || []).map((ri) => `
+                <div style="font-size:12px;line-height:1.55;">
+                  <strong>${esc(ri.label)}. ${esc(ri.title)}:</strong> ${esc(ri.text)}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    } else if (tpl === 'answer_questions') {
+      bodyHtml = `
+        <div class="hd-serif">${(rs.paragraphs || []).map((p) => `<p class="hd-para">${formatHdExamText(p)}</p>`).join('')}</div>
+        <div class="hd-divider hd-serif" style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+          ${(rs.questions || []).map((q) => `
+            <div>
+              <div><strong class="mono" style="margin-right:4px;">${q.num}.</strong>${esc(q.stem)}</div>
+              <div style="height:20px;border-bottom:1px solid var(--border-strong);margin:2px 0 0 20px;"></div>
+              ${showPoints ? `<div class="hd-point" style="padding-left:20px;margin-top:4px;">参考答案：${esc(q.answer)} &nbsp;|&nbsp; ${esc(q.point)}</div>` : ''}
+            </div>`).join('')}
+        </div>`;
     }
 
     return `<div class="hd-paper">${headerHtml}${bodyHtml}</div>`;
   }
 
-  // ==================== VIEW 1: 中考题型库 ====================
-  function getQtypeNodeMeta(nodeId) {
-    for (const grp of QTYPE_TREE) {
-      for (const ch of grp.children) {
-        if (ch.id === nodeId) return { group: grp.group, ...ch };
-      }
-    }
-    return { group: QTYPE_TREE[0].group, ...QTYPE_TREE[0].children[0] };
-  }
-
+  // ==================== VIEW 1: 中考全卷题型（无目录栏 · 完整 120 分一套卷） ====================
   function renderQtypesView() {
     const all = getAllQtypes();
-
-    // 1. Left directory sidebar
-    document.getElementById('qtypeDirSidebar').innerHTML = QTYPE_TREE.map((grp) => {
-      const grpCount = grp.children.reduce((acc, ch) => acc + all.filter(ch.match).length, 0);
-      return `
-        <div class="dir-group">
-          <div class="dir-group-head"><span>${esc(grp.group)}</span><span class="cnt">${grpCount}</span></div>
-          <div class="dir-items">
-            ${grp.children.map((ch) => {
-              const items = all.filter(ch.match);
-              const active = state.qtypeNodeId === ch.id;
-              return `
-                <button class="dir-btn ${active ? 'active' : ''}" data-qnode="${esc(ch.id)}">
-                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.label)}</span>
-                  <span class="cnt">${items.length}</span>
-                </button>`;
-            }).join('')}
-          </div>
-        </div>`;
-    }).join('');
-
-    // 2. Current node & selected item
-    const nodeMeta = getQtypeNodeMeta(state.qtypeNodeId);
-    const groupItems = all.filter(nodeMeta.match);
-    let current = groupItems.find((q) => q.id === state.qtypeSelectedId) || groupItems[0];
+    let current = all.find((q) => q.id === state.qtypeSelectedId) || all[0];
     if (current) state.qtypeSelectedId = current.id;
 
-    // 3. Upper stage (Left compact spec + Right HD paper canvas)
     const upperEl = document.getElementById('qtypeUpperStage');
     if (!current) {
-      upperEl.innerHTML = `<div style="padding:40px;color:var(--muted-foreground);">该分组下暂无题型</div>`;
+      upperEl.innerHTML = `<div style="padding:40px;color:var(--muted-foreground);">暂无题型数据</div>`;
       document.getElementById('qtypeFilmstrip').innerHTML = '';
       return;
     }
 
-    const curIdx = groupItems.findIndex((q) => q.id === current.id) + 1;
+    const curIdx = all.findIndex((q) => q.id === current.id) + 1;
     const hasRendered = !!current.rendered_sample;
     const hasImg = !!current.sample_image;
-    const effMode = state.qtypeViewMode === 'rendered' && hasRendered ? 'rendered' : hasImg ? 'original' : 'placeholder';
-
-    const tierInfo = TIER_META[current.zhongkao_tier] || { label: current.zhongkao_tier, chipCls: 'muted' };
-    const auditInfo = AUDIT_META[current.audit_status] || { label: current.audit_status, chipCls: 'muted', miniCls: 'warn' };
+    const effMode = state.qtypeViewMode === 'rendered' && hasRendered ? 'rendered' : hasImg ? 'original' : 'rendered';
     const pointBtnLabel = (hasRendered && current.rendered_sample.pointToggleLabel) || '显示考点标注';
 
+    const isLs = current.exam_part === 'listening_speaking';
     const rightStageHtml = effMode === 'rendered'
       ? renderHdSamplePaper(current.rendered_sample, state.qtypeShowPoints)
-      : effMode === 'original'
-        ? `<img id="qtypeOrigImg" class="hd-orig-img" src="${esc(current.sample_image)}" alt="${esc(current.display_name)}" />`
-        : `<div class="placeholder-stage-card">
-             <div style="margin-bottom:8px;"><span class="tag-chip err">${esc(auditInfo.label)}</span></div>
-             <h3 style="margin:0 0 8px;font-size:16px;">${esc(current.display_name)}</h3>
-             <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted-foreground);line-height:1.65;">${esc(current.audit_notes)}</p>
-             <div style="font-size:12px;color:var(--primary);font-weight:600;">${esc(current.recommended_action || '')}</div>
-           </div>`;
+      : `<img id="qtypeOrigImg" class="hd-orig-img" src="${esc(current.sample_image)}" alt="${esc(current.display_name)}" />`;
 
     upperEl.innerHTML = `
       <div class="spec-col">
         <div>
           <div class="spec-breadcrumb">
-            <span>${esc(nodeMeta.group)} · ${esc(nodeMeta.label)}</span>
-            <span class="mono">${curIdx}/${groupItems.length}</span>
+            <span>${esc(current.part_label || '')} · ${esc(current.section_no || '')}</span>
+            <span class="mono">${curIdx} / ${all.length}</span>
           </div>
           <h2 class="spec-title">${esc(current.display_name)}${current._edited ? ' *' : ''}</h2>
           <div class="spec-tags">
-            <span class="tag-chip">${esc(formatGradeRange(current.grades))}</span>
-            <span class="tag-chip ${tierInfo.chipCls}">${esc(tierInfo.label)}</span>
-            <span class="tag-chip ${auditInfo.chipCls}">${esc(auditInfo.label)}</span>
+            <span class="tag-chip ${isLs ? 'info' : 'ok'}">${esc(current.section_no)} · ${current.score}分</span>
+            <span class="tag-chip">${hasImg ? '含真题原图' : '官方最新标模'}</span>
           </div>
 
           <p class="spec-summary">${esc(current.summary || '')}</p>
 
           <dl class="spec-dl">
-            ${current.excel_name ? `<div class="spec-dl-row"><dt>原表</dt><dd title="${esc(current.excel_name)}">${esc(current.excel_name)}</dd></div>` : ''}
             ${current.format_spec ? `
               <div class="spec-dl-row"><dt>分值</dt><dd>${esc(current.format_spec.itemCount)}</dd></div>
               <div class="spec-dl-row"><dt>作答</dt><dd>${esc(current.format_spec.response)}</dd></div>
@@ -639,8 +666,8 @@
             <div class="spec-dl-row"><dt>编号</dt><dd class="mono" style="color:var(--muted-foreground);" title="${esc(current.id)}">${esc(current.id)}</dd></div>
           </dl>
 
-          <div class="audit-mini ${auditInfo.miniCls}">
-            <div class="audit-mini-head">双检：${esc(current.audit_verdict)}</div>
+          <div class="audit-mini ok">
+            <div class="audit-mini-head">${esc(current.audit_verdict)}</div>
             <div>${esc(current.audit_notes)}</div>
           </div>
         </div>
@@ -654,9 +681,9 @@
           ${effMode === 'rendered' ? `
             <button id="btnTogglePoints" class="ctrl-btn ${state.qtypeShowPoints ? 'active' : ''}">
               ${state.qtypeShowPoints ? '✓ 已显示考点标注' : esc(pointBtnLabel)}
-            </button>` : effMode === 'original' ? `
-            <button id="btnZoomOrig" class="ctrl-btn">放大查看原图</button>` : ''}
-          <button id="btnEditQtypeDrawer" class="ctrl-btn">✎ 校对定级与备注</button>
+            </button>` : `
+            <button id="btnZoomOrig" class="ctrl-btn">放大查看原图</button>`}
+          <button id="btnEditQtypeDrawer" class="ctrl-btn">✎ 编辑说明与备注</button>
         </div>
       </div>
 
@@ -664,7 +691,6 @@
         ${rightStageHtml}
       </div>`;
 
-    // Bind upper stage events
     upperEl.querySelectorAll('[data-qview]').forEach((b) => {
       b.addEventListener('click', () => {
         state.qtypeViewMode = b.dataset.qview;
@@ -679,27 +705,40 @@
     if (zoomBtn) zoomBtn.addEventListener('click', () => openLightbox(current.sample_image));
     document.getElementById('btnEditQtypeDrawer').addEventListener('click', () => openQtypeDrawer(current.id));
 
-    // 4. Bottom Filmstrip
-    document.getElementById('qtypeStripLabel').textContent = `${nodeMeta.group} · ${nodeMeta.label}（${groupItems.length} 种）`;
-    document.getElementById('qtypeFilmstrip').innerHTML = groupItems.map((item, idx) => {
+    // Bottom Full-Exam Filmstrip: ALL 10 types (3 LS + divider + 7 Written = 120 pts)
+    const lsScore = all.filter((q) => q.exam_part === 'listening_speaking').reduce((s, q) => s + (q.score || 0), 0);
+    const wScore = all.filter((q) => q.exam_part === 'written').reduce((s, q) => s + (q.score || 0), 0);
+    document.getElementById('qtypeStripLabel').textContent =
+      `2025–2026 佛山 / 广东中考完整一套卷 · 共 ${all.length} 个题型（听说 ${lsScore} 分 + 笔试 ${wScore} 分 = ${lsScore + wScore} 分）`;
+
+    const stripEl = document.getElementById('qtypeFilmstrip');
+    const cardsHtml = [];
+    all.forEach((item, idx) => {
+      // Visual divider between Part I (Listening/Speaking) and Part II (Written)
+      if (idx > 0 && all[idx - 1].exam_part !== item.exam_part) {
+        cardsHtml.push(`<div class="filmstrip-divider" title="Part I 佛山听说 (30分) | Part II 广东笔试 (90分)"></div>`);
+      }
       const active = item.id === current.id;
-      const grades = [...(item.grades || [])].sort((a, b) => a - b);
-      const gradePills = grades.map((g) => `<span class="thumb-grade-pill ${g < 7 ? 'old' : ''}">${g}</span>`).join('');
-      return `
-        <button class="thumb-card ${active ? 'active' : ''}" data-qthumb="${esc(item.id)}" title="${esc(item.display_name)}">
+      const isItemLs = item.exam_part === 'listening_speaking';
+      cardsHtml.push(`
+        <button class="thumb-card ${active ? 'active' : ''}" data-qthumb="${esc(item.id)}" title="${esc(item.section_no)} · ${esc(item.display_name)}（${item.score}分）">
           <div class="thumb-img-box">
             ${item.sample_image
               ? `<img src="${esc(item.sample_image)}" alt="${esc(item.display_name)}" loading="lazy" />`
-              : `<div style="font-size:11px;color:var(--muted-foreground);">缺口占位</div>`}
-            ${item.rendered_sample ? `<span class="thumb-hd-badge">高清</span>` : item.audit_status === 'missing_sample' ? `<span class="thumb-gap-badge">缺口</span>` : ''}
-            <div class="thumb-grades">${gradePills}</div>
+              : `<div class="thumb-mini-sheet"><span></span><span></span><span></span></div>`}
+            ${item.sample_image ? `<span class="thumb-hd-badge">高清</span>` : `<span class="thumb-std-badge">标模</span>`}
+            <span class="thumb-score-pill ${isItemLs ? 'ls' : ''}">${item.score}分</span>
           </div>
           <div>
-            <div class="thumb-meta">题型 ${idx + 1}</div>
-            <div class="thumb-name">${esc(item.display_name)}</div>
+            <div class="thumb-meta">${esc(item.section_no)}</div>
+            <div class="thumb-name">${esc(item.short_name || item.display_name)}</div>
           </div>
-        </button>`;
-    }).join('');
+        </button>`);
+    });
+    stripEl.innerHTML = cardsHtml.join('');
+
+    const activeCard = stripEl.querySelector('.thumb-card.active');
+    if (activeCard) activeCard.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
   }
 
   function openQtypeDrawer(qtypeId) {
@@ -1143,12 +1182,12 @@
           <div class="kpi-strip">
             <div class="kpi-mini"><div class="kpi-mini-label">规范词库主键</div><div class="kpi-mini-val">${vocab.length}</div><div class="kpi-mini-sub">原 2,674 行归并 · 初中核心 ${coreCnt}</div></div>
             <div class="kpi-mini"><div class="kpi-mini-label">已核验 / 待复核</div><div class="kpi-mini-val">${verifiedCnt} / ${reviewCnt}</div><div class="kpi-mini-sub">支持工作台一键批量清洗</div></div>
-            <div class="kpi-mini"><div class="kpi-mini-label">中考题型双检</div><div class="kpi-mini-val">${qtypes.filter((q) => q.zhongkao_tier === 'gd_written_core').length} + ${qtypes.filter((q) => q.zhongkao_tier === 'fs_listening_speaking_core').length}</div><div class="kpi-mini-sub">广东笔试 6 · 佛山听说 3</div></div>
+            <div class="kpi-mini"><div class="kpi-mini-label">中考全卷题型（120分）</div><div class="kpi-mini-val">${qtypes.length} <span style="font-size:12px;font-weight:500;">题型</span></div><div class="kpi-mini-sub">佛山听说 3（30分）· 广东笔试 7（90分）</div></div>
             <div class="kpi-mini"><div class="kpi-mini-label">ETL 自动修复</div><div class="kpi-mini-val">${(state.meta.summary.etl_fixes.rows_pos_normalized + state.meta.summary.etl_fixes.rows_phonetic_fixed).toLocaleString()}</div><div class="kpi-mini-sub">词性 36→16 · 音标空格 188</div></div>
           </div>
 
           <div class="ops-card">
-            <h3>9 项数据清洗与双检队列</h3>
+            <h3>${state.qaIssues.rules.length} 项数据清洗与核验队列</h3>
             <p style="margin-bottom:10px;">点右侧按钮可直接批处理，或一键跳转对应筛查列表</p>
             ${state.qaIssues.rules.map((r) => {
               const sevCls = r.severity === 'critical' ? 'err' : r.severity === 'needs_review' ? 'warn' : 'info';
@@ -1188,10 +1227,8 @@
                 <tbody>
                   ${part.slots.map((s) => {
                     const covMap = {
-                      ready: { t: '已就绪', c: 'ok' },
-                      ready_sample_easy: { t: '题型对标 · 样题偏基础', c: 'warn' },
-                      partial_missing_bc: { t: '仅含 A 篇（缺 B/C）', c: 'warn' },
-                      missing_in_source_taxonomy: { t: '原库缺失 · 已建占位', c: 'err' },
+                      ready: { t: '真题原图 + 高清渲染', c: 'ok' },
+                      ready_template: { t: '官方最新标模 + 高清渲染', c: 'info' },
                     };
                     const cov = covMap[s.coverage_status] || { t: s.coverage_status, c: 'muted' };
                     return `
@@ -1225,13 +1262,12 @@
           </div>
 
           <div class="ops-card">
-            <h3>2. 导出核验后的中考题型库与 120 分蓝图</h3>
-            <p style="margin-bottom:12px;">可按你的考区口径只导出广东笔试 + 佛山听说核心，或导出全部 16 项。</p>
+            <h3>2. 导出核验后的完整 120 分中考题型库与蓝图</h3>
+            <p style="margin-bottom:12px;">已按 2025–2026 官方最新考纲核准：佛山人机听说 3 大题（30分）+ 广东统一笔试 7 题型（90分）= 120 分。</p>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <select id="expQtypeScope" class="select">
-                <option value="gd_fs_core">仅广东笔试 + 佛山听说核心（9 项）</option>
-                <option value="gd_written_only">仅广东统一笔试核心（6 项）</option>
-                <option value="all">全部 16 项（含纸笔听力与非中考归档）</option>
+                <option value="all">完整 120 分一套卷（10 题型）</option>
+                <option value="gd_written_only">仅广东统一笔试 90 分（7 题型）</option>
               </select>
               <button id="btnExpQtypesJson" class="btn btn-primary">下载题型 JSON</button>
               <a class="btn" href="./data/db/exam_blueprint.json" download>下载 120 分蓝图 JSON</a>
@@ -1436,14 +1472,6 @@
     });
 
     document.addEventListener('click', (e) => {
-      const qn = e.target.closest('[data-qnode]');
-      if (qn) {
-        state.qtypeNodeId = qn.dataset.qnode;
-        const items = getAllQtypes().filter(getQtypeNodeMeta(state.qtypeNodeId).match);
-        state.qtypeSelectedId = (items.find((x) => x.rendered_sample) || items[0] || {}).id || null;
-        renderQtypesView();
-        return;
-      }
       const qt = e.target.closest('[data-qthumb]');
       if (qt) {
         state.qtypeSelectedId = qt.dataset.qthumb;
@@ -1497,30 +1525,19 @@
           state.vocabPage = 1;
           switchView('vocab');
         } else {
-          state.qtypeNodeId = jd.dataset.jumpFlag === 'missing_sample' ? 'gd_rw' : 'ext_non';
           switchView('qtypes');
         }
         return;
       }
       const gq = e.target.closest('[data-goto-qtype]');
       if (gq) {
-        const targetId = gq.dataset.gotoQtype;
-        const all = getAllQtypes();
-        const found = all.find((x) => x.id === targetId);
-        if (found) {
-          for (const g of QTYPE_TREE) {
-            for (const ch of g.children) {
-              if (ch.match(found)) state.qtypeNodeId = ch.id;
-            }
-          }
-          state.qtypeSelectedId = targetId;
-          switchView('qtypes');
-        }
+        state.qtypeSelectedId = gq.dataset.gotoQtype;
+        switchView('qtypes');
         return;
       }
     });
 
-    // Keyboard ← / → switching in Qtypes view
+    // Keyboard ← / → switching across ALL 10 exam types in sequence
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDrawer();
@@ -1530,7 +1547,7 @@
       if (state.activeView !== 'qtypes') return;
       if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        const items = getAllQtypes().filter(getQtypeNodeMeta(state.qtypeNodeId).match);
+        const items = getAllQtypes();
         if (!items.length) return;
         const idx = items.findIndex((x) => x.id === state.qtypeSelectedId);
         const nextIdx = e.key === 'ArrowRight' ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
