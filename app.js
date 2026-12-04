@@ -643,6 +643,24 @@
       ? renderHdSamplePaper(current.rendered_sample, state.qtypeShowPoints)
       : `<img id="qtypeOrigImg" class="hd-orig-img" src="${esc(current.sample_image)}" alt="${esc(current.display_name)}" />`;
 
+    const scoring = current.scoring_standard || { mode: '', rules: [] };
+    const rubricHtml = (scoring.rules || []).length
+      ? `
+        <div class="rubric-box">
+          <div class="rubric-head">
+            <span class="rubric-title">评分标准</span>
+            ${scoring.mode ? `<span class="rubric-mode">${esc(scoring.mode)}</span>` : ''}
+          </div>
+          <div class="rubric-list">
+            ${scoring.rules.map((r) => `
+              <div class="rubric-item">
+                <strong>${esc(r.label)}</strong>
+                <span>${esc(r.detail)}</span>
+              </div>`).join('')}
+          </div>
+        </div>`
+      : '';
+
     upperEl.innerHTML = `
       <div class="spec-col">
         <div>
@@ -651,25 +669,14 @@
             <span class="mono">${curIdx} / ${all.length}</span>
           </div>
           <h2 class="spec-title">${esc(current.display_name)}${current._edited ? ' *' : ''}</h2>
-          <div class="spec-tags">
-            <span class="tag-chip ${isLs ? 'info' : 'ok'}">${esc(current.section_no)} · ${current.score}分</span>
-            <span class="tag-chip">${hasImg ? '含真题原图' : '官方最新标模'}</span>
-          </div>
-
-          <p class="spec-summary">${esc(current.summary || '')}</p>
 
           <dl class="spec-dl">
             ${current.format_spec ? `
-              <div class="spec-dl-row"><dt>分值</dt><dd>${esc(current.format_spec.itemCount)}</dd></div>
-              <div class="spec-dl-row"><dt>作答</dt><dd>${esc(current.format_spec.response)}</dd></div>
-              <div class="spec-dl-row"><dt>定位</dt><dd class="primary">${esc(current.format_spec.examRole)}</dd></div>` : ''}
-            <div class="spec-dl-row"><dt>编号</dt><dd class="mono" style="color:var(--muted-foreground);" title="${esc(current.id)}">${esc(current.id)}</dd></div>
+              <div class="spec-dl-row"><dt>分值</dt><dd class="primary">${esc(current.format_spec.itemCount)}</dd></div>
+              <div class="spec-dl-row"><dt>作答</dt><dd>${esc(current.format_spec.response)}</dd></div>` : ''}
           </dl>
 
-          <div class="audit-mini ok">
-            <div class="audit-mini-head">${esc(current.audit_verdict)}</div>
-            <div>${esc(current.audit_notes)}</div>
-          </div>
+          ${rubricHtml}
         </div>
 
         <div class="spec-controls">
@@ -683,7 +690,7 @@
               ${state.qtypeShowPoints ? '✓ 已显示考点标注' : esc(pointBtnLabel)}
             </button>` : `
             <button id="btnZoomOrig" class="ctrl-btn">放大查看原图</button>`}
-          <button id="btnEditQtypeDrawer" class="ctrl-btn">✎ 编辑说明与备注</button>
+          <button id="btnEditQtypeDrawer" class="ctrl-btn">✎ 编辑评分与备注</button>
         </div>
       </div>
 
@@ -745,62 +752,68 @@
     const base = state.qtypesBase.find((q) => q.id === qtypeId);
     if (!base) return;
     const q = getMergedQtype(base);
+    const sc = q.scoring_standard || { mode: '', rules: [] };
+    const rulesText = (sc.rules || []).map((r) => `${r.label}：${r.detail}`).join('\n');
 
-    document.getElementById('drawerTitle').textContent = `校对定级 · ${q.display_name}`;
-    document.getElementById('drawerSub').textContent = `${q.id} · 原表：${q.excel_name || '蓝图补建占位'}`;
+    document.getElementById('drawerTitle').textContent = `编辑评分与备注 · ${q.display_name}`;
+    document.getElementById('drawerSub').textContent = `${q.section_no} · ${q.score}分 · id: ${q.id}`;
     document.getElementById('drawerBody').innerHTML = `
       <div class="field-2">
         <div class="field">
-          <label for="dqTier">中考归属层级</label>
-          <select id="dqTier" class="select">
-            <option value="gd_written_core" ${q.zhongkao_tier === 'gd_written_core' ? 'selected' : ''}>广东中考笔试核心</option>
-            <option value="fs_listening_speaking_core" ${q.zhongkao_tier === 'fs_listening_speaking_core' ? 'selected' : ''}>佛山中考听说核心</option>
-            <option value="gd_paper_listening" ${q.zhongkao_tier === 'gd_paper_listening' ? 'selected' : ''}>广东纸笔听力（非佛山机考）</option>
-            <option value="extension_or_non_core" ${q.zhongkao_tier === 'extension_or_non_core' ? 'selected' : ''}>扩展 / 非广东现行中考</option>
-          </select>
+          <label for="dqName">题型名称</label>
+          <input id="dqName" class="input" type="text" value="${esc(q.display_name)}" />
         </div>
         <div class="field">
-          <label for="dqAudit">双检核验状态</label>
-          <select id="dqAudit" class="select">
-            <option value="verified" ${q.audit_status === 'verified' ? 'selected' : ''}>已核验通过</option>
-            <option value="needs_review" ${q.audit_status === 'needs_review' ? 'selected' : ''}>待人工复核</option>
-            <option value="mismatch" ${q.audit_status === 'mismatch' ? 'selected' : ''}>口径冲突 / 非中考</option>
-            <option value="missing_sample" ${q.audit_status === 'missing_sample' ? 'selected' : ''}>缺样题占位</option>
-          </select>
+          <label for="dqMode">阅卷 / 评分方式</label>
+          <input id="dqMode" class="input" type="text" value="${esc(sc.mode || '')}" placeholder="如：主观题 · 人工网阅" />
         </div>
       </div>
       <div class="field">
-        <label for="dqName">标准题型名称</label>
-        <input id="dqName" class="input" type="text" value="${esc(q.display_name)}" />
+        <label for="dqRules">评分标准细则（每行一条，格式：标题：细则说明）</label>
+        <textarea id="dqRules" class="textarea" style="min-height:110px;">${esc(rulesText)}</textarea>
       </div>
       <div class="field">
-        <label for="dqNotes">双检结论与清洗备注</label>
-        <textarea id="dqNotes" class="textarea">${esc(q.audit_notes || '')}</textarea>
+        <label for="dqNotes">教研 / 工作流备注</label>
+        <textarea id="dqNotes" class="textarea" style="min-height:64px;">${esc(q.audit_notes || '')}</textarea>
       </div>
       <div class="field">
-        <label>规范 JSON 预览</label>
-        <pre class="code-viewer" style="max-height:240px;">${esc(JSON.stringify({ id: q.id, display_name: q.display_name, zhongkao_tier: q.zhongkao_tier, blueprint_slot_id: q.blueprint_slot_id, audit_status: q.audit_status, format_spec: q.format_spec }, null, 2))}</pre>
+        <label>规范 JSON 预览（含评分标准字段）</label>
+        <pre class="code-viewer" style="max-height:220px;">${esc(JSON.stringify({ id: q.id, section_no: q.section_no, score: q.score, display_name: q.display_name, format_spec: q.format_spec, scoring_standard: sc }, null, 2))}</pre>
       </div>
     `;
     document.getElementById('drawerFoot').innerHTML = `
       <div>${q._edited ? `<button id="btnDqRevert" class="btn btn-sm">恢复默认</button>` : ''}</div>
       <div style="display:flex;gap:8px;">
-        <button id="btnDqSave" class="btn btn-primary btn-sm">保存定级修订</button>
+        <button id="btnDqSave" class="btn btn-primary btn-sm">保存修订</button>
       </div>
     `;
     document.getElementById('drawerBackdrop').classList.add('open');
 
     document.getElementById('btnDqSave').addEventListener('click', () => {
-      const nextTier = document.getElementById('dqTier').value;
-      const nextAudit = document.getElementById('dqAudit').value;
       const nextName = document.getElementById('dqName').value.trim() || base.display_name;
+      const nextMode = document.getElementById('dqMode').value.trim();
+      const nextRules = document
+        .getElementById('dqRules')
+        .value.split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const idx = line.search(/[：:]/);
+          if (idx > 0) return { label: line.slice(0, idx).trim(), detail: line.slice(idx + 1).trim() };
+          return { label: '评分要点', detail: line };
+        });
       const nextNotes = document.getElementById('dqNotes').value.trim();
-      state.edits.qtypes[q.id] = { zhongkao_tier: nextTier, audit_status: nextAudit, display_name: nextName, audit_notes: nextNotes };
-      pushLog('修订题型定级', 1, `${q.id} → ${TIER_META[nextTier].label}`);
+
+      state.edits.qtypes[q.id] = {
+        display_name: nextName,
+        scoring_standard: { mode: nextMode, rules: nextRules },
+        audit_notes: nextNotes,
+      };
+      pushLog('修订评分标准', 1, `${q.section_no} ${nextName}`);
       saveEdits();
       closeDrawer();
       renderQtypesView();
-      showToast(`已保存题型「${nextName}」的定级`);
+      showToast(`已保存「${nextName}」的评分标准`);
     });
     const rev = document.getElementById('btnDqRevert');
     if (rev) {
@@ -810,7 +823,7 @@
         saveEdits();
         closeDrawer();
         renderQtypesView();
-        showToast('已恢复默认审计值');
+        showToast('已恢复默认评分标准');
       });
     }
   }

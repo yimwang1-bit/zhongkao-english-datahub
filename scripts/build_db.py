@@ -663,6 +663,86 @@ def build_question_types() -> tuple[list[dict], int]:
         },
     ]
 
+    scoring_standards: dict[str, dict] = {
+        "zk_ls_imitation": {
+            "mode": "人机评分 · 按档给分",
+            "rules": [
+                {"label": "语音与准确度", "detail": "元音饱满、重音正确，-s / -ed 等词尾发音清晰不吞音。"},
+                {"label": "流畅与意群", "detail": "按意群连读停顿，语速自然，不回读、不卡顿。"},
+                {"label": "扣分红线", "detail": "漏读/错词/长时间停顿按比例降档；未作答或无关内容 0 分。"},
+            ],
+        },
+        "zk_ls_info_get": {
+            "mode": "人机评分 · 逐题给分",
+            "rules": [
+                {"label": "听选信息（9分）", "detail": "6×1.5 分：选对且语音准确 1.5 分；选对语音一般 1 分；选错 0 分。"},
+                {"label": "回答问题（6分）", "detail": "4×1.5 分：信息准确表述正确 1.5 分；较准确有小误 1 分；基本准确错误多 0.5 分；答错 0 分。"},
+            ],
+        },
+        "zk_ls_retell_ask": {
+            "mode": "人机评分 · 整体+要素",
+            "rules": [
+                {"label": "信息转述（6分）", "detail": "按内容完整性、语言准确性、表达连贯性综合分档；漏要点或人称/时态错位降档。"},
+                {"label": "询问信息（3分）", "detail": "2×1.5 分：内容与疑问语序均正确 1.5 分；基本正确 1 分；错误多可理解 0.5 分；未问/无关 0 分。"},
+            ],
+        },
+        "w_read_grammar_cloze": {
+            "mode": "客观题 · 机读阅卷",
+            "rules": [
+                {"label": "计分方式", "detail": "每小题 1 分（共 10 题），选对得 1 分，错选、多选或不选均 0 分。"},
+                {"label": "核心失分点", "detail": "主谓一致、时态语态呼应、固定介词/冠词及非谓语动词误判。"},
+            ],
+        },
+        "w_read_semantic_cloze": {
+            "mode": "客观题 · 机读阅卷",
+            "rules": [
+                {"label": "计分方式", "detail": "每小题 1 分（共 10 题），选对得 1 分，错选、多选或不选均 0 分。"},
+                {"label": "核心失分点", "detail": "脱离语境按中文直译，忽略前后文复现线索与情感转折词。"},
+            ],
+        },
+        "w_read_comprehension": {
+            "mode": "客观题 · 机读阅卷",
+            "rules": [
+                {"label": "计分方式", "detail": "每小题 2 分（A 篇 5 题 + B 篇 5 题 = 20 分），选对得 2 分，错选/不选 0 分。"},
+                {"label": "拉分关键", "detail": "单题权重最高：A 篇确保细节零失误，B 篇主攻词义猜测、推理判断与文章结构题。"},
+            ],
+        },
+        "w_read_info_matching": {
+            "mode": "客观题 · 机读阅卷",
+            "rules": [
+                {"label": "计分方式", "detail": "每小题 2 分（左 5 配右 7，2 项多余），选对得 2 分，错选/不选 0 分。"},
+                {"label": "避坑要点", "detail": "须核对至少 2 处同义替换需求，避免只看单一表面关键词落入干扰项。"},
+            ],
+        },
+        "w_read_word_cloze_12to10": {
+            "mode": "主观题 · 人工网阅（按空给分）",
+            "rules": [
+                {"label": "满分（1.5分/空）", "detail": "选词正确、词形变化与首字母大小写完全无误。"},
+                {"label": "扣 0.5 分（得 1 分）", "detail": "选词正确，但单复数/时态/词性变形错误或首字母大小写错误。"},
+                {"label": "0 分红线", "detail": "选错词、单词拼写错误、一空填多词、超出 12 词方框范围均不得分。"},
+            ],
+        },
+        "w_read_answer_questions": {
+            "mode": "主观题 · 人工网阅（按题给分）",
+            "rules": [
+                {"label": "满分（2分/题）", "detail": "关键信息完整准确，人称、时态、介词与拼写规范（简答/完整句均可）。"},
+                {"label": "扣 0.5–1 分", "detail": "信息正确但漏介词（Where/When）、人称/时态未转换、大小写或拼写小误，酌情扣 0.5–1 分。"},
+                {"label": "0 分红线", "detail": "关键信息错误、答非所问或整段抄写无关原文均不得分。"},
+            ],
+        },
+        "w_write_mindmap_essay": {
+            "mode": "主观题 · 内容(6分) + 语言(9分)",
+            "rules": [
+                {"label": "内容分（6分）", "detail": "须完整覆盖思维导图全部要点并适度拓展，漏要点按项扣分，跑题降档。"},
+                {"label": "语言分（9分 · 分档）", "detail": "一档 8–9 分（流畅丰富、极少错）；二档 6–7 分（较清、少量语法错）；三档 4–5 分；四档 0–3 分。"},
+                {"label": "扣分红线", "detail": "字数明显不足（<60词）、照抄阅读原文、人称/时态跑偏、出现真实校名姓名均降档扣分。"},
+            ],
+        },
+    }
+
+    for q in canonical_10:
+        q["scoring_standard"] = scoring_standards[q["id"]]
+
     # Verify total score == 120
     assert sum(q["score"] for q in canonical_10) == 120, "Total score must be 120!"
     return canonical_10, total_source_types
@@ -1118,6 +1198,7 @@ def build_sqlite(
             recommended_action TEXT,
             summary TEXT,
             format_spec_json TEXT,
+            scoring_standard_json TEXT,
             sample_image TEXT,
             rendered_sample_json TEXT,
             source_origin TEXT NOT NULL,
@@ -1245,7 +1326,7 @@ def build_sqlite(
 
     for q in qtypes:
         cur.execute(
-            "INSERT INTO question_types VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO question_types VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 q["id"],
                 q["order"],
@@ -1267,6 +1348,7 @@ def build_sqlite(
                 q["recommended_action"],
                 q["summary"],
                 json.dumps(q["format_spec"], ensure_ascii=False) if q["format_spec"] else None,
+                json.dumps(q["scoring_standard"], ensure_ascii=False) if q.get("scoring_standard") else None,
                 q["sample_image"],
                 json.dumps(q["rendered_sample"], ensure_ascii=False) if q["rendered_sample"] else None,
                 q["source_origin"],
