@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-05T03:59:08.890604+00:00",
+  "total_exams": 1,
+  "exams": [
+    {
+      "paper_id": "fltrp-8a-u1-mock-a",
+      "book_id": "fltrp-8a",
+      "unit_id": "fltrp-8a-u1",
+      "unit_label": "8-A Unit 1",
+      "paper_code": "A卷 · 同步达标卷",
+      "title": "八年级上册 Unit 1 中考全卷仿真模拟卷（A卷）",
+      "subtitle": "主题：打破“不可能”，做真实的自己 · From \"Impossible\" to \"I'm Possible\"",
+      "region_standard": "2025–2026 佛山听说 (30分) + 广东笔试 (90分) = 120分",
+      "difficulty_label": "同步达标 · 中考仿真（难度系数 0.75）",
+      "difficulty_index": 0.75,
+      "duration_minutes": 110,
+      "total_score": 120,
+      "hot_topics": [
+        "2025 粤港澳十五运会（大湾区主场）",
+        "国漫《哪吒之魔童闹海》打破偏见",
+        "AI 美颜滤镜与青少年容貌自信",
+        "国产人形机器人半程马拉松从零突破"
+      ],
+      "cover_image": "./assets/exams/fltrp-8a-u1-mock-a/track_runner.webp",
+      "vocab_coverage_pct": 94.0,
+      "vocab_hit_count": 47,
+      "vocab_unit_total": 50,
+      "has_tts": true,
+      "url": "./data/db/exams/fltrp-8a-u1-mock-a.json"
+    }
+  ]
+}

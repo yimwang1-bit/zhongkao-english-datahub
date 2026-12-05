@@ -27,6 +27,7 @@ import re
 import shutil
 import sqlite3
 import sys
+import copy
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
@@ -37,8 +38,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from grammar_part1 import GRAMMAR_PART1
 from grammar_part2 import GRAMMAR_PART2
 from unit_fltrp_8a_u1 import UNIT_FLTRP_8A_U1
+from exam_fltrp_8a_u1_a import EXAM_FLTRP_8A_U1_A
 
 DECODED_UNITS: list[dict] = [UNIT_FLTRP_8A_U1]
+MOCK_EXAMS: list[dict] = [EXAM_FLTRP_8A_U1_A]
 
 REPO_ROOT = Path("/home/antigravity/yimwang1-bit/zhongkao-english-datahub")
 SOURCE_HUB = Path("/home/antigravity/yimwang1-bit/zhongkao-english-hub")
@@ -1686,6 +1689,272 @@ def write_grammar_csv(grammar_points: list[dict], out_path: Path) -> None:
             )
 
 
+def _collect_section_english_text(sec: dict) -> str:
+    """Extract all English text inside a listening/written exam section for deterministic vocab coverage scanning."""
+    chunks: list[str] = []
+    for key in ("passage_display", "passage_text", "passage_title", "retell_starter", "model_retell", "model_essay", "starter"):
+        if sec.get(key):
+            chunks.append(str(sec[key]))
+    for para in sec.get("passage_paragraphs") or []:
+        chunks.append(str(para))
+    for ln in sec.get("tts_lines") or []:
+        chunks.append(str(ln.get("text", "")))
+    for dlg in sec.get("part_a_dialogues") or []:
+        for ln in dlg.get("tts_lines") or []:
+            chunks.append(str(ln.get("text", "")))
+        for q in dlg.get("questions") or []:
+            chunks.append(str(q.get("stem", "")))
+            chunks.extend(str(o) for o in (q.get("options") or []))
+    mono = sec.get("part_b_monologue")
+    if mono:
+        for ln in mono.get("tts_lines") or []:
+            chunks.append(str(ln.get("text", "")))
+        for q in mono.get("questions") or []:
+            chunks.append(str(q.get("stem", "")))
+            chunks.append(str(q.get("answer", "")))
+    if sec.get("poster"):
+        p = sec["poster"]
+        chunks.append(str(p.get("heading", "")))
+        for card in p.get("cards") or []:
+            chunks.append(str(card.get("name", "")))
+            chunks.append(str(card.get("detail", "")))
+    for item in sec.get("left_items") or []:
+        chunks.append(str(item.get("text", "")))
+    for item in sec.get("right_items") or []:
+        chunks.append(str(item.get("title", "")))
+        chunks.append(str(item.get("text", "")))
+    if sec.get("word_box"):
+        chunks.append(" ".join(sec["word_box"]))
+    for q in sec.get("questions") or []:
+        if q.get("stem"):
+            chunks.append(str(q["stem"]))
+        if q.get("answer"):
+            chunks.append(str(q["answer"]))
+        opts = q.get("options")
+        if isinstance(opts, dict):
+            chunks.extend(str(v) for v in opts.values())
+        elif isinstance(opts, list):
+            chunks.extend(str(v) for v in opts)
+    return " ".join(chunks)
+
+
+def _build_word_forms_regex(words: list[dict]) -> tuple[re.Pattern, dict[str, dict]]:
+    form_map: dict[str, dict] = {}
+    forms: list[str] = []
+
+    def add(surf: str, w: dict) -> None:
+        k = surf.lower().strip()
+        if len(k) < 2 or k in form_map:
+            return
+        form_map[k] = w
+        forms.append(surf)
+
+    for w in sorted(words, key=lambda x: len(x.get("display_word", "")), reverse=True):
+        base = (w.get("display_word") or w.get("lemma") or "").strip()
+        if not base:
+            continue
+        add(base, w)
+        if " " in base:
+            if base.lower().startswith("the "):
+                add(base[4:], w)
+            if base.lower() == "stick to":
+                add("stuck to", w)
+                add("sticks to", w)
+                add("sticking to", w)
+            continue
+        lo = base.lower()
+        if lo == "stick":
+            for v in ("sticks", "stuck", "sticking"):
+                add(v, w)
+        if lo == "satisfied":
+            add("satisfy", w)
+        if lo == "quickly":
+            add("quick", w)
+        if lo == "truly":
+            add("true", w)
+        add(f"{base}s", w)
+        if re.search(r"(s|x|z|ch|sh)$", base, re.I):
+            add(f"{base}es", w)
+        if base.endswith("y") and not re.search(r"[aeiou]y$", base, re.I):
+            add(f"{base[:-1]}ies", w)
+            add(f"{base[:-1]}ied", w)
+        if base.endswith("e"):
+            add(f"{base}d", w)
+            if not base.endswith("ee"):
+                add(f"{base[:-1]}ing", w)
+        else:
+            add(f"{base}ed", w)
+            add(f"{base}ing", w)
+
+    forms.sort(key=len, reverse=True)
+    pat = re.compile(r"\b(" + "|".join(re.escape(f) for f in forms) + r")\b", re.I)
+    return pat, form_map
+
+
+def build_mock_exams(vocab_canonical: list[dict]) -> tuple[dict, list[dict], dict]:
+    """
+    Enrich mock exams with deterministic Layer-1 Unit Vocab coverage, Layer-2 canonical word_id links,
+    and relational SQLite rows for exam_papers / exam_items / item_vocab_links.
+    """
+    vocab_by_lemma = {w["lemma"].lower(): w for w in vocab_canonical}
+    enriched_exams: list[dict] = []
+    registry_entries: list[dict] = []
+    sqlite_papers: list[dict] = []
+    sqlite_items: list[dict] = []
+    sqlite_item_vocab: list[dict] = []
+
+    for raw_exam in MOCK_EXAMS:
+        exam = copy.deepcopy(raw_exam)
+        paper_id = exam["paper_id"]
+        unit_label = exam.get("unit_label", "")
+
+        unit_words = [w for w in vocab_canonical if unit_label in (w.get("units_clean") or [])]
+        pat, form_map = _build_word_forms_regex(unit_words) if unit_words else (None, {})
+
+        word_hits: dict[str, dict] = {}
+        sec_order = 0
+        all_sections = (
+            [(s, f"听说·{s['section_no']}") for s in (exam["parts"]["listening_speaking"].get("sections") or [])]
+            + [(s, f"笔试·{s['section_no']}") for s in (exam["parts"]["written"].get("sections") or [])]
+        )
+
+        for sec, sec_label in all_sections:
+            sec_order += 1
+            item_id = f"{paper_id}_{sec['section_id']}"
+            sec_text = _collect_section_english_text(sec)
+            sec_word_counter: Counter[str] = Counter()
+
+            if pat:
+                for m in pat.finditer(sec_text):
+                    w = form_map.get(m.group(0).lower())
+                    if not w:
+                        continue
+                    wid = w["word_id"]
+                    sec_word_counter[wid] += 1
+                    if wid not in word_hits:
+                        word_hits[wid] = {
+                            "word_id": wid,
+                            "display_word": w["display_word"],
+                            "phonetic_uk": w.get("phonetic_uk", ""),
+                            "pos_canonical": w.get("pos_canonical") or [],
+                            "primary_meaning_zh": w.get("primary_meaning_zh", ""),
+                            "locations": [],
+                            "hit_count": 0,
+                        }
+                    word_hits[wid]["hit_count"] += 1
+                    if sec_label not in word_hits[wid]["locations"]:
+                        word_hits[wid]["locations"].append(sec_label)
+
+            # Build Phase-2 SQLite exam_items & item_vocab_links rows
+            sqlite_items.append(
+                {
+                    "item_id": item_id,
+                    "paper_id": paper_id,
+                    "question_type_id": sec["question_type_id"],
+                    "blueprint_slot_id": sec.get("blueprint_slot_id"),
+                    "section_order": sec_order,
+                    "stem_text": sec.get("title", ""),
+                    "passage_text": sec_text[:4000],
+                    "answer_key_json": json.dumps(
+                        [
+                            {"num": q.get("num"), "answer": q.get("answer")}
+                            for q in (sec.get("questions") or [])
+                            if q.get("answer") is not None
+                        ],
+                        ensure_ascii=False,
+                    ),
+                    "knowledge_points_json": json.dumps(
+                        sorted({q["grammar_id"] for q in (sec.get("questions") or []) if q.get("grammar_id")}),
+                        ensure_ascii=False,
+                    ),
+                }
+            )
+            for wid, freq in sec_word_counter.items():
+                sqlite_item_vocab.append(
+                    {
+                        "item_id": item_id,
+                        "word_id": wid,
+                        "role": "unit_core_hit",
+                        "frequency": freq,
+                    }
+                )
+
+        # Layer 1 sorted alphabetically
+        layer1 = sorted(word_hits.values(), key=lambda x: x["display_word"].lower())
+        missed = sorted(
+            [w["display_word"] for w in unit_words if w["word_id"] not in word_hits],
+            key=str.lower,
+        )
+        exam["vocab_sheet"]["layer1_unit_core"] = layer1
+
+        # Enrich Layer 2 with canonical word_id if present in vocab_canonical
+        for l2 in exam["vocab_sheet"].get("layer2_context_extract") or []:
+            key = l2["word"].lower().replace("...", "").replace("(for)", "").strip()
+            matched = vocab_by_lemma.get(key)
+            l2["word_id"] = matched["word_id"] if matched else None
+
+        cov_pct = round((len(layer1) / len(unit_words)) * 100, 1) if unit_words else 0.0
+        exam["knowledge_overview"]["vocab_coverage"] = {
+            "unit_label": unit_label,
+            "unit_total": len(unit_words),
+            "hit_count": len(layer1),
+            "coverage_pct": cov_pct,
+            "missed_words": missed,
+            "layer2_count": len(exam["vocab_sheet"].get("layer2_context_extract") or []),
+        }
+
+        sqlite_papers.append(
+            {
+                "paper_id": paper_id,
+                "year": 2026,
+                "region": "佛山/广东",
+                "exam_type": "unit_zhongkao_mock",
+                "title": exam["title"],
+                "total_score": float(exam["total_score"]),
+                "source_ref": f"book:{exam['book_id']} unit:{exam['unit_id']}",
+                "created_at": exam.get("created_at", datetime.now(timezone.utc).isoformat()),
+            }
+        )
+
+        registry_entries.append(
+            {
+                "paper_id": paper_id,
+                "book_id": exam["book_id"],
+                "unit_id": exam["unit_id"],
+                "unit_label": unit_label,
+                "paper_code": exam["paper_code"],
+                "title": exam["title"],
+                "subtitle": exam["subtitle"],
+                "region_standard": exam["region_standard"],
+                "difficulty_label": exam["difficulty_label"],
+                "difficulty_index": exam["difficulty_index"],
+                "duration_minutes": exam["duration_minutes"],
+                "total_score": exam["total_score"],
+                "hot_topics": exam["hot_topics"],
+                "cover_image": exam["cover_image"],
+                "vocab_coverage_pct": cov_pct,
+                "vocab_hit_count": len(layer1),
+                "vocab_unit_total": len(unit_words),
+                "has_tts": True,
+                "url": f"./data/db/exams/{paper_id}.json",
+            }
+        )
+        enriched_exams.append(exam)
+
+    registry = {
+        "schema_version": "1.0.0",
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "total_exams": len(registry_entries),
+        "exams": registry_entries,
+    }
+    sqlite_rows = {
+        "papers": sqlite_papers,
+        "items": sqlite_items,
+        "item_vocab": sqlite_item_vocab,
+    }
+    return registry, enriched_exams, sqlite_rows
+
+
 def build_sqlite(
     blueprint: dict,
     qtypes: list[dict],
@@ -1698,6 +1967,7 @@ def build_sqlite(
     grammar_points: list[dict],
     grammar_links: list[dict],
     decoded_units: list[dict],
+    sqlite_exam_rows: dict,
 ) -> None:
     db_path = DB_DIR / "zhongkao_resources.sqlite"
     if db_path.exists():
@@ -2257,6 +2527,48 @@ def build_sqlite(
                         ),
                     )
 
+    for p in sqlite_exam_rows.get("papers") or []:
+        cur.execute(
+            "INSERT INTO exam_papers VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                p["paper_id"],
+                p["year"],
+                p["region"],
+                p["exam_type"],
+                p["title"],
+                p["total_score"],
+                p["source_ref"],
+                p["created_at"],
+            ),
+        )
+
+    for it in sqlite_exam_rows.get("items") or []:
+        cur.execute(
+            "INSERT INTO exam_items VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                it["item_id"],
+                it["paper_id"],
+                it["question_type_id"],
+                it["blueprint_slot_id"],
+                it["section_order"],
+                it["stem_text"],
+                it["passage_text"],
+                it["answer_key_json"],
+                it["knowledge_points_json"],
+            ),
+        )
+
+    for iv in sqlite_exam_rows.get("item_vocab") or []:
+        cur.execute(
+            "INSERT INTO item_vocab_links VALUES (?, ?, ?, ?)",
+            (
+                iv["item_id"],
+                iv["word_id"],
+                iv["role"],
+                iv["frequency"],
+            ),
+        )
+
     conn.commit()
     conn.close()
 
@@ -2264,6 +2576,7 @@ def build_sqlite(
 def main() -> None:
     DB_DIR.mkdir(parents=True, exist_ok=True)
     (DB_DIR / "units").mkdir(parents=True, exist_ok=True)
+    (DB_DIR / "exams").mkdir(parents=True, exist_ok=True)
     SCHEMA_DIR.mkdir(parents=True, exist_ok=True)
 
     blueprint = build_exam_blueprint()
@@ -2273,6 +2586,15 @@ def main() -> None:
     qa_issues = build_qa_issues(qtypes, vocab_canonical, vocab_occ, etl_stats)
     books_catalog, book_sections, book_pages = build_books(vocab_canonical)
     grammar_points, grammar_links = build_grammar()
+    exams_registry, enriched_exams, sqlite_exam_rows = build_mock_exams(vocab_canonical)
+
+    # Attach mock exam links onto books_catalog cleanly
+    exams_by_book: dict[str, list[dict]] = defaultdict(list)
+    for ex_meta in exams_registry["exams"]:
+        exams_by_book[ex_meta["book_id"]].append(ex_meta)
+    for bk in books_catalog["books"]:
+        bk["mock_exams"] = exams_by_book.get(bk["book_id"], [])
+    books_catalog["summary"]["mock_exams_total"] = exams_registry["total_exams"]
 
     stage_counts = Counter(w["stage"] for w in vocab_canonical)
     qa_counts = Counter(w["qa_status"] for w in vocab_canonical)
@@ -2282,7 +2604,7 @@ def main() -> None:
 
     meta = {
         "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "built_at": datetime.now(timezone.utc).isoformat(),
         "sources": {
             "question_types": {
@@ -2292,12 +2614,13 @@ def main() -> None:
                 "total_score": 120,
             },
             "books": {
-                "origin": "data/books/registry.json（支持多出版社/多册次扩展注册）",
+                "origin": "data/books/registry.json（支持多出版社/多册次/模拟卷扩展注册）",
                 "total_books": books_catalog["summary"]["total_books"],
                 "available_books": books_catalog["summary"]["available_books"],
                 "total_pages_indexed": books_catalog["summary"]["total_pages_indexed"],
                 "total_sections_indexed": books_catalog["summary"]["total_sections_indexed"],
                 "decoded_units_total": len(DECODED_UNITS),
+                "mock_exams_total": exams_registry["total_exams"],
             },
             "grammar": {
                 "origin": "义务教育英语课程标准（2022年版）附录4 + 外研社 2024 八年级上册 (8-A) 语法指南精提取",
@@ -2330,6 +2653,7 @@ def main() -> None:
             "books_total_pages": books_catalog["summary"]["total_pages_indexed"],
             "books_total_sections": books_catalog["summary"]["total_sections_indexed"],
             "books_decoded_units": len(DECODED_UNITS),
+            "mock_exams_total": exams_registry["total_exams"],
             "grammar_total": len(grammar_points),
             "grammar_by_category": dict(gram_cat_counts),
             "grammar_by_tier": dict(gram_tier_counts),
@@ -2344,6 +2668,13 @@ def main() -> None:
     for du in DECODED_UNITS:
         (DB_DIR / "units" / f"{du['unit_id']}.json").write_text(
             json.dumps(du, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    (DB_DIR / "exams" / "registry.json").write_text(
+        json.dumps(exams_registry, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    for ex in enriched_exams:
+        (DB_DIR / "exams" / f"{ex['paper_id']}.json").write_text(
+            json.dumps(ex, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     (DB_DIR / "grammar_points.json").write_text(json.dumps(grammar_points, ensure_ascii=False, indent=2), encoding="utf-8")
     write_grammar_csv(grammar_points, DB_DIR / "zhongkao_grammar_60_complete.csv")
@@ -2367,10 +2698,11 @@ def main() -> None:
         grammar_points,
         grammar_links,
         DECODED_UNITS,
+        sqlite_exam_rows,
     )
     print(
-        f"ETL v2.3 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
-        f"({len(DECODED_UNITS)} decoded units) | {len(grammar_points)} grammar points ({gram_tier_counts['textbook_extracted']} 8-A extracted, {len(grammar_links)} book links) "
+        f"ETL v2.4 complete! 10 qtypes (120 pts) | {books_catalog['summary']['available_books']}/{books_catalog['summary']['total_books']} books "
+        f"({len(DECODED_UNITS)} decoded units, {exams_registry['total_exams']} mock exams) | {len(grammar_points)} grammar points "
         f"| {len(vocab_canonical)} canonical words."
     )
 

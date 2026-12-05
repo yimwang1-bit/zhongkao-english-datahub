@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yimwang1-bit.github.io/zhongkao-english-datahub/schema/mock-exam.schema.json",
+  "title": "Zhongkao Mock Exam Paper (中考全卷仿真模拟卷标准契约)",
+  "description": "Structured 120-point Foshan/Guangdong Zhongkao mock exam containing Part I Listening & Speaking (with TTS scripts & mindmap), Part II Written Exam (7 official sections), generated illustrations, full 4-database explanations, knowledge overview matrix, and dual-layer exam vocabulary sheet.",
+  "type": "object",
+  "required": ["schema_version", "paper_id", "book_id", "unit_id", "title", "total_score", "parts", "knowledge_overview", "vocab_sheet"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "paper_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "book_id": { "type": "string" },
+    "unit_id": { "type": "string" },
+    "unit_label": { "type": "string" },
+    "paper_code": { "type": "string" },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "region_standard": { "type": "string" },
+    "difficulty_label": { "type": "string" },
+    "difficulty_index": { "type": "number" },
+    "duration_minutes": { "type": "integer" },
+    "total_score": { "type": "number" },
+    "hot_topics": { "type": "array", "items": { "type": "string" } },
+    "cover_image": { "type": "string" },
+    "parts": {
+      "type": "object",
+      "required": ["listening_speaking", "written"]
+    },
+    "knowledge_overview": { "type": "object" },
+    "vocab_sheet": { "type": "object" }
+  }
+}

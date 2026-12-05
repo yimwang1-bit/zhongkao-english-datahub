@@ -61,7 +61,8 @@
     qtypeViewMode: 'rendered', // 'rendered' | 'original'
     qtypeShowPoints: false,
 
-    // View 2: Books Library (书库)
+    // View 2: Books Library & Mock Exam Archive (书库 · 电子课本 + 模拟卷)
+    bookShelfTab: 'books', // 'books' | 'exams'
     bookFilterPublisher: 'all',
     bookFilterStatus: 'all', // 'all' | 'available' | 'planned'
     bookActiveId: null,
@@ -79,6 +80,15 @@
       showNotes: true,
       fillAnswers: false,
     },
+    examsRegistry: null,
+    examCache: {},
+    activeExamId: null,
+    examStudioTab: 'paper', // 'paper' | 'tts' | 'answers' | 'knowledge' | 'vocab'
+    examShowInlineAnswers: false,
+    ttsRate: 0.95,
+    ttsRepeat2x: false,
+    ttsPlayingTrackId: null,
+    ttsActiveLineIdx: -1,
     bookSpreads: [],
     bookSpreadIndex: 0,
     bookSinglePage: 1,
@@ -1033,15 +1043,24 @@
   function renderBooksView() {
     const shelfEl = document.getElementById('bookShelfView');
     const readerEl = document.getElementById('bookReaderView');
-    if (!shelfEl || !readerEl) return;
+    const examEl = document.getElementById('bookExamView');
+    if (!shelfEl || !readerEl || !examEl) return;
 
-    if (state.bookActiveId && getActiveBook()) {
+    if (state.activeExamId) {
       shelfEl.classList.add('hidden');
+      readerEl.classList.add('hidden');
+      examEl.classList.remove('hidden');
+      loadAndRenderMockExam(state.activeExamId);
+    } else if (state.bookActiveId && getActiveBook()) {
+      shelfEl.classList.add('hidden');
+      examEl.classList.add('hidden');
       readerEl.classList.remove('hidden');
       renderBookReader();
     } else {
       state.bookActiveId = null;
+      state.activeExamId = null;
       readerEl.classList.add('hidden');
+      examEl.classList.add('hidden');
       shelfEl.classList.remove('hidden');
       renderBookShelf();
     }
@@ -1056,6 +1075,8 @@
     const sum = catalog.summary || {};
     const publishers = sum.publishers || [];
     const progMap = getBookProgressMap();
+    const exams = (state.examsRegistry && state.examsRegistry.exams) || [];
+    const isExamsTab = state.bookShelfTab === 'exams';
 
     const filtered = books.filter((b) => {
       if (state.bookFilterPublisher !== 'all' && b.publisher !== state.bookFilterPublisher) return false;
@@ -1080,6 +1101,8 @@
       const appItem = ((book.toc || []).find((g) => g.group === 'appendices')?.items || [])[0];
       const decodedUnits = book.decoded_units || [];
       const firstDecoded = decodedUnits[0] || null;
+      const bookExams = book.mock_exams || [];
+      const firstExam = bookExams[0] || null;
 
       if (isAvail) {
         return `
@@ -1093,6 +1116,7 @@
                   <span class="book-code-pill" style="background:${esc(book.accent || 'var(--primary)')};">${esc(book.code)}</span>
                   <span class="tag-chip ok">已上架 · ${book.total_pages}页</span>
                   ${decodedUnits.length ? `<span class="tag-chip ok">✨ 已解码 ${decodedUnits.length} 单元</span>` : ''}
+                  ${bookExams.length ? `<button class="tag-chip info" style="cursor:pointer;" data-open-exam="${esc(firstExam.paper_id)}" title="打开配套模拟卷">📝 ${bookExams.length} 套模拟卷</button>` : ''}
                   ${book.linked_vocab_count ? `<button class="tag-chip info" style="cursor:pointer;" data-book-vocab-vol="${esc(book.linked_vocab_volume)}" title="查看本册规范词库">关联 ${book.linked_vocab_count} 词</button>` : ''}
                 </div>
                 <div>
@@ -1118,9 +1142,10 @@
             <div class="book-card-foot">
               <button class="book-link-muted" data-open-book="${esc(book.book_id)}" data-start-page="1">从封面开始</button>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${firstDecoded ? `<button class="btn btn-ok btn-sm" data-open-decoded-book="${esc(book.book_id)}" data-open-decoded-unit="${esc(firstDecoded.unit_id)}">✨ ${esc(firstDecoded.code)} 解码重组</button>` : ''}
+                ${firstExam ? `<button class="btn btn-sm" data-open-exam="${esc(firstExam.paper_id)}">📝 Unit 1 模拟卷 A</button>` : ''}
+                ${firstDecoded ? `<button class="btn btn-ok btn-sm" data-open-decoded-book="${esc(book.book_id)}" data-open-decoded-unit="${esc(firstDecoded.unit_id)}">✨ ${esc(firstDecoded.code)} 解码</button>` : ''}
                 <button class="btn btn-primary btn-sm" data-open-book="${esc(book.book_id)}" data-start-page="${saved ? saved.filePage : 1}">
-                  ${savedLabel ? `继续阅读 (${esc(savedLabel)}) →` : '📖 打开电子课本 →'}
+                  ${savedLabel ? `继续阅读 (${esc(savedLabel)}) →` : '📖 打开课本 →'}
                 </button>
               </div>
             </div>
@@ -1158,34 +1183,100 @@
         </article>`;
     }).join('');
 
+    const examsGridHtml = exams.length
+      ? `
+        <div class="exam-shelf-grid">
+          ${exams.map((ex) => `
+            <article class="exam-shelf-card">
+              <div>
+                <div class="exam-card-banner" data-open-exam="${esc(ex.paper_id)}">
+                  <img src="${esc(ex.cover_image)}" alt="${esc(ex.title)}" />
+                  <div class="exam-card-banner-overlay">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span class="book-code-pill" style="background:#2563eb;">${esc(ex.unit_label)}</span>
+                      <span class="book-code-pill" style="background:#059669;">${esc(ex.paper_code)}</span>
+                      <span class="book-code-pill" style="background:rgba(15,23,42,0.75);">${ex.total_score} 分全卷</span>
+                    </div>
+                    <div>
+                      <div style="font-size:16px;font-weight:800;line-height:1.3;">${esc(ex.title)}</div>
+                      <div style="font-size:11.5px;opacity:0.9;margin-top:2px;">${esc(ex.subtitle)}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="exam-card-content">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="tag-chip ok">词汇覆盖 ${ex.vocab_coverage_pct}% (${ex.vocab_hit_count}/${ex.vocab_unit_total}词)</span>
+                    <span class="tag-chip info">🎧 含英式 TTS 朗读</span>
+                    <span class="tag-chip muted">${esc(ex.difficulty_label)}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted-foreground);line-height:1.6;">
+                    <strong>时事热点：</strong>${(ex.hot_topics || []).map((t) => esc(t)).join(' · ')}
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted-foreground);">
+                    标准结构：${esc(ex.region_standard)} · 含 4 张定制插图 + 答案四库解析 + 双层单词表
+                  </div>
+                </div>
+              </div>
+              <div class="book-card-foot">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" data-open-exam="${esc(ex.paper_id)}" data-exam-init-tab="tts">🎧 听力 & TTS</button>
+                  <button class="btn btn-sm" data-open-exam="${esc(ex.paper_id)}" data-exam-init-tab="vocab">📚 试卷词表</button>
+                  <button class="btn btn-sm" data-open-exam="${esc(ex.paper_id)}" data-exam-init-tab="knowledge">🧭 考点总览</button>
+                </div>
+                <button class="btn btn-primary btn-sm" data-open-exam="${esc(ex.paper_id)}" data-exam-init-tab="paper">📄 打开界面化试卷 →</button>
+              </div>
+            </article>
+          `).join('')}
+
+          <article class="book-card planned" style="min-height:260px;">
+            <div class="book-card-body" style="flex-direction:column;justify-content:center;align-items:flex-start;height:100%;padding:24px;">
+              <span class="tag-chip muted">即将生成 · 配套进阶卷</span>
+              <h3 class="book-card-title" style="margin-top:6px;">八年级上册 Unit 1 中考仿真模拟卷（B卷 · 拔高思辨卷）</h3>
+              <p class="book-card-summary" style="margin-top:4px;-webkit-line-clamp:4;">与 A 卷形成双卷闭环：120 分完整佛山/广东中考结构，重点补齐 A 卷未覆盖的 3 个 Unit 1 词（anyway / Olympics / superman）并提升短文填空词形变换与阅读推理梯度。</p>
+            </div>
+            <div class="book-card-foot">
+              <span style="font-size:11.5px;color:var(--muted-foreground);">确认 A 卷满意后随时生成入库</span>
+              <span class="mono" style="font-size:11px;color:var(--muted-foreground);">Paper B 预留位</span>
+            </div>
+          </article>
+        </div>`
+      : `<div style="padding:32px;color:var(--muted-foreground);">暂无归档模拟卷</div>`;
+
     shelfEl.innerHTML = `
       <div class="books-shelf-head">
         <div>
           <div class="books-shelf-title-wrap">
-            <h2 class="books-shelf-title">📖 教材与读本书库</h2>
-            <span class="tag-chip ok">已上架 ${sum.available_books || 0} / ${sum.total_books || 0} 册</span>
-            ${sum.decoded_units_total ? `<span class="tag-chip info">✨ 已解码重组 ${sum.decoded_units_total} 单元</span>` : ''}
-            <span class="tag-chip muted mono">${sum.total_pages_indexed || 0} 页 · ${sum.total_sections_indexed || 0} 章节已入库</span>
+            <h2 class="books-shelf-title">📖 书库 · 电子课本与模拟卷存档</h2>
+            <span class="tag-chip ok">课本 ${sum.available_books || 0}/${sum.total_books || 0} 册</span>
+            ${sum.decoded_units_total ? `<span class="tag-chip info">✨ 已解码 ${sum.decoded_units_total} 单元</span>` : ''}
+            <span class="tag-chip info">📝 模拟卷 ${exams.length} 套</span>
           </div>
-          <div class="books-shelf-sub">统一书库数据库底座（books / book_sections / book_pages / unit_passages / unit_blocks）· 支持原书画册翻阅与单元原文解码重组四库联动</div>
+          <div class="books-shelf-sub">统一书库数据库底座（电子课本原书画册 + 单元解码重组 + 中考全卷仿真模拟卷存档）· 全链路联动语法库与规范词库</div>
         </div>
         <div class="books-filter-bar">
-          ${pubPills}
-          <button class="unit-pill ${state.bookFilterStatus === 'all' ? 'active' : ''}" data-bstat="all">全部 (${books.length})</button>
-          <button class="unit-pill ${state.bookFilterStatus === 'available' ? 'active' : ''}" data-bstat="available">已上架 (${sum.available_books || 0})</button>
-          <button class="unit-pill ${state.bookFilterStatus === 'planned' ? 'active' : ''}" data-bstat="planned">待上架 (${sum.planned_books || 0})</button>
-          <button class="btn btn-sm" id="btnOpenBookSchema">书库 Schema / 导出 →</button>
+          <div class="seg-2" style="width:214px;padding:2px;">
+            <button data-bshelf-tab="books" class="${!isExamsTab ? 'active' : ''}" style="padding:4px 8px;font-size:12px;">📚 电子课本 (${books.length})</button>
+            <button data-bshelf-tab="exams" class="${isExamsTab ? 'active' : ''}" style="padding:4px 8px;font-size:12px;">📝 模拟卷 (${exams.length})</button>
+          </div>
+          ${!isExamsTab ? `
+            ${pubPills}
+            <button class="unit-pill ${state.bookFilterStatus === 'all' ? 'active' : ''}" data-bstat="all">全部</button>
+            <button class="unit-pill ${state.bookFilterStatus === 'available' ? 'active' : ''}" data-bstat="available">已上架</button>
+            <button class="unit-pill ${state.bookFilterStatus === 'planned' ? 'active' : ''}" data-bstat="planned">待上架</button>` : ''}
+          <button class="btn btn-sm" id="btnOpenBookSchema">Schema / 导出 →</button>
         </div>
       </div>
 
-      <div class="books-grid">${cardsHtml || '<div style="padding:32px;color:var(--muted-foreground);">当前筛选下暂无书目</div>'}</div>
+      ${isExamsTab
+        ? examsGridHtml
+        : `<div class="books-grid">${cardsHtml || '<div style="padding:32px;color:var(--muted-foreground);">当前筛选下暂无书目</div>'}</div>`}
     `;
 
     const schemaBtn = document.getElementById('btnOpenBookSchema');
     if (schemaBtn) {
       schemaBtn.addEventListener('click', () => {
         state.opsNode = 'sqlite_schema';
-        state.activeSchema = 'book-unit.schema.json';
+        state.activeSchema = isExamsTab ? 'mock-exam.schema.json' : 'book-unit.schema.json';
         switchView('ops');
       });
     }
@@ -2599,6 +2690,929 @@
     showToast('已跳转至语法库对应知识点并展开详情');
   }
 
+  // ==================== MOCK EXAM ARCHIVE & INTERACTIVE STUDIO (书库 · 模拟卷与英式 TTS) ====================
+  function openMockExam(paperId, initialTab = 'paper') {
+    if (!paperId) return;
+    stopExamTts();
+    closeDecodePopover();
+    state.bookActiveId = null;
+    state.activeExamId = paperId;
+    state.examStudioTab = initialTab || 'paper';
+    state.bookShelfTab = 'exams';
+    renderBooksView();
+  }
+
+  function stopExamTts() {
+    state.ttsPlayingTrackId = null;
+    state.ttsActiveLineIdx = -1;
+    state._ttsSessionToken = (state._ttsSessionToken || 0) + 1;
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    document.querySelectorAll('.tts-line-row.speaking').forEach((el) => el.classList.remove('speaking'));
+    document.querySelectorAll('[data-tts-play]').forEach((btn) => {
+      btn.textContent = '▶ 播放 TTS';
+      btn.classList.remove('btn-danger');
+    });
+  }
+
+  function pickEnglishVoice(role) {
+    if (!window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const gb = voices.filter((v) => /^en[-_]GB/i.test(v.lang));
+    const en = voices.filter((v) => /^en/i.test(v.lang));
+    const pool = gb.length ? gb : en;
+    if (!pool.length) return null;
+    if (role === 'male') {
+      return pool.find((v) => /male|daniel|ryan|george|arthur|oliver|guy/i.test(v.name)) || pool[pool.length - 1] || pool[0];
+    }
+    return pool.find((v) => /female|libby|sonia|serena|martha|samantha|victoria|kate/i.test(v.name)) || pool[0];
+  }
+
+  function collectExamTtsTracks(exam) {
+    const tracks = [];
+    const lsSecs = (exam.parts && exam.parts.listening_speaking && exam.parts.listening_speaking.sections) || [];
+    for (const sec of lsSecs) {
+      if (sec.tts_lines && sec.tts_lines.length) {
+        tracks.push({
+          track_id: sec.tts_track_id,
+          section_no: sec.section_no,
+          title: sec.title,
+          repeat_default: sec.tts_repeat_default || 1,
+          lines: sec.tts_lines,
+        });
+      }
+      if (sec.part_a_dialogues) {
+        for (const dlg of sec.part_a_dialogues) {
+          tracks.push({
+            track_id: dlg.tts_track_id,
+            section_no: '听说二·A',
+            title: dlg.title,
+            repeat_default: dlg.tts_repeat_default || 2,
+            lines: dlg.tts_lines || [],
+          });
+        }
+      }
+      if (sec.part_b_monologue) {
+        const m = sec.part_b_monologue;
+        tracks.push({
+          track_id: m.tts_track_id,
+          section_no: '听说二·B',
+          title: m.title,
+          repeat_default: m.tts_repeat_default || 2,
+          lines: m.tts_lines || [],
+        });
+      }
+    }
+    return tracks;
+  }
+
+  function playExamTtsTrack(trackId) {
+    const exam = state.examCache[state.activeExamId];
+    if (!exam) return;
+    if (!window.speechSynthesis) {
+      showToast('当前浏览器不支持内置语音朗读（Web Speech API），请使用「复制完整 TTS 文本」');
+      return;
+    }
+    if (state.ttsPlayingTrackId === trackId) {
+      stopExamTts();
+      return;
+    }
+    stopExamTts();
+    const track = collectExamTtsTracks(exam).find((t) => t.track_id === trackId);
+    if (!track || !track.lines.length) return;
+
+    const token = (state._ttsSessionToken || 0) + 1;
+    state._ttsSessionToken = token;
+    state.ttsPlayingTrackId = trackId;
+
+    const repeatCount = state.ttsRepeat2x ? 2 : 1;
+    const queue = [];
+    for (let r = 0; r < repeatCount; r++) {
+      track.lines.forEach((ln, idx) => queue.push({ ...ln, lineIdx: idx, pass: r + 1 }));
+    }
+
+    document.querySelectorAll(`[data-tts-play="${CSS.escape(trackId)}"]`).forEach((btn) => {
+      btn.textContent = '⏹ 停止朗读';
+      btn.classList.add('btn-danger');
+    });
+
+    let qIdx = 0;
+    const speakNext = () => {
+      if (state._ttsSessionToken !== token) return;
+      if (qIdx >= queue.length) {
+        stopExamTts();
+        showToast(`朗读完成：${track.title}`);
+        return;
+      }
+      const item = queue[qIdx++];
+      state.ttsActiveLineIdx = item.lineIdx;
+      document.querySelectorAll('.tts-line-row.speaking').forEach((el) => el.classList.remove('speaking'));
+      const rowEl = document.querySelector(`[data-tts-row="${CSS.escape(trackId)}::${item.lineIdx}"]`);
+      if (rowEl) {
+        rowEl.classList.add('speaking');
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      const utt = new SpeechSynthesisUtterance(item.text);
+      const v = pickEnglishVoice(item.role);
+      if (v) utt.voice = v;
+      utt.lang = (v && v.lang) || 'en-GB';
+      utt.rate = state.ttsRate || 0.95;
+      utt.pitch = item.role === 'male' ? 0.92 : 1.06;
+      utt.onend = () => {
+        if (state._ttsSessionToken !== token) return;
+        setTimeout(speakNext, 260);
+      };
+      utt.onerror = () => {
+        if (state._ttsSessionToken === token) stopExamTts();
+      };
+      window.speechSynthesis.speak(utt);
+    };
+
+    speakNext();
+  }
+
+  async function loadAndRenderMockExam(paperId) {
+    const shell = document.getElementById('bookExamView');
+    if (!shell) return;
+    if (!state.examCache[paperId]) {
+      const regEntry = ((state.examsRegistry && state.examsRegistry.exams) || []).find((x) => x.paper_id === paperId);
+      const url = (regEntry && regEntry.url) || `./data/db/exams/${paperId}.json`;
+      shell.innerHTML = `<div style="padding:48px;text-align:center;color:var(--muted-foreground);font-size:13px;">正在加载模拟卷数据...</div>`;
+      try {
+        const data = await fetch(url).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+        state.examCache[paperId] = data;
+      } catch (err) {
+        shell.innerHTML = `<div style="padding:48px;text-align:center;color:var(--danger);font-size:13px;">模拟卷加载失败：${esc(err.message)}</div>`;
+        return;
+      }
+    }
+    if (state.activeExamId !== paperId) return;
+    renderMockExamStudio(state.examCache[paperId]);
+  }
+
+  function renderExamBlanks(text, questions, showAns) {
+    const ansMap = {};
+    (questions || []).forEach((q) => { ansMap[String(q.num)] = q.answer; });
+    return esc(text).replace(/___(\d+)___/g, (_, num) => {
+      if (showAns && ansMap[num]) {
+        return `<span class="tx-blank filled">${num}. ${esc(ansMap[num])}</span>`;
+      }
+      return `<span class="tx-blank">${num}</span>`;
+    });
+  }
+
+  function renderExamPaperTab(exam) {
+    const ls = exam.parts.listening_speaking;
+    const wr = exam.parts.written;
+    const showAns = state.examShowInlineAnswers;
+    const ls01 = ls.sections[0];
+    const ls02 = ls.sections[1];
+    const ls03 = ls.sections[2];
+    const wGram = wr.sections[0];
+    const wCloze = wr.sections[1];
+    const wReadA = wr.sections[2];
+    const wReadB = wr.sections[3];
+    const wReadC = wr.sections[4];
+    const wWordCloze = wr.sections[5];
+    const wAnsQ = wr.sections[6];
+    const wEssay = wr.sections[7];
+
+    const renderOptsGrid = (qs) => `
+      <div class="exam-opts-table">
+        ${qs.map((q) => `
+          <div class="exam-opt-row">
+            <span class="qno">${q.num}.</span>
+            <span>${Object.entries(q.options || {}).map(([k, v]) => `<strong>${esc(k)}.</strong> ${esc(v)}`).join('&nbsp;&nbsp;&nbsp;')}</span>
+            ${showAns ? `<span class="exam-ans-reveal">${esc(q.answer)}</span>` : ''}
+          </div>`).join('')}
+      </div>`;
+
+    const renderReadingQs = (qs) => `
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        ${qs.map((q) => `
+          <div style="padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+            <div style="font-family:var(--font-serif);font-size:14px;font-weight:700;color:#0f172a;">
+              ${q.num}. ${esc(q.stem)}
+              ${showAns ? `<span class="exam-ans-reveal">答案：${esc(q.answer)}</span>` : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 12px;margin-top:4px;font-family:var(--font-serif);font-size:13.5px;color:#334155;">
+              ${Object.entries(q.options || {}).map(([k, v]) => `<div><strong>${esc(k)}.</strong> ${esc(v)}</div>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
+
+    return `
+      <article class="exam-paper-sheet">
+        <header class="exam-paper-masthead">
+          <div class="mono" style="font-size:11.5px;color:#2563eb;font-weight:700;">${esc(exam.unit_label)} · ${esc(exam.paper_code)} · ${esc(exam.difficulty_label)}</div>
+          <h1>${esc(exam.title)}</h1>
+          <div style="font-size:13px;color:#475569;">${esc(exam.subtitle)}</div>
+          <div class="exam-paper-meta-bar">
+            <span>考试标准：<strong>${esc(exam.region_standard)}</strong></span>
+            <span>建议用时：<strong>${exam.duration_minutes} 分钟</strong></span>
+            <span>姓名：____________</span>
+            <span>班级：________</span>
+            <span>得分：________ / 120</span>
+          </div>
+        </header>
+
+        <!-- PART I: 佛山听说 30 分 -->
+        <div class="exam-part-banner">${esc(ls.title)}</div>
+
+        <!-- 听说一：模仿朗读 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title">
+            <span>${esc(ls01.section_no)}、${esc(ls01.title)}</span>
+            <button class="btn btn-sm no-print" data-tts-play="${esc(ls01.tts_track_id)}">▶ 播放 TTS</button>
+          </h2>
+          <p class="exam-sec-instr">${esc(ls01.instruction)}（${esc(ls01.audio_meta)}）</p>
+          ${ls01.figure ? `<figure class="exam-inline-fig"><img src="${esc(ls01.figure)}" alt="${esc(ls01.figure_caption)}" data-book-lightbox="${esc(ls01.figure)}" /><figcaption>${esc(ls01.figure_caption)}</figcaption></figure>` : ''}
+          <div class="exam-passage-box" style="padding:12px 16px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+            <p style="text-indent:0;">${esc(ls01.passage_display)}</p>
+          </div>
+        </section>
+
+        <!-- 听说二：信息获取 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(ls02.section_no)}、${esc(ls02.title)}</span></h2>
+          <p class="exam-sec-instr">${esc(ls02.instruction)}</p>
+          <div style="font-size:13px;font-weight:800;color:#1e3a8a;">第一节 听选信息（6 × 1.5 分 = 9 分）</div>
+          ${ls02.part_a_dialogues.map((dlg) => `
+            <div style="padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                <strong style="font-size:12.5px;color:#0f172a;">${esc(dlg.title)}</strong>
+                <button class="btn btn-sm no-print" style="padding:2px 8px;font-size:11px;" data-tts-play="${esc(dlg.tts_track_id)}">▶ 播放 TTS</button>
+              </div>
+              ${dlg.questions.map((q) => `
+                <div style="margin-bottom:6px;font-family:var(--font-serif);font-size:13.5px;">
+                  <div><strong>${q.num}. ${esc(q.stem)}</strong> ${showAns ? `<span class="exam-ans-reveal">${esc(q.answer)}</span>` : ''}</div>
+                  <div style="color:#475569;margin-left:16px;">(${q.options.map((o) => esc(o)).join(' / ')})</div>
+                </div>`).join('')}
+            </div>`).join('')}
+
+          <div style="font-size:13px;font-weight:800;color:#1e3a8a;margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>${esc(ls02.part_b_monologue.title)}</span>
+            <button class="btn btn-sm no-print" style="padding:2px 8px;font-size:11px;" data-tts-play="${esc(ls02.part_b_monologue.tts_track_id)}">▶ 播放 TTS</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-family:var(--font-serif);font-size:14px;">
+            ${ls02.part_b_monologue.questions.map((q) => `
+              <div><strong>${q.num}.</strong> ${esc(q.stem)} ${showAns ? `<span class="exam-ans-reveal">${esc(q.answer)}</span>` : ''}</div>`).join('')}
+          </div>
+        </section>
+
+        <!-- 听说三：信息转述及询问 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title">
+            <span>${esc(ls03.section_no)}、${esc(ls03.title)}</span>
+            <button class="btn btn-sm no-print" data-tts-play="${esc(ls03.tts_track_id)}">▶ 播放 TTS</button>
+          </h2>
+          <p class="exam-sec-instr">${esc(ls03.instruction)}</p>
+          <div class="exam-mindmap-box">
+            <div class="exam-mm-root">${esc(ls03.mindmap.root)}</div>
+            <div class="exam-mm-branches">
+              ${ls03.mindmap.branches.map((b) => `
+                <div class="exam-mm-branch">
+                  <strong style="color:#1d4ed8;">${esc(b.title)}</strong>
+                  ${b.items.map((it) => `<div>${esc(it)}</div>`).join('')}
+                </div>`).join('')}
+            </div>
+            <div style="font-family:var(--font-serif);font-size:13px;color:#334155;"><em>${esc(ls03.retell_starter)}</em></div>
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#1e3a8a;margin-top:4px;">第二节 询问信息（2 × 1.5 分 = 3 分）</div>
+          ${ls03.ask_prompts.map((ap) => `
+            <div style="font-size:13.5px;">
+              <strong>${ap.num}.</strong> ${esc(ap.cn)}
+              ${showAns ? `<div style="margin-top:2px;"><span class="exam-ans-reveal">参考：${esc(ap.answers[0])}</span></div>` : ''}
+            </div>`).join('')}
+        </section>
+
+        <!-- PART II: 广东笔试 90 分 -->
+        <div class="exam-part-banner written">${esc(wr.title)}</div>
+
+        <!-- 一、语法选择 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wGram.section_no)}、${esc(wGram.title)}</span><span class="tag-chip info">${esc(wGram.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wGram.instruction)}</p>
+          <div class="exam-passage-heading">${esc(wGram.passage_title)}</div>
+          <div class="exam-passage-box">
+            ${wGram.passage_paragraphs.map((p) => `<p>${renderExamBlanks(p, wGram.questions.map((q) => ({ num: q.num, answer: q.options[q.answer] })), showAns)}</p>`).join('')}
+          </div>
+          ${renderOptsGrid(wGram.questions)}
+        </section>
+
+        <!-- 二、完形填空 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wCloze.section_no)}、${esc(wCloze.title)}</span><span class="tag-chip info">${esc(wCloze.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wCloze.instruction)}</p>
+          ${wCloze.figure ? `<figure class="exam-inline-fig"><img src="${esc(wCloze.figure)}" alt="${esc(wCloze.figure_caption)}" data-book-lightbox="${esc(wCloze.figure)}" /><figcaption>${esc(wCloze.figure_caption)}</figcaption></figure>` : ''}
+          <div class="exam-passage-heading">${esc(wCloze.passage_title)}</div>
+          <div class="exam-passage-box">
+            ${wCloze.passage_paragraphs.map((p) => `<p>${renderExamBlanks(p, wCloze.questions.map((q) => ({ num: q.num, answer: q.options[q.answer] })), showAns)}</p>`).join('')}
+          </div>
+          ${renderOptsGrid(wCloze.questions)}
+        </section>
+
+        <!-- 三、阅读理解 A 篇 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wReadA.section_no)}、${esc(wReadA.title)}</span><span class="tag-chip info">${esc(wReadA.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wReadA.instruction)}</p>
+          ${wReadA.figure ? `<figure class="exam-inline-fig"><img src="${esc(wReadA.figure)}" alt="${esc(wReadA.figure_caption)}" data-book-lightbox="${esc(wReadA.figure)}" /><figcaption>${esc(wReadA.figure_caption)}</figcaption></figure>` : ''}
+          <div style="border:2px solid #0f766e;border-radius:12px;padding:14px 16px;background:#f0fdfa;">
+            <div style="text-align:center;font-weight:800;font-size:16px;color:#0f766e;">${esc(wReadA.poster.heading)}</div>
+            <div style="text-align:center;font-size:12.5px;color:#334155;margin:4px 0 12px;">${esc(wReadA.poster.date_place)}</div>
+            <div class="exam-poster-grid">
+              ${wReadA.poster.cards.map((c) => `
+                <div class="exam-poster-card">
+                  <strong>${esc(c.name)}</strong>
+                  <div style="font-size:11.5px;color:#475569;">🕒 ${esc(c.time)} · 📍 ${esc(c.place)} · 👥 ${esc(c.seats)}</div>
+                  <div>${esc(c.detail)}</div>
+                </div>`).join('')}
+            </div>
+            <div style="text-align:center;font-size:11.5px;color:#475569;margin-top:10px;">${esc(wReadA.poster.footer_note)}</div>
+          </div>
+          ${renderReadingQs(wReadA.questions)}
+        </section>
+
+        <!-- 三、阅读理解 B 篇 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wReadB.section_no)}、${esc(wReadB.title)}</span><span class="tag-chip info">${esc(wReadB.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wReadB.instruction)}</p>
+          ${wReadB.figure ? `<figure class="exam-inline-fig"><img src="${esc(wReadB.figure)}" alt="${esc(wReadB.figure_caption)}" data-book-lightbox="${esc(wReadB.figure)}" /><figcaption>${esc(wReadB.figure_caption)}</figcaption></figure>` : ''}
+          <div class="exam-passage-heading">${esc(wReadB.passage_title)}</div>
+          <div class="exam-passage-box">
+            ${wReadB.passage_paragraphs.map((p) => `<p>${esc(p).replace('hold him back', '<u style="text-decoration-thickness:2px;font-weight:700;">hold him back</u>')}</p>`).join('')}
+          </div>
+          ${renderReadingQs(wReadB.questions)}
+        </section>
+
+        <!-- 三、阅读理解 C 篇 · 配对阅读 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wReadC.section_no)}、${esc(wReadC.title)}</span><span class="tag-chip info">${esc(wReadC.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wReadC.instruction)}</p>
+          <div class="exam-match-grid">
+            <div class="exam-match-col">
+              <div style="font-size:12px;font-weight:800;color:#2563eb;">左栏 · 5 位同学需求</div>
+              ${wReadC.left_items.map((l) => `
+                <div class="exam-match-card">
+                  <strong>${l.num}.</strong> ${esc(l.text)}
+                  ${showAns ? `<span class="exam-ans-reveal">匹配：${esc(l.answer)}</span>` : '<span class="mono" style="float:right;color:#64748b;">( &nbsp;&nbsp; )</span>'}
+                </div>`).join('')}
+            </div>
+            <div class="exam-match-col">
+              <div style="font-size:12px;font-weight:800;color:#059669;">右栏 · 7 个成长项目（A–G）</div>
+              ${wReadC.right_items.map((r) => `
+                <div class="exam-match-card">
+                  <strong style="color:#059669;">${esc(r.label)}. ${esc(r.title)}</strong><br/>${esc(r.text)}
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- 四、短文填空 12选10 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wWordCloze.section_no)}、${esc(wWordCloze.title)}</span><span class="tag-chip info">${esc(wWordCloze.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wWordCloze.instruction)}</p>
+          <div class="exam-wordbox">${wWordCloze.word_box.map((w) => `<span>${esc(w)}</span>`).join('')}</div>
+          <div class="exam-passage-heading">${esc(wWordCloze.passage_title)}</div>
+          <div class="exam-passage-box" style="white-space:pre-line;">
+            ${renderExamBlanks(wWordCloze.passage_text, wWordCloze.questions, showAns)}
+          </div>
+        </section>
+
+        <!-- 五、读写综合 · A 回答问题 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wAnsQ.section_no)}、${esc(wAnsQ.title)}</span><span class="tag-chip info">${esc(wAnsQ.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wAnsQ.instruction)}</p>
+          <div class="exam-passage-heading">${esc(wAnsQ.passage_title)}</div>
+          <div class="exam-passage-box">
+            ${wAnsQ.passage_paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-family:var(--font-serif);font-size:14px;margin-top:4px;">
+            ${wAnsQ.questions.map((q) => `
+              <div>
+                <strong>${q.num}.</strong> ${esc(q.stem)}
+                ${showAns ? `<div style="margin-top:2px;"><span class="exam-ans-reveal">${esc(q.answer)}</span></div>` : '<div style="border-bottom:1px solid #cbd5e1;height:20px;margin-top:2px;"></div>'}
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <!-- 五、读写综合 · B 书面表达 -->
+        <section class="exam-sec-block">
+          <h2 class="exam-sec-title"><span>${esc(wEssay.section_no)}、${esc(wEssay.title)}</span><span class="tag-chip info">${esc(wEssay.topic_badge)}</span></h2>
+          <p class="exam-sec-instr">${esc(wEssay.instruction)}</p>
+          <div class="exam-mindmap-box">
+            <div class="exam-mm-root">${esc(wEssay.mindmap.root)}</div>
+            <div class="exam-mm-branches">
+              ${wEssay.mindmap.branches.map((b) => `
+                <div class="exam-mm-branch">
+                  <strong style="color:#1d4ed8;">${esc(b.title)}</strong>
+                  ${b.items.map((it) => `<div>${esc(it)}</div>`).join('')}
+                </div>`).join('')}
+            </div>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.65;">
+            ${wEssay.requirements.map((r) => `<li>${esc(r)}</li>`).join('')}
+          </ul>
+          <div style="font-family:var(--font-serif);font-size:14.5px;margin-top:6px;">
+            <strong>A Moment That Changed Me</strong><br/>
+            <span>${esc(wEssay.starter)}</span>
+          </div>
+          ${showAns
+            ? `<div style="padding:12px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;font-family:var(--font-serif);font-size:14px;line-height:1.8;white-space:pre-line;"><strong style="font-family:var(--font-sans);color:#15803d;">✅ 一档范文（${wEssay.model_word_count} 词）：</strong>\n${esc(wEssay.model_essay)}</div>`
+            : `<div class="exam-writing-lines">${'<span></span>'.repeat(8)}</div>`}
+        </section>
+      </article>
+    `;
+  }
+
+  function renderExamTtsTab(exam) {
+    const tracks = collectExamTtsTracks(exam);
+    const ls01 = exam.parts.listening_speaking.sections[0];
+    const ls03 = exam.parts.listening_speaking.sections[2];
+
+    return `
+      <div class="exam-inner-col">
+        <div class="tts-console-bar">
+          <div>
+            <strong style="font-size:14px;">🎧 英式英语 TTS 听力实验室（共 ${tracks.length} 段录音脚本）</strong>
+            <div style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">自动区分男女双声线角色 · 实时逐句高亮同步 · 支持模拟佛山机考连播 2 遍</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--muted-foreground);">语速：</span>
+            <button class="unit-toggle-pill ${state.ttsRate === 0.8 ? 'active' : ''}" data-tts-rate="0.8">0.8x 慢速</button>
+            <button class="unit-toggle-pill ${state.ttsRate === 0.95 ? 'active' : ''}" data-tts-rate="0.95">0.95x 标准</button>
+            <button class="unit-toggle-pill ${state.ttsRate === 1.1 ? 'active' : ''}" data-tts-rate="1.1">1.1x 加速</button>
+            <button class="unit-toggle-pill ${state.ttsRepeat2x ? 'active' : ''}" data-tts-repeat="1">🔁 连播 2 遍</button>
+            <button class="btn btn-danger btn-sm" data-tts-stop="1">⏹ 停止</button>
+            <button class="btn btn-sm" data-tts-copy-all="1">📋 复制全部脚本</button>
+          </div>
+        </div>
+
+        ${tracks.map((tr) => `
+          <article class="tts-track-card">
+            <div class="tts-track-head">
+              <div>
+                <span class="tag-chip info" style="margin-right:6px;">${esc(tr.section_no)}</span>
+                <strong style="font-size:13.5px;">${esc(tr.title)}</strong>
+              </div>
+              <button class="btn btn-primary btn-sm ${state.ttsPlayingTrackId === tr.track_id ? 'btn-danger' : ''}" data-tts-play="${esc(tr.track_id)}">
+                ${state.ttsPlayingTrackId === tr.track_id ? '⏹ 停止朗读' : '▶ 播放 TTS'}
+              </button>
+            </div>
+            <div class="tts-lines-list">
+              ${tr.lines.map((ln, idx) => `
+                <div class="tts-line-row" data-tts-row="${esc(tr.track_id)}::${idx}">
+                  <span class="tts-spk-badge ${esc(ln.role || '')}">${esc(ln.speaker)}</span>
+                  <span>${esc(ln.text)}</span>
+                </div>`).join('')}
+            </div>
+            ${tr.track_id === ls01.tts_track_id ? `
+              <div style="padding:10px 16px;border-top:1px dashed var(--border);background:var(--background);font-size:12px;color:var(--muted-foreground);">
+                <div><strong>参考译文：</strong>${esc(ls01.passage_zh)}</div>
+                <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                  ${ls01.phonetics_focus.map((pf) => `<span class="tag-chip muted"><strong>${esc(pf.ipa)}</strong> ${esc(pf.words)}（${esc(pf.tip)}）</span>`).join('')}
+                </div>
+              </div>` : ''}
+            ${tr.track_id === ls03.tts_track_id ? `
+              <div style="padding:10px 16px;border-top:1px dashed var(--border);background:var(--background);font-size:12.5px;line-height:1.65;">
+                <strong style="color:var(--success);">✅ 信息转述一档范例（6 分）：</strong>
+                <div style="font-family:var(--font-serif);margin-top:3px;">${esc(ls03.model_retell)}</div>
+              </div>` : ''}
+          </article>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderExamAnswersTab(exam) {
+    const ls = exam.parts.listening_speaking;
+    const wr = exam.parts.written;
+    const wGram = wr.sections[0];
+    const wCloze = wr.sections[1];
+    const wReadA = wr.sections[2];
+    const wReadB = wr.sections[3];
+    const wReadC = wr.sections[4];
+    const wWordCloze = wr.sections[5];
+    const wAnsQ = wr.sections[6];
+    const wEssay = wr.sections[7];
+
+    const quickKeys = [
+      ...wGram.questions.map((q) => ({ num: q.num, ans: q.answer })),
+      ...wCloze.questions.map((q) => ({ num: q.num, ans: q.answer })),
+      ...wReadA.questions.map((q) => ({ num: q.num, ans: q.answer })),
+      ...wReadB.questions.map((q) => ({ num: q.num, ans: q.answer })),
+      ...wReadC.left_items.map((l) => ({ num: l.num, ans: l.answer })),
+      ...wWordCloze.questions.map((q) => ({ num: q.num, ans: q.answer })),
+    ];
+
+    const gramBtn = (gid, lbl) => gid
+      ? `<button class="u-gram-pill" style="margin-left:0;" data-jump-grammar="${esc(gid)}">📐 ${esc(lbl || '跳转语法库')} →</button>`
+      : '';
+
+    return `
+      <div class="exam-inner-col">
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">⚡ 笔试第 1–45 题速查答案表</h3>
+          <div class="exam-key-grid">
+            ${quickKeys.map((k) => `<div class="exam-key-cell">${k.num}. <strong>${esc(k.ans)}</strong></div>`).join('')}
+          </div>
+          <div style="font-size:12px;color:var(--muted-foreground);margin-top:8px;">短文填空 2 个多余干扰项：<span class="mono">${wWordCloze.unused_words.map((u) => esc(u)).join(' / ')}</span></div>
+        </div>
+
+        <!-- Part I Answers -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">🎧 Part I · 佛山听说参考答案与评分要点（30 分）</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="exam-exp-row">
+              <strong>听说一 · 模仿朗读（6 分评分标准）</strong>
+              ${ls.sections[0].rubric.map((r) => `<div>• <strong>${esc(r.label)}</strong>：${esc(r.detail)}</div>`).join('')}
+            </div>
+            ${ls.sections[1].part_a_dialogues.flatMap((d) => d.questions).map((q) => `
+              <div class="exam-exp-row">
+                <div><strong>听说二 Q${q.num}</strong> · 答案：<span class="tag-chip ok">${esc(q.answer)}</span> ${gramBtn(q.grammar_id, '关联语法')}</div>
+                <div style="color:var(--muted-foreground);">${esc(q.analysis)}</div>
+              </div>`).join('')}
+            ${ls.sections[1].part_b_monologue.questions.map((q) => `
+              <div class="exam-exp-row">
+                <div><strong>听说二 Q${q.num}</strong> · 答案：<span class="tag-chip ok">${esc(q.answer)}</span> ${gramBtn(q.grammar_id, '关联语法')}</div>
+                <div style="color:var(--muted-foreground);">扣分红线：${esc(q.scoring_tip)}</div>
+              </div>`).join('')}
+            <div class="exam-exp-row">
+              <strong>听说三 · 信息转述一档范例（6 分）</strong>
+              <div style="font-family:var(--font-serif);">${esc(ls.sections[2].model_retell)}</div>
+            </div>
+            ${ls.sections[2].ask_prompts.map((ap) => `
+              <div class="exam-exp-row">
+                <div><strong>听说三询问 Q${ap.num}</strong> · ${esc(ap.cn)} ${gramBtn(ap.grammar_id, '关联语法')}</div>
+                <div>参考提问：<span class="tag-chip ok">${esc(ap.answers.join(' / '))}</span></div>
+                <div style="color:var(--muted-foreground);">${esc(ap.scoring_tip)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- 一、语法选择 -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">一、语法选择逐题四库解析（Q1–Q10）</h3>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${wGram.questions.map((q) => `
+              <div class="exam-exp-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>Q${q.num}</strong>
+                  <span class="tag-chip ok">${esc(q.answer)}. ${esc(q.options[q.answer])}</span>
+                  ${gramBtn(q.grammar_id, q.grammar_label)}
+                  ${q.unit_note ? `<span class="tag-chip warn">${esc(q.unit_note)}</span>` : ''}
+                </div>
+                <div>${esc(q.explanation)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- 二、完形填空 -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">二、完形填空逐题解析（Q11–Q20）</h3>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${wCloze.questions.map((q) => `
+              <div class="exam-exp-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>Q${q.num}</strong>
+                  <span class="tag-chip ok">${esc(q.answer)}. ${esc(q.options[q.answer])}</span>
+                  ${(q.vocab_tags || []).map((t) => `<span class="tag-chip info">Unit 1: ${esc(t)}</span>`).join('')}
+                </div>
+                <div>${esc(q.explanation)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- 三、阅读 A / B / C -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">三、阅读理解 A / B / C 篇解析（Q21–Q35）</h3>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${[...wReadA.questions, ...wReadB.questions].map((q) => `
+              <div class="exam-exp-row">
+                <div><strong>Q${q.num}</strong> · <span class="tag-chip ok">${esc(q.answer)}</span> · ${esc(q.explanation)}</div>
+              </div>`).join('')}
+            ${wReadC.left_items.map((l) => `
+              <div class="exam-exp-row">
+                <div><strong>配对 Q${l.num}</strong> · <span class="tag-chip ok">${esc(l.answer)}</span> · ${esc(l.clue)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- 四、短文填空 -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">四、短文填空 12 选 10 变形解析（Q36–Q45）</h3>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${wWordCloze.questions.map((q) => `
+              <div class="exam-exp-row">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>Q${q.num}</strong>
+                  <span class="mono">${esc(q.base_word)} →</span>
+                  <span class="tag-chip ok">${esc(q.answer)}</span>
+                  <span class="tag-chip warn">${esc(q.change_type)}</span>
+                  ${gramBtn(q.grammar_id, '关联语法')}
+                </div>
+                <div>${esc(q.explanation)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- 五、读写综合 A + B -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:10px;">五、读写综合 · A 回答问题 & B 书面表达范文（25 分）</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${wAnsQ.questions.map((q) => `
+              <div class="exam-exp-row">
+                <div><strong>Q${q.num}</strong> · <span class="tag-chip ok">${esc(q.answer)}</span> ${gramBtn(q.grammar_id, '关联语法')}</div>
+                <div style="color:var(--muted-foreground);">评分红线：${esc(q.scoring_tip)}</div>
+              </div>`).join('')}
+            <div class="exam-exp-row" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.06);">
+              <strong style="color:var(--success);">B. 书面表达 · 一档高分范文（${wEssay.model_word_count} 词 · 满分 15 分示范）</strong>
+              <div style="font-family:var(--font-serif);font-size:14.5px;line-height:1.85;white-space:pre-line;margin:4px 0;">${esc(wEssay.model_essay)}</div>
+              <div style="border-top:1px dashed var(--border);padding-top:6px;">
+                ${wEssay.rubric.map((r) => `<div>• <strong>${esc(r.label)}</strong>：${esc(r.detail)}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExamKnowledgeTab(exam) {
+    const ko = exam.knowledge_overview;
+    const cov = ko.vocab_coverage || {};
+    return `
+      <div class="exam-inner-col">
+        <div class="kpi-strip">
+          <div class="kpi-mini"><div class="kpi-mini-label">全卷标准分值</div><div class="kpi-mini-val">120 <span style="font-size:12px;">分</span></div><div class="kpi-mini-sub">佛山听说 30 分 + 广东笔试 90 分</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">Unit 1 词库覆盖率</div><div class="kpi-mini-val">${cov.coverage_pct || 0}%</div><div class="kpi-mini-sub">命中 ${cov.hit_count || 0} / ${cov.unit_total || 50} 个课内规范词</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">原书课文注释覆盖</div><div class="kpi-mini-val">10 / 10</div><div class="kpi-mini-sub">8-A p.105–107 官方注释全织入</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-label">语法库锚点</div><div class="kpi-mini-val">${(ko.grammar_distribution || []).length} <span style="font-size:12px;">项</span></div><div class="kpi-mini-sub">主核 #47 现在完成时 + 滚动复现</div></div>
+        </div>
+
+        <div class="ops-card">
+          <h3 style="margin-bottom:8px;">📐 语法库考点分布矩阵（点击直跳语法库精讲）</h3>
+          <table class="clean-table">
+            <thead><tr><th style="width:60px;">序号</th><th style="width:140px;">语法知识点</th><th style="width:105px;">命题定位</th><th>本卷考查题号</th><th>核心考法与红线</th></tr></thead>
+            <tbody>
+              ${(ko.grammar_distribution || []).map((g) => `
+                <tr>
+                  <td class="mono">#${String(g.seq_no).padStart(2, '0')}</td>
+                  <td><button class="book-link-muted" style="font-weight:700;color:var(--primary);" data-jump-grammar="${esc(g.grammar_id)}">${esc(g.name)} →</button></td>
+                  <td><span class="tag-chip ${g.role === '单元主核' ? 'ok' : 'info'}">${esc(g.role)}</span></td>
+                  <td style="font-size:12px;">${esc(g.items)}</td>
+                  <td style="font-size:12px;color:var(--muted-foreground);">${esc(g.weight_note)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ops-card">
+          <h3 style="margin-bottom:8px;">📌 8-A Unit 1 原书 10 条官方 Language notes 全覆盖映射</h3>
+          <table class="clean-table">
+            <thead><tr><th style="width:64px;">注释号</th><th style="width:220px;">原书核心表达 / 知识点</th><th style="width:90px;">原书页码</th><th>本卷落地位置</th></tr></thead>
+            <tbody>
+              ${(ko.unit_notes_coverage || []).map((n) => `
+                <tr>
+                  <td class="mono">#${n.note_no}</td>
+                  <td style="font-weight:600;">${esc(n.expr)}</td>
+                  <td class="mono">${esc(n.printed_page)}</td>
+                  <td style="font-size:12px;">${esc(n.exam_locations)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ops-card">
+          <h3 style="margin-bottom:6px;">📚 Unit 1 规范词覆盖审计（为 B 卷补缺留痕）</h3>
+          <p style="font-size:12.5px;color:var(--muted-foreground);">本套 A 卷已自然复现 Unit 1 规范词 <strong>${cov.hit_count} / ${cov.unit_total}</strong> 词（覆盖率 <strong>${cov.coverage_pct}%</strong>），另在语境中拓展 <strong>${cov.layer2_count}</strong> 个高频迁移词与热点短语。</p>
+          ${(cov.missed_words || []).length ? `<div style="margin-top:8px;font-size:12px;">本卷暂未出现的 3 词（将在 <strong>B 卷</strong> 中重点覆盖）：${cov.missed_words.map((w) => `<span class="tag-chip warn" style="margin-right:4px;">${esc(w)}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExamVocabTab(exam) {
+    const vs = exam.vocab_sheet || {};
+    const l1 = vs.layer1_unit_core || [];
+    const l2 = vs.layer2_context_extract || [];
+    return `
+      <div class="exam-inner-col">
+        <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:rgba(37,99,235,0.35);background:var(--primary-soft);">
+          <div style="flex:1;min-width:260px;">
+            <strong style="font-size:13.5px;color:var(--primary);">💡 为什么设计「双层试卷单词表」？</strong>
+            <div style="font-size:12px;color:var(--foreground);margin-top:3px;line-height:1.6;">${esc(vs.pedagogical_note || '')}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-exam-export="vocab_csv">⬇️ 导出背诵词单 CSV</button>
+            <button class="btn btn-sm" data-exam-export="vocab_md">📝 导出背诵 MD</button>
+          </div>
+        </div>
+
+        <!-- Layer 1: Unit 1 课内复现必背词 -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:8px;">第一层：本卷复现 8-A Unit 1 课内必背词（${l1.length} 词 · 拿分基本盘）</h3>
+          <div style="overflow-x:auto;">
+            <table class="clean-table">
+              <thead><tr><th>单词 / 短语</th><th>UK 音标</th><th>词性</th><th>中文释义</th><th>本卷出题位置</th><th style="width:68px;">操作</th></tr></thead>
+              <tbody>
+                ${l1.map((w) => `
+                  <tr>
+                    <td><strong>${esc(w.display_word)}</strong> <span class="mono" style="font-size:10.5px;color:var(--primary);">×${w.hit_count}</span></td>
+                    <td class="mono" style="font-size:11.5px;">${esc(w.phonetic_uk || '')}</td>
+                    <td><span class="tag-chip muted">${esc((w.pos_canonical || []).join('/'))}</span></td>
+                    <td style="font-size:12.5px;">${esc(w.primary_meaning_zh || '')}</td>
+                    <td style="font-size:11.5px;color:var(--muted-foreground);">${esc((w.locations || []).join(' · '))}</td>
+                    <td><button class="btn btn-sm" style="padding:2px 7px;font-size:11px;" data-open-word="${esc(w.word_id)}">词库</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Layer 2: 从本卷热点语境抽出的高频迁移词与短语 -->
+        <div class="ops-card">
+          <h3 style="margin-bottom:8px;">第二层：从本卷语境抽取的高频迁移词与热点短语（${l2.length} 词 · 考后语境精背）</h3>
+          <div style="overflow-x:auto;">
+            <table class="clean-table">
+              <thead><tr><th>词汇 / 短语</th><th>分层</th><th>音标</th><th>中文释义</th><th>原卷语境例句与位置</th></tr></thead>
+              <tbody>
+                ${l2.map((w) => `
+                  <tr>
+                    <td>
+                      <strong>${esc(w.word)}</strong>
+                      ${w.word_id ? `<button class="book-link-muted" style="margin-left:4px;font-size:10.5px;color:var(--primary);" data-open-word="${esc(w.word_id)}">[词库]</button>` : ''}
+                    </td>
+                    <td><span class="tag-chip ${w.tier.includes('核心') ? 'ok' : w.tier.includes('热点') ? 'warn' : 'info'}">${esc(w.tier)}</span></td>
+                    <td class="mono" style="font-size:11px;">${esc(w.phonetic || '')}</td>
+                    <td style="font-size:12.5px;">${esc(w.meaning_zh || '')}</td>
+                    <td style="font-size:12px;">
+                      <div style="font-family:var(--font-serif);">${esc(w.example || '')}</div>
+                      <div style="font-size:11px;color:var(--muted-foreground);">${esc(w.locations || '')}</div>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMockExamStudio(exam) {
+    const shell = document.getElementById('bookExamView');
+    if (!shell || !exam) return;
+    const tab = state.examStudioTab || 'paper';
+
+    let bodyHtml = '';
+    if (tab === 'paper') bodyHtml = renderExamPaperTab(exam);
+    else if (tab === 'tts') bodyHtml = renderExamTtsTab(exam);
+    else if (tab === 'answers') bodyHtml = renderExamAnswersTab(exam);
+    else if (tab === 'knowledge') bodyHtml = renderExamKnowledgeTab(exam);
+    else bodyHtml = renderExamVocabTab(exam);
+
+    shell.innerHTML = `
+      <div class="exam-studio-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">
+          <button class="btn btn-sm" id="btnExamBackShelf">← 返回书库 · 模拟卷</button>
+          <strong style="font-size:13.5px;">${esc(exam.title)}</strong>
+          <span class="tag-chip ok">${exam.total_score} 分</span>
+          <span class="tag-chip info">${esc(exam.unit_label)}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${tab === 'paper' ? `<button class="unit-toggle-pill ${state.examShowInlineAnswers ? 'active' : ''}" data-exam-toggle-ans="1">👁️ ${state.examShowInlineAnswers ? '隐藏卷内答案' : '卷内显示答案'}</button>` : ''}
+          <button class="btn btn-sm" data-exam-print="1">🖨️ 打印试卷</button>
+          <button class="btn btn-sm" data-exam-export="full_md">📝 导出全套 MD</button>
+          <a class="btn btn-sm" href="./data/db/exams/${esc(exam.paper_id)}.json" download>⬇️ JSON</a>
+        </div>
+      </div>
+
+      <div class="exam-tab-bar">
+        <div class="exam-tabs">
+          <button class="exam-tab-btn ${tab === 'paper' ? 'active' : ''}" data-exam-tab="paper">📄 试卷正文 (120分)</button>
+          <button class="exam-tab-btn ${tab === 'tts' ? 'active' : ''}" data-exam-tab="tts">🎧 听力原文 & TTS</button>
+          <button class="exam-tab-btn ${tab === 'answers' ? 'active' : ''}" data-exam-tab="answers">✅ 答案与四库解析</button>
+          <button class="exam-tab-btn ${tab === 'knowledge' ? 'active' : ''}" data-exam-tab="knowledge">🧭 知识点总览</button>
+          <button class="exam-tab-btn ${tab === 'vocab' ? 'active' : ''}" data-exam-tab="vocab">📚 双层试卷单词表</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted-foreground);">归档位置：书库 → 模拟卷 · 已写入 SQLite <code>exam_papers</code></div>
+      </div>
+
+      <div class="exam-studio-body">${bodyHtml}</div>
+    `;
+
+    const backBtn = document.getElementById('btnExamBackShelf');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        stopExamTts();
+        state.activeExamId = null;
+        state.bookShelfTab = 'exams';
+        renderBooksView();
+      });
+    }
+  }
+
+  function exportMockExamMarkdown(exam) {
+    const out = [
+      `# ${exam.title}`,
+      `> ${exam.subtitle} | ${exam.region_standard} | ${exam.difficulty_label}`,
+      '',
+      `## Part I · 佛山市中考英语听说考试（30 分）`,
+      '',
+    ];
+    const tracks = collectExamTtsTracks(exam);
+    for (const tr of tracks) {
+      out.push(`### ${tr.section_no} · ${tr.title}`, '');
+      tr.lines.forEach((ln) => out.push(`- **${ln.speaker}**: ${ln.text}`));
+      out.push('');
+    }
+    const wr = exam.parts.written;
+    out.push(`## ${wr.title}`, '');
+    const wGram = wr.sections[0];
+    out.push(`### 一、${wGram.title}`, `**${wGram.passage_title}**`, '', ...wGram.passage_paragraphs, '');
+    wGram.questions.forEach((q) => out.push(`${q.num}. A. ${q.options.A}  B. ${q.options.B}  C. ${q.options.C}  *(答案: ${q.answer} · ${q.grammar_label})*`));
+    out.push('');
+
+    const wCloze = wr.sections[1];
+    out.push(`### 二、${wCloze.title}`, `**${wCloze.passage_title}**`, '', ...wCloze.passage_paragraphs, '');
+    wCloze.questions.forEach((q) => out.push(`${q.num}. A. ${q.options.A}  B. ${q.options.B}  C. ${q.options.C}  D. ${q.options.D}  *(答案: ${q.answer})*`));
+    out.push('');
+
+    const wReadA = wr.sections[2];
+    out.push(`### 三、A 篇 · ${wReadA.poster.heading}`, wReadA.poster.date_place, '');
+    wReadA.poster.cards.forEach((c) => out.push(`- **${c.name}** (${c.time}, ${c.place}, ${c.seats}): ${c.detail}`));
+    out.push('');
+    wReadA.questions.forEach((q) => out.push(`${q.num}. ${q.stem} *(答案: ${q.answer})*`));
+    out.push('');
+
+    const wReadB = wr.sections[3];
+    out.push(`### 三、B 篇 · ${wReadB.passage_title}`, '', ...wReadB.passage_paragraphs, '');
+    wReadB.questions.forEach((q) => out.push(`${q.num}. ${q.stem} *(答案: ${q.answer})*`));
+    out.push('');
+
+    const wReadC = wr.sections[4];
+    out.push(`### 三、C 篇 · 配对阅读`, '');
+    wReadC.left_items.forEach((l) => out.push(`- **${l.num}**. ${l.text} *(匹配: ${l.answer})*`));
+    wReadC.right_items.forEach((r) => out.push(`- **${r.label}. ${r.title}**: ${r.text}`));
+    out.push('');
+
+    const wWC = wr.sections[5];
+    out.push(`### 四、短文填空（12选10）`, `方框词：${wWC.word_box.join(' | ')}`, '', wWC.passage_text, '');
+    wWC.questions.forEach((q) => out.push(`- ${q.num}. **${q.answer}** (${q.base_word} · ${q.change_type}) — ${q.explanation}`));
+    out.push('');
+
+    const wAQ = wr.sections[6];
+    out.push(`### 五、A. 回答问题 · ${wAQ.passage_title}`, '', ...wAQ.passage_paragraphs, '');
+    wAQ.questions.forEach((q) => out.push(`${q.num}. ${q.stem}\n   - 参考答案：${q.answer}`));
+    out.push('');
+
+    const wEs = wr.sections[7];
+    out.push(`### 五、B. 书面表达`, wEs.instruction, '', '**一档范文：**', '', wEs.model_essay, '');
+
+    out.push(`## 双层试卷单词表`, '');
+    out.push(`### 第一层：8-A Unit 1 课内复现词 (${(exam.vocab_sheet.layer1_unit_core || []).length}词)`);
+    (exam.vocab_sheet.layer1_unit_core || []).forEach((w) => {
+      out.push(`- **${w.display_word}** ${w.phonetic_uk || ''} (${(w.pos_canonical || []).join('/')}) ${w.primary_meaning_zh} — *${(w.locations || []).join(' / ')}*`);
+    });
+    out.push('', `### 第二层：本卷语境抽词与热点短语 (${(exam.vocab_sheet.layer2_context_extract || []).length}词)`);
+    (exam.vocab_sheet.layer2_context_extract || []).forEach((w) => {
+      out.push(`- **${w.word}** ${w.phonetic || ''} [${w.tier}] ${w.meaning_zh} — *${w.example}*`);
+    });
+
+    downloadBlob(out.join('\n'), `${exam.paper_id}-full.md`, 'text/markdown;charset=utf-8');
+    showToast('已导出完整 120 分试卷 + TTS 脚本 + 解析 + 单词表 Markdown');
+  }
+
+  function exportExamVocabSheet(exam, fmt) {
+    const l1 = exam.vocab_sheet.layer1_unit_core || [];
+    const l2 = exam.vocab_sheet.layer2_context_extract || [];
+    if (fmt === 'csv') {
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['分层', '单词/短语', 'UK音标', '词性', '中文释义', '本卷出题位置', '原卷例句'].join(',')];
+      l1.forEach((w) => lines.push(['第一层·Unit1必背复现', w.display_word, w.phonetic_uk || '', (w.pos_canonical || []).join('/'), w.primary_meaning_zh || '', (w.locations || []).join(' / '), ''].map(cell).join(',')));
+      l2.forEach((w) => lines.push([`第二层·${w.tier}`, w.word, w.phonetic || '', w.pos || '', w.meaning_zh || '', w.locations || '', w.example || ''].map(cell).join(',')));
+      downloadBlob('\uFEFF' + lines.join('\n'), `${exam.paper_id}-vocab.csv`, 'text/csv;charset=utf-8');
+      showToast(`已导出双层背诵词单 CSV（共 ${l1.length + l2.length} 词）`);
+    } else {
+      const out = [
+        `# ${exam.title} · 双层背诵单词表`,
+        '',
+        `## 第一层：8-A Unit 1 课内复现词（${l1.length} 词）`,
+        ...l1.map((w, i) => `${i + 1}. **${w.display_word}** \`${w.phonetic_uk || ''}\` (${(w.pos_canonical || []).join('/')}) ${w.primary_meaning_zh} · [${(w.locations || []).join(' / ')}]`),
+        '',
+        `## 第二层：本卷高频迁移词与热点短语（${l2.length} 词）`,
+        ...l2.map((w, i) => `${i + 1}. **${w.word}** \`${w.phonetic || ''}\` [${w.tier}] ${w.meaning_zh}\n   > ${w.example}`),
+      ];
+      downloadBlob(out.join('\n'), `${exam.paper_id}-vocab.md`, 'text/markdown;charset=utf-8');
+      showToast(`已导出双层背诵词单 Markdown（共 ${l1.length + l2.length} 词）`);
+    }
+  }
+
   // ==================== VIEW 3: 中考语法库 (60条课标骨架 + 8-A原书精提取 + 备课精修) ====================
   function getGrammarByNode(all, node) {
     if (node === 'all') return all;
@@ -3587,12 +4601,13 @@
           </div>
 
           <div class="ops-card">
-            <h3>4. 导出书库结构化目录、页码索引与解码单元（books.json / units）</h3>
-            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 个结构化章节、${bSum.total_pages_indexed} 页索引及 <strong>${bSum.decoded_units_total || 0} 个完整解码重组单元</strong>），后续新书目与新单元按 <code>book.schema.json</code> / <code>book-unit.schema.json</code> 即可无缝扩展。</p>
+            <h3>4. 导出书库结构化目录、解码单元与模拟卷（books / units / exams）</h3>
+            <p style="margin-bottom:12px;">当前已注册 ${bSum.total_books} 册（已上架 ${bSum.available_books} 册，含 ${bSum.total_sections_indexed} 章节、${bSum.total_pages_indexed} 页、<strong>${bSum.decoded_units_total || 0} 个解码重组单元</strong>及 <strong>${bSum.mock_exams_total || 0} 套完整 120 分仿真模拟卷</strong>），按标准契约即可持续扩展。</p>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <a class="btn btn-primary" href="./data/db/books.json" download>下载书库 JSON (books.json)</a>
+              <a class="btn btn-primary" href="./data/db/books.json" download>下载书库 JSON</a>
               <a class="btn btn-ok" href="./data/db/units/fltrp-8a-u1.json" download>下载 8-A Unit 1 解码 JSON</a>
-              <a class="btn" href="./schema/book-unit.schema.json" download>下载解码单元 Schema</a>
+              <a class="btn btn-ok" href="./data/db/exams/fltrp-8a-u1-mock-a.json" download>下载 Unit 1 模拟卷 A JSON</a>
+              <a class="btn" href="./schema/mock-exam.schema.json" download>下载模拟卷 Schema</a>
             </div>
           </div>
         </div>`;
@@ -3607,8 +4622,8 @@
         <div class="ops-inner">
           <div class="ops-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h3>SQLite 单文件关系数据库（题型 + 书库 + 解码单元 + 语法库 + 词库 + 二期真题预留表）</h3>
-              <p>含 12 张一期实表（blueprint / question_types / vocab_canonical / vocab_occurrences / qa_rules / books / book_sections / book_pages / <strong>unit_passages / unit_blocks</strong> / grammar_points / grammar_textbook_links）+ 3 张二期预留表</p>
+              <h3>SQLite 单文件关系数据库（15 张规范化实表全激活！）</h3>
+              <p>题型 + 词库 + 书库 + 解码单元 + 语法库 + <strong>模拟卷实表（exam_papers / exam_items / item_vocab_links 已正式入库）</strong></p>
             </div>
             <a class="btn btn-primary" href="./data/db/zhongkao_resources.sqlite" download>下载 zhongkao_resources.sqlite</a>
           </div>
@@ -3616,12 +4631,12 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <h3>JSON Schema 契约协议</h3>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="unit-pill ${state.activeSchema === 'mock-exam.schema.json' ? 'active' : ''}" data-schema="mock-exam.schema.json">mock-exam (模拟卷)</button>
                 <button class="unit-pill ${state.activeSchema === 'book-unit.schema.json' ? 'active' : ''}" data-schema="book-unit.schema.json">book-unit (解码单元)</button>
                 <button class="unit-pill ${state.activeSchema === 'grammar.schema.json' ? 'active' : ''}" data-schema="grammar.schema.json">grammar (语法库)</button>
                 <button class="unit-pill ${state.activeSchema === 'book.schema.json' ? 'active' : ''}" data-schema="book.schema.json">book (书库)</button>
                 <button class="unit-pill ${state.activeSchema === 'vocab-canonical.schema.json' ? 'active' : ''}" data-schema="vocab-canonical.schema.json">vocab-canonical</button>
                 <button class="unit-pill ${state.activeSchema === 'question-type.schema.json' ? 'active' : ''}" data-schema="question-type.schema.json">question-type</button>
-                <button class="unit-pill ${state.activeSchema === 'exam-paper.schema.json' ? 'active' : ''}" data-schema="exam-paper.schema.json">exam-paper (二期真题)</button>
               </div>
             </div>
             <pre id="schemaPre" class="code-viewer">加载中...</pre>
@@ -3776,6 +4791,7 @@
 
   function switchView(v) {
     closeDecodePopover();
+    stopExamTts();
     state.activeView = v;
     document.querySelectorAll('.nav-pill').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `view-${v}`));
@@ -3809,6 +4825,92 @@
         renderQtypesView();
         return;
       }
+
+      // Mock Exam Archive & Interactive Studio delegated clicks
+      const bsTab = e.target.closest('[data-bshelf-tab]');
+      if (bsTab) {
+        state.bookShelfTab = bsTab.dataset.bshelfTab;
+        renderBookShelf();
+        return;
+      }
+      const openEx = e.target.closest('[data-open-exam]');
+      if (openEx) {
+        e.stopPropagation();
+        openMockExam(openEx.dataset.openExam, openEx.dataset.examInitTab || 'paper');
+        return;
+      }
+      const exTab = e.target.closest('[data-exam-tab]');
+      if (exTab) {
+        stopExamTts();
+        state.examStudioTab = exTab.dataset.examTab;
+        const ex = state.examCache[state.activeExamId];
+        if (ex) renderMockExamStudio(ex);
+        return;
+      }
+      const exAns = e.target.closest('[data-exam-toggle-ans]');
+      if (exAns) {
+        state.examShowInlineAnswers = !state.examShowInlineAnswers;
+        const ex = state.examCache[state.activeExamId];
+        if (ex) renderMockExamStudio(ex);
+        return;
+      }
+      const exPr = e.target.closest('[data-exam-print]');
+      if (exPr) {
+        if (state.examStudioTab !== 'paper') {
+          state.examStudioTab = 'paper';
+          const ex = state.examCache[state.activeExamId];
+          if (ex) renderMockExamStudio(ex);
+          setTimeout(() => window.print(), 120);
+        } else {
+          window.print();
+        }
+        return;
+      }
+      const exExp = e.target.closest('[data-exam-export]');
+      if (exExp) {
+        const ex = state.examCache[state.activeExamId];
+        if (!ex) return;
+        const kind = exExp.dataset.examExport;
+        if (kind === 'full_md') exportMockExamMarkdown(ex);
+        else if (kind === 'vocab_csv') exportExamVocabSheet(ex, 'csv');
+        else if (kind === 'vocab_md') exportExamVocabSheet(ex, 'md');
+        return;
+      }
+      const ttsPlay = e.target.closest('[data-tts-play]');
+      if (ttsPlay) {
+        playExamTtsTrack(ttsPlay.dataset.ttsPlay);
+        return;
+      }
+      if (e.target.closest('[data-tts-stop]')) {
+        stopExamTts();
+        return;
+      }
+      const ttsRateBtn = e.target.closest('[data-tts-rate]');
+      if (ttsRateBtn) {
+        state.ttsRate = Number(ttsRateBtn.dataset.ttsRate) || 0.95;
+        const ex = state.examCache[state.activeExamId];
+        if (ex && state.examStudioTab === 'tts') renderMockExamStudio(ex);
+        showToast(`TTS 语速已切换为 ${state.ttsRate}x`);
+        return;
+      }
+      if (e.target.closest('[data-tts-repeat]')) {
+        state.ttsRepeat2x = !state.ttsRepeat2x;
+        const ex = state.examCache[state.activeExamId];
+        if (ex && state.examStudioTab === 'tts') renderMockExamStudio(ex);
+        showToast(state.ttsRepeat2x ? '已开启模拟机考连播 2 遍' : '已切换为单遍播放');
+        return;
+      }
+      if (e.target.closest('[data-tts-copy-all]')) {
+        const ex = state.examCache[state.activeExamId];
+        if (!ex) return;
+        const tracks = collectExamTtsTracks(ex);
+        const txt = tracks.map((tr) => `=== ${tr.section_no} ${tr.title} ===\n` + tr.lines.map((l) => `${l.speaker}: ${l.text}`).join('\n')).join('\n\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('已复制全部 6 段英文听力脚本')).catch(() => showToast('复制失败，请使用导出全套 MD'));
+        }
+        return;
+      }
+
       // Books Shelf & Reader delegated clicks
       const odb = e.target.closest('[data-open-decoded-book]');
       if (odb) {
@@ -4362,7 +5464,7 @@
     bindEvents();
 
     try {
-      const [meta, blueprint, qtypes, booksCatalog, grammarPoints, vocab, qaIssues] = await Promise.all([
+      const [meta, blueprint, qtypes, booksCatalog, grammarPoints, vocab, qaIssues, examsRegistry] = await Promise.all([
         fetch('./data/db/meta.json').then((r) => r.json()),
         fetch('./data/db/exam_blueprint.json').then((r) => r.json()),
         fetch('./data/db/question_types.json').then((r) => r.json()),
@@ -4370,6 +5472,7 @@
         fetch('./data/db/grammar_points.json').then((r) => r.json()),
         fetch('./data/db/vocab_canonical.json').then((r) => r.json()),
         fetch('./data/db/qa_issues.json').then((r) => r.json()),
+        fetch('./data/db/exams/registry.json').then((r) => (r.ok ? r.json() : { exams: [] })).catch(() => ({ exams: [] })),
       ]);
       state.meta = meta;
       state.blueprint = blueprint;
@@ -4378,6 +5481,7 @@
       state.grammarBase = grammarPoints;
       state.vocabBase = vocab;
       state.qaIssues = qaIssues;
+      state.examsRegistry = examsRegistry;
 
       const posSel = document.getElementById('vocabPosFilter');
       Object.entries(meta.summary.vocab_pos_distribution).forEach(([p, c]) => {

@@ -1,7 +1,7 @@
 {
   "project": "中考英语基础资源数据库 (zhongkao-english-datahub)",
-  "version": "2.3.0",
-  "built_at": "2026-12-04T11:09:16.780528+00:00",
+  "version": "2.4.0",
+  "built_at": "2026-12-05T03:59:08.892169+00:00",
   "sources": {
     "question_types": {
       "origin": "佛山/广东 2025–2026 最新官方 120 分完整一套卷（精简自原 41 题型库并补齐官方缺口）",
@@ -10,12 +10,13 @@
       "total_score": 120
     },
     "books": {
-      "origin": "data/books/registry.json（支持多出版社/多册次扩展注册）",
+      "origin": "data/books/registry.json（支持多出版社/多册次/模拟卷扩展注册）",
       "total_books": 6,
       "available_books": 1,
       "total_pages_indexed": 163,
       "total_sections_indexed": 58,
-      "decoded_units_total": 1
+      "decoded_units_total": 1,
+      "mock_exams_total": 1
     },
     "grammar": {
       "origin": "义务教育英语课程标准（2022年版）附录4 + 外研社 2024 八年级上册 (8-A) 语法指南精提取",
@@ -100,6 +101,7 @@
     "books_total_pages": 163,
     "books_total_sections": 58,
     "books_decoded_units": 1,
+    "mock_exams_total": 1,
     "grammar_total": 60,
     "grammar_by_category": {
       "词类": 25,
